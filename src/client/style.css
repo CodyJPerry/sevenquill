@@ -1,0 +1,61 @@
+/* Placeholder look, carried over from the prototype. The final design comes later. */
+:root { --ink: #17272a; --muted: #52646a; --table: #dfe6e4; --paper: #f7f9f8; --rule: #c3cecb; --radius: 6px; }
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 15px/1.45 Satoshi, system-ui, sans-serif; color: var(--ink); background: var(--table); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:disabled { cursor: default; opacity: .45; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.brand { font: 700 23px/1 Boska, serif; }
+.go { display: inline-block; background: var(--ink); color: #fff; border-radius: var(--radius); padding: 11px 16px; font-weight: 700; text-decoration: none; }
+.ghost { padding: 9px 12px; border-radius: var(--radius); font-weight: 500; }
+.message { max-width: 440px; margin: 18vh auto 0; padding: 0 20px; display: grid; gap: 16px; justify-items: start; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 12px 18px; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.people { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; font-weight: 500; }
+.people li { display: flex; align-items: center; gap: 6px; white-space: pre; }
+.people i { width: 12px; height: 12px; border-radius: 2px; }
+.hint, .join, .notice, .canvas { max-width: 860px; margin-inline: auto; }
+.hint { padding: 12px 20px; font-weight: 500; min-height: 46px; }
+.join { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 4px 20px 16px; }
+.join input { font: inherit; padding: 10px 12px; border: 1px solid var(--muted); border-radius: var(--radius); background: #fff; min-width: 0; }
+.notice { background: #fff1d6; padding: 14px 20px; margin-bottom: 12px; display: grid; gap: 6px; justify-items: start; }
+.notice blockquote { overflow-wrap: anywhere; user-select: all; }
+
+.canvas { position: relative; margin-bottom: 44px; }
+.page { background: #fbf6ec; color: #2b2320; box-shadow: 0 18px 50px #17272a26; font-size: 17px; }
+.section { position: relative; padding: 34px 44px; }
+.section :is(h1, h2, h3, blockquote) { font-family: Boska, serif; font-weight: 700; line-height: 1.1; text-wrap: balance; }
+.section h1 { font-size: clamp(38px, 6.4vw, 66px); }
+.section h2 { font-size: 29px; margin-bottom: 14px; }
+.section h3 { font-size: 21px; margin-bottom: 4px; }
+.section blockquote { font-size: 25px; font-weight: 500; line-height: 1.3; max-width: 28ch; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.line { width: fit-content; min-width: 20px; border-radius: 2px; outline-offset: 4px; overflow-wrap: anywhere; }
+.line[contenteditable]:hover { outline: 1px dashed currentColor; }
+.line[contenteditable]:focus { outline: 2px solid #4d8dff; }
+.changed { text-decoration: underline 3px var(--author); text-underline-offset: 5px; text-decoration-skip-ink: none; }
+
+.header { min-height: 400px; padding: 44px; overflow: clip; background: #cfdfe6; }
+.header-text { position: relative; display: grid; gap: 14px; max-width: 600px; }
+.button { background: #a8341a; color: #fff; padding: 9px 16px; border-radius: 4px; font-weight: 700; margin-top: 4px; }
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.orb { fill: #fff6d8; } .far { fill: #b3c8d1; } .town { fill: #8ba5b0; } .tents { fill: #b5583a; } .glow { fill: #f7dfa6; }
+.string { fill: none; stroke: #5c6f78; stroke-width: 1.5; }
+.night { background: #0f2430; color: #fdf3dc; }
+.night .orb { fill: #f5e6b8; } .night .far { fill: #16323f; } .night .town { fill: #0a1a23; } .night .tents { fill: #7c2f1c; }
+.night .glow { fill: #ffb84a; filter: drop-shadow(0 0 7px #ff9d2e); }
+.note { background: #f0c869; }
+.quote { background: #efe4cf; }
+.by { margin-top: 10px; font-size: 15px; }
+.details { background: #2f3f38; color: #f6efdf; }
+
+.cursor { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; white-space: nowrap; transition: transform .12s linear; color: #0d1a1c; font: 700 13px/1 Satoshi, sans-serif; background: var(--author); padding: 5px 8px; border-radius: 0 5px 5px 5px; margin: 16px 0 0 14px; }
+.cursor svg { position: absolute; left: -14px; top: -16px; fill: var(--author); stroke: #fff; stroke-width: 1.5; }
+
+@media (max-width: 700px) {
+  .section { padding: 28px 22px; }
+  .header { min-height: 360px; }
+  .three { grid-template-columns: 1fr; gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

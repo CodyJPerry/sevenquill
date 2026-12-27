@@ -1,0 +1,8 @@
+// The real Worker and room, without the browser app in front.
+{
+  "name": "sevenquill-sync-test",
+  "main": "../../src/server/index.ts",
+  "compatibility_date": "2026-11-01",
+  "durable_objects": { "bindings": [{ "name": "PAGE", "class_name": "PageRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PageRoom"] }]
+}
