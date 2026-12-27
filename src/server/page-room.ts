@@ -18,8 +18,6 @@ type Connection = {
 
 type ChangeRow = { seq: number; ref: string; author: string; at: number; draft: string };
 
-// Placeholder colors, one for each possible author on a page.
-const COLORS = ['#4d8dff', '#1fae74', '#f2683a', '#b07cf0', '#e0a100', '#e8579a', '#16a8b8', '#8aa82a', '#d9534f', '#7d8cf5', '#c27a3f', '#6f9aa8'];
 const RATE_WINDOW_MS = 60_000;
 const CHANGES_PER_MESSAGE = 200;
 // Browsers ping every 10 seconds, or about once a minute in a background tab.
@@ -39,6 +37,7 @@ export class PageRoom extends DurableObject<Env> {
 
   /** Pages exist only after this. Opening a guessed link stores nothing. */
   create() {
+    // `color` is no longer used: colors come from the joining order. It stays because older pages have it.
     this.sql.exec(`
       CREATE TABLE IF NOT EXISTS authors (
         id TEXT PRIMARY KEY, name TEXT NOT NULL, color TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, joined_at INTEGER NOT NULL
@@ -109,12 +108,12 @@ export class PageRoom extends DurableObject<Env> {
 
     const connection = connectionOf(socket);
     if (connection.author) return;
-    const taken = this.authors().length;
-    if (taken >= LIMITS.authorsPerPage) {
+    const pigment = this.authors().length;
+    if (pigment >= LIMITS.authorsPerPage) {
       return send(socket, { kind: 'join-refused', reason: `This page already has ${LIMITS.authorsPerPage} authors, so you can read it but not edit it.` });
     }
-    const you: Author = { id: randomId(9), name: name.value, color: COLORS[taken % COLORS.length]! };
-    this.sql.exec('INSERT INTO authors (id, name, color, token_hash, joined_at) VALUES (?, ?, ?, ?, ?)', you.id, you.name, you.color, tokenHash, Date.now());
+    const you: Author = { id: randomId(9), name: name.value, pigment };
+    this.sql.exec("INSERT INTO authors (id, name, color, token_hash, joined_at) VALUES (?, ?, '', ?, ?)", you.id, you.name, tokenHash, Date.now());
     saveConnection(socket, { ...connection, author: you.id });
     send(socket, { kind: 'joined', you, token });
     this.sendToOthers(socket, { kind: 'author', author: you });
@@ -200,11 +199,13 @@ export class PageRoom extends DurableObject<Env> {
   }
 
   private authors(): Author[] {
-    return this.sql.exec<Author>('SELECT id, name, color FROM authors ORDER BY joined_at, rowid').toArray();
+    const joined = this.sql.exec<{ id: string; name: string }>('SELECT id, name FROM authors ORDER BY rowid').toArray();
+    return joined.map((author, pigment) => ({ ...author, pigment }));
   }
 
   private authorByTokenHash(tokenHash: string): Author | null {
-    return this.sql.exec<Author>('SELECT id, name, color FROM authors WHERE token_hash = ?', tokenHash).toArray()[0] ?? null;
+    const found = this.sql.exec<{ id: string }>('SELECT id FROM authors WHERE token_hash = ?', tokenHash).toArray()[0];
+    return this.authors().find(author => author.id === found?.id) ?? null;
   }
 
   private latestSeq(): number {

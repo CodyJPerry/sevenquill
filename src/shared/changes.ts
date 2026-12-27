@@ -11,4 +11,5 @@ export type UnsentChange = ChangeDraft & { ref: string; author: string };
 /** A stored change. The server sets `seq`, `author` and `at`. Never altered or deleted. */
 export type Change = UnsentChange & { seq: number; at: number };
 
-export type Author = { id: string; name: string; color: string };
+/** `pigment` is the person's place in the joining order, from 0. It decides their color and feather marking. */
+export type Author = { id: string; name: string; pigment: number };

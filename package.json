@@ -17,10 +17,15 @@
     "check": "npm run typecheck && npm test && npm run test:sync && npm run test:browser && npm run build"
   },
   "dependencies": {
+    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/grenze": "^6.0.1",
+    "@fontsource/grenze-gotisch": "^6.0.1",
+    "@fontsource/young-serif": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@cloudflare/vite-plugin": "^1.72.4",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",

@@ -1,8 +1,10 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { Page } from '../shared/build-page';
 import type { Author, UnsentChange } from '../shared/changes';
 import { flipAuthor, flipChange, type Switches } from '../shared/switches';
 import { describeChange, describeReason } from './describe';
+import { pigmentOf } from './pigments';
+import { Quill } from './quill';
 
 type Props = {
   changes: readonly UnsentChange[];
@@ -11,10 +13,11 @@ type Props = {
   page: Page;
   switches: Switches;
   onSwitch: (switches: Switches) => void;
+  children: ReactNode;
 };
 
 /** A plain list for now. The pulled-apart Layers view is DEV-208. */
-export function LayersPanel({ changes, authors, me, page, switches, onSwitch }: Props) {
+export function LayersPanel({ changes, authors, me, page, switches, onSwitch, children }: Props) {
   const mineFirst = [...authors].sort((a, b) => Number(b.id === me?.id) - Number(a.id === me?.id));
   return (
     <aside aria-label="Layers">
@@ -23,9 +26,9 @@ export function LayersPanel({ changes, authors, me, page, switches, onSwitch }: 
         const layerOn = !switches.authorsOff.includes(author.id);
         const own = changes.filter(change => change.author === author.id);
         return (
-          <section key={author.id} className="layer" aria-label={isMe ? 'Your layer' : `${author.name}’s layer`} style={{ '--author': author.color } as CSSProperties}>
+          <section key={author.id} className="layer" aria-label={isMe ? 'Your layer' : `${author.name}’s layer`} style={{ '--author': pigmentOf(author).color } as CSSProperties}>
             <div className="layer-row">
-              <h2>{author.name}{isMe && ' (you)'}</h2>
+              <h2><Quill author={author} size={30} />{author.name}{isMe && ' (you)'}</h2>
               <Switch on={layerOn} label={isMe ? 'Show your layer' : `Show ${author.name}’s layer`} flip={() => onSwitch(flipAuthor(switches, author.id))} />
             </div>
             {own.length === 0 && <p className="reason">No changes yet.</p>}
@@ -48,6 +51,7 @@ export function LayersPanel({ changes, authors, me, page, switches, onSwitch }: 
           </section>
         );
       })}
+      {children}
     </aside>
   );
 }

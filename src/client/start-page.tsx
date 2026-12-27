@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Brand } from './quill';
 
 export function StartPage() {
   const [starting, setStarting] = useState(false);
@@ -20,7 +21,7 @@ export function StartPage() {
 
   return (
     <main className="message">
-      <strong className="brand">Sevenquill</strong>
+      <Brand />
       <h1>Edit a page together</h1>
       <p>Start a page, then share its link. Anyone with the link can edit.</p>
       <button className="go" disabled={starting} onClick={start}>{starting ? 'Starting…' : 'Start a page'}</button>

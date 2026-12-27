@@ -1,16 +1,16 @@
-const TENTS = [40, 232, 440, 640];
-const LIGHTS = [[40, 317], [110, 334], [185, 341], [262, 336], [340, 325], [418, 310], [500, 303], [580, 303], [660, 308], [740, 313]] as const;
+const LIGHT_HEIGHTS = [297, 314, 321, 316, 305, 290, 283, 283, 288, 293];
 
+/** The market behind the header. The header's scene colors it for day or night. */
 export function Scene() {
   return (
-    <svg className="scene" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <circle className="orb" cx="655" cy="92" r="34" />
-      <path className="far" d="M0 290 L90 215 L170 262 L280 170 L390 262 L470 205 L590 282 L690 200 L800 270 V420 H0Z" />
-      <path className="town" d="M0 340V300h40v-26l22-22 22 22v32h46v-46h16v-26l10-20 10 20v26h16v40h60v-22l26-24 26 24v32h70v-46h34v-40l14-34 14 34v40h34v52h70v-30l24-22 24 22v26h50v-42h30v-24l12-20 12 20v24h26v40h50v-20l26-20 26 20v40H800V420H0Z" />
-      <g className="tents">{TENTS.map(x => <path key={x} d={`M${x} 392l54-54 54 54v28H${x}z`} />)}</g>
-      <g className="glow">{TENTS.map(x => <path key={x} d={`M${x + 42} 420v-26l12-14 12 14v26z`} />)}</g>
-      <path className="string" d="M0 300Q200 372 400 312T800 318" />
-      <g className="glow">{LIGHTS.map(([x, y]) => <circle key={x} cx={x} cy={y} r="5.5" />)}</g>
+    <svg className="scene" viewBox="0 0 860 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle className="orb" cx="786" cy="64" r="32" />
+      <path className="far" d="M0 270 L95 195 L180 242 L300 150 L420 242 L505 185 L635 262 L740 180 L860 250 V400 H0Z" />
+      <path className="town" d="M0 320V280h42v-26l24-22 24 22v32h50v-46h17v-26l11-20 11 20v26h17v40h65v-22l28-24 28 24v32h75v-46h36v-40l16-36 16 36v40h36v52h76v-30l26-22 26 22v26h54v-42h32v-24l13-20 13 20v24h28v40h54v-20l28-20 28 20v40H860V400H0Z" />
+      <path className="tents" d="M40 372l58-56 58 56v28H40zM250 372l58-56 58 56v28H250zM474 372l58-56 58 56v28H474zM688 372l58-56 58 56v28H688z" />
+      <path className="glow" d="M85 400v-26l13-15 13 15v26zM295 400v-26l13-15 13 15v26zM519 400v-26l13-15 13 15v26zM733 400v-26l13-15 13 15v26z" />
+      <path className="string" d="M0 280Q215 352 430 292T860 298" />
+      {[43, 118, 199, 282, 366, 449, 538, 624, 710, 796].map((x, i) => <circle key={x} className="glow" cx={x} cy={LIGHT_HEIGHTS[i]} r="6" />)}
     </svg>
   );
 }

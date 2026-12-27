@@ -1,6 +1,6 @@
 # Sevenquill: implementation brief
 
-**Status:** scope approved by Cody on December 27, 2026. The final look isn't designed yet.
+**Status:** scope approved by Cody on December 27, 2026. The design was approved the same day.
 
 You are building a live web page editor where each person's or AI agent's changes stay on their own layer. Layers can be lifted out, replayed, or left behind when publishing.
 
@@ -10,6 +10,7 @@ You are building a live web page editor where each person's or AI agent's change
 |---|---|
 | What to build now, and when it's done | The Linear issue |
 | Rules, data, limits, technology | This file |
+| Look, wording and interactions | `docs/design/handoff.md`, with source in `docs/design/prototype/` |
 | Scope | `docs/CONTRACT.md` |
 | Working example of the feel | `docs/reference/prototype/` and `docs/reference/screenshots/` |
 | Working example of syncing | `docs/reference/sync-spike/` |
@@ -97,10 +98,21 @@ These are starting values. Enforce them on the server and keep them in one file.
 | People and agents connected to a page | 8 |
 | Authors on a page | 12 |
 | Changes on a page | 1,000 |
-| Text in one field | 500 characters |
+| Text in one field | By line, below |
 | Display name | 24 characters |
 | Finished changes per author | 60 a minute |
 | Page deleted after | 30 days with no changes, including its public page |
+
+| Line | Characters |
+|---|---|
+| Quote | 90 |
+| Header text, note text, stall descriptions, quote's name | 64 |
+| Every title and heading | 40 |
+| Hours, place and price | 34 |
+| Header button | 26 |
+| Stall names | 18 |
+
+These come from the design, whose sections have fixed heights so sheets line up. They apply to new changes. Longer text stored earlier is never altered.
 
 Page links use at least 128 bits of randomness. Pages aren't listed anywhere and ask search engines not to index them. Treat all text as plain text. At a limit, say what happened and keep the page readable.
 
@@ -121,6 +133,24 @@ A new page opened alone plays Sam and Claude from a script, as in the prototype,
 - **Fallback, only if DEV-207 fails:** Yjs for text inside a field, with the ordered list kept for everything else. Ask first.
 - Use Cloudflare's free plan. Ask before anything that costs money.
 
+## Design decisions
+
+Cody settled these on December 27, 2026, where the handoff, this brief and Linear disagreed.
+
+- **Look:** DEV-206 and DEV-207 use the approved design, not the first prototype's look.
+- **Replay:** 20 seconds or less, even with 500 changes.
+- **Edits made after a section was removed** wait, as in rule 6. The design prototype calls them covered.
+- **Notes:** a page can have several. The design prototype allows one.
+- **Someone else writing:** show their quill on the line, never their unfinished words.
+- **Pasted text that is too long:** keep what fits and say it was shortened.
+- **Pigments:** the page gives each person one in joining order, and everyone sees the same one.
+- **Same name twice:** add a number to the second.
+- **Changes arriving while the page is pulled apart:** add them to their sheets in place. Hold a new person's sheet until the page is put back, with a short note.
+- **Section heights:** some are taller than the design's, which were too short for lines filled to their limits. `src/client/layout.ts` has the values.
+- **"Getting there":** its text must be cream on every view. The design prototype misses this outside the stack.
+
+Still needed from the designer: an invite control, a screen for choosing a name, and the states the handoff lists as not designed yet.
+
 ## Suggested reuse
 
 - **Port with tests, after fixing the rules:** `prototype/src/model.ts`.
@@ -135,14 +165,14 @@ Confirm this in DEV-204 and explain it to Cody.
 1. DEV-204: two browsers, one live page
 2. DEV-205: layer rules
 3. DEV-206, then DEV-207: editing and same-line edits
-4. DEV-208, 209, 210: Layers view, history, publishing. DEV-208 waits for an approved design.
+4. DEV-208, 209, 210: Layers view, history, publishing
 5. DEV-211: Claude Code joins
 6. DEV-212, then DEV-213: solo visit and release check
 
 ## Boundaries
 
 - Use no code, designs, internal knowledge or product ideas from any employer.
-- The repository is private unless Cody says otherwise. Creating it, any deployment, and going public each need his go-ahead.
+- The repository is public, by Cody's choice. Pushing and deploying each need Cody's go-ahead.
 - Cody directs and reviews. Don't ask him to write code.
 
 ## Not proven yet

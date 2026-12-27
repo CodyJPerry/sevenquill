@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
 
 /** Starts a page and returns its link. */
 export async function startPage(browser: Browser): Promise<string> {
@@ -11,8 +11,8 @@ export async function startPage(browser: Browser): Promise<string> {
   return link;
 }
 
-export async function join(browser: Browser, link: string, name: string) {
-  const context = await browser.newContext();
+export async function join(browser: Browser, link: string, name: string, options: BrowserContextOptions = {}) {
+  const context = await browser.newContext(options);
   const page = await context.newPage();
   await page.goto(link);
   await page.getByLabel('Pick a name to start editing').fill(name);

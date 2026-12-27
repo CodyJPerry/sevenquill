@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
 import { checkDraft, checkName, originalKinds } from '../../src/shared/check-change';
+import { lineLength } from '../../src/shared/limits';
+import { ORIGINAL } from '../../src/shared/page';
 
 const kinds = originalKinds();
 const check = (raw: unknown) => checkDraft(raw, kinds);
@@ -14,10 +16,23 @@ test('drops anything a browser is not allowed to set', () => {
 test('keeps text plain, on one line and within the limit', () => {
   expect(check(setTitle('  One\n\ttwo  '))).toEqual({ ok: true, value: setTitle('One two') });
   expect(check(setTitle('<b>x</b>'))).toEqual({ ok: true, value: setTitle('<b>x</b>') });
-  expect(check(setTitle('x'.repeat(500))).ok).toBe(true);
-  expect(check(setTitle('x'.repeat(501))).ok).toBe(false);
   expect(check(setTitle('   ')).ok).toBe(false);
   expect(check(setTitle(7)).ok).toBe(false);
+});
+
+test('every line has its own limit, and the original page fits it', () => {
+  for (const { id, kind, fields } of ORIGINAL) {
+    for (const [field, original] of Object.entries(fields)) {
+      if (field === 'scene') continue;
+      const limit = lineLength(kind, field);
+      const set = (value: string) => check({ type: 'set', section: id, field, value }).ok;
+      expect(set(original)).toBe(true);
+      expect(set('x'.repeat(limit))).toBe(true);
+      expect(set('x'.repeat(limit + 1))).toBe(false);
+    }
+  }
+  expect(check({ ...note, text: { title: 'x'.repeat(41), body: 'B' } }).ok).toBe(false);
+  expect(check({ ...note, text: { title: 'A', body: 'x'.repeat(65) } }).ok).toBe(false);
 });
 
 test('names are 1 to 24 characters', () => {

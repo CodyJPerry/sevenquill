@@ -2,6 +2,8 @@ import { useLayoutEffect, useState, type CSSProperties, type PointerEvent } from
 import { fieldKey, type Page } from '../shared/build-page';
 import type { Author } from '../shared/changes';
 import type { CursorSpot } from '../shared/messages';
+import { pigmentOf } from './pigments';
+import { Quill } from './quill';
 
 const clampToFraction = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -39,16 +41,21 @@ export function Cursors({ canvas, cursors, authors, page }: Props) {
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(canvas);
-    return () => observer.disconnect();
+    // Sections slide to a new place, so their lines are measured again once they arrive.
+    canvas.addEventListener('transitionend', measure);
+    return () => {
+      observer.disconnect();
+      canvas.removeEventListener('transitionend', measure);
+    };
   }, [canvas, cursors, page]);
 
   return Object.entries(places).map(([id, { x, y }]) => {
     const author = authors.find(candidate => candidate.id === id);
     if (!author) return null;
     return (
-      <span key={id} className="cursor" aria-hidden="true" data-cursor={author.name} style={{ '--author': author.color, transform: `translate(${x}px, ${y}px)` } as CSSProperties}>
-        <svg width="18" height="20" viewBox="0 0 18 20"><path d="M1 1l15 8-7 2-3 7z" /></svg>
-        {author.name}
+      <span key={id} className="cursor" aria-hidden="true" data-cursor={author.name} style={{ '--author': pigmentOf(author).color, transform: `translate(${x}px, ${y}px)` } as CSSProperties}>
+        <Quill author={author} size={30} />
+        <b>{author.name}</b>
       </span>
     );
   });

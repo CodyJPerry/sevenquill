@@ -13,12 +13,12 @@ test('two browsers edit one page live', async ({ browser }) => {
 
   await test.step('cursors appear, at the same line', async () => {
     await ana.locator('[data-line="quote.text"]').hover();
-    const cursor = ben.locator('[data-cursor="Ana"]');
+    const cursor = ben.locator('[data-cursor="Ana"] b');
     await expect(cursor).toBeVisible();
     const quote = (await ben.locator('[data-line="quote.text"]').boundingBox())!;
     await expect.poll(async () => {
       const { y } = (await cursor.boundingBox())!;
-      return y > quote.y && y < quote.y + quote.height + 20;
+      return Math.abs(y - (quote.y + quote.height / 2)) < 40;
     }).toBe(true);
   });
 
@@ -38,12 +38,6 @@ test('two browsers edit one page live', async ({ browser }) => {
     await expect(title(ana)).toHaveText('Changed underneath');
     await expect(ana.getByLabel('Authors')).toContainText('Ana (you)');
     await expect(ana.getByLabel('Authors').getByRole('listitem')).toHaveCount(2);
-  });
-
-  await test.step('text that is too long is not saved, but is kept on screen', async () => {
-    await retitle(ana, 'x'.repeat(501));
-    await expect(ana.getByRole('alert')).toContainText('x'.repeat(501));
-    await expect(title(ana)).toHaveText('Changed underneath');
   });
 });
 

@@ -1,5 +1,5 @@
 import type { ChangeDraft } from './changes';
-import { LIMITS } from './limits';
+import { lineLength, LIMITS } from './limits';
 import { fieldsOf, HEADER_ID, ORIGINAL, type SectionKind } from './page';
 
 export type Checked<T> = { ok: true; value: T } | { ok: false; reason: string };
@@ -47,9 +47,9 @@ export function checkDraft(raw: unknown, kinds: ReadonlyMap<string, SectionKind>
   if (type === 'add') {
     if (!isId(section) || kinds.has(section)) return refuse('That new section is not valid.');
     if (!isRecord(raw.text)) return refuse('A new note needs text.');
-    const title = checkText(raw.text.title, LIMITS.textLength, 'A line');
+    const title = checkText(raw.text.title, lineLength('note', 'title'), 'A line');
     if (!title.ok) return title;
-    const body = checkText(raw.text.body, LIMITS.textLength, 'A line');
+    const body = checkText(raw.text.body, lineLength('note', 'body'), 'A line');
     if (!body.ok) return body;
     const above = checkAbove(raw.above, section, kinds);
     if (!above.ok) return above;
@@ -66,7 +66,7 @@ export function checkDraft(raw: unknown, kinds: ReadonlyMap<string, SectionKind>
       if (raw.value !== 'day' && raw.value !== 'night') return refuse('The scene can be day or night.');
       return { ok: true, value: { type, section, field, value: raw.value } };
     }
-    const text = checkText(raw.value, LIMITS.textLength, 'A line');
+    const text = checkText(raw.value, lineLength(kind, field), 'A line');
     if (!text.ok) return text;
     return { ok: true, value: { type, section, field, value: text.value } };
   }

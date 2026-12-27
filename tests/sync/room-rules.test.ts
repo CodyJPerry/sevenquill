@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { LIMITS } from '../../src/shared/limits';
+import { lineLength, LIMITS } from '../../src/shared/limits';
 import { CLOSE_CODES } from '../../src/shared/messages';
 import { pause, RawSocket, TestServer, until } from './helpers';
 
@@ -67,8 +67,8 @@ test('the same change sent twice is stored once', async () => {
 
 test('an invalid change is refused with a reason', async () => {
   const ana = await openAs(await server.createPage(), 'Ana');
-  await ana.socket.send(change(setTitle('x'.repeat(LIMITS.textLength + 1))));
-  expect((await ana.socket.next('refused')).reason).toContain('500');
+  await ana.socket.send(change(setTitle('x'.repeat(lineLength('header', 'title') + 1))));
+  expect((await ana.socket.next('refused')).reason).toContain('40');
 });
 
 test('past the rate limit, a change is asked to wait rather than lost', async () => {

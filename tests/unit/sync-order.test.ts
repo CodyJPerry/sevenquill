@@ -17,7 +17,7 @@ class FakeSocket {
   answer(message: ServerMessage) { this.onmessage!({ data: JSON.stringify(message) }); }
 }
 
-const me = { id: 'ana', name: 'Ana', color: '#000' };
+const me = { id: 'ana', name: 'Ana', pigment: 0 };
 const setTitle = (value: string) => ({ type: 'set', section: 'header', field: 'title', value }) as const;
 
 beforeEach(() => {
