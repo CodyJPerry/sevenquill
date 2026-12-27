@@ -1,31 +1,8 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { join, retitle, startPage, title } from './helpers';
 
-async function join(browser: Browser, link: string, name: string) {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await page.goto(link);
-  await page.getByLabel('Pick a name to start editing').fill(name);
-  await page.getByRole('button', { name: 'Join' }).click();
-  await expect(page.getByRole('status')).toContainText('Live');
-  return page;
-}
-
-const title = (page: Page) => page.locator('[data-line="header.title"]');
-
-async function retitle(page: Page, text: string) {
-  await title(page).click();
-  await page.keyboard.press('ControlOrMeta+a');
-  await page.keyboard.type(text);
-  await page.keyboard.press('Enter');
-}
-
-test('two browsers edit one page live', async ({ browser, page: starter }) => {
-  await starter.goto('/');
-  await starter.getByRole('button', { name: 'Start a page' }).click();
-  await starter.waitForURL(/\/p\/.{22}$/);
-  const link = starter.url();
-  await starter.close();
-
+test('two browsers edit one page live', async ({ browser }) => {
+  const link = await startPage(browser);
   const ana = await join(browser, link, 'Ana');
   const ben = await join(browser, link, 'Ben');
 

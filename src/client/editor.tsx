@@ -2,9 +2,12 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } fr
 import { buildPage } from '../shared/build-page';
 import type { Author } from '../shared/changes';
 import { LIMITS } from '../shared/limits';
+import { flipAuthor, isSwitchedOn, type Switches } from '../shared/switches';
 import { Cursors, spotUnder } from './cursors';
+import { LayersPanel } from './layers-panel';
 import { PageView } from './page-view';
 import { PageConnection, type Notice, type PageState } from './sync';
+import { useSwitches } from './use-switches';
 
 export function Editor({ pageId }: { pageId: string }) {
   const [connection] = useState(() => {
@@ -24,7 +27,22 @@ export function Editor({ pageId }: { pageId: string }) {
     };
   }, [connection]);
 
-  const page = useMemo(() => buildPage([...state.stored, ...state.unsent]), [state.stored, state.unsent]);
+  const [switches, setSwitches] = useSwitches(pageId);
+  const [layerReturned, setLayerReturned] = useState(false);
+  const changes = useMemo(() => [...state.stored, ...state.unsent], [state.stored, state.unsent]);
+  const page = useMemo(() => buildPage(changes, isSwitchedOn(switches)), [changes, switches]);
+
+  const onSwitch = (next: Switches) => {
+    setLayerReturned(false);
+    setSwitches(next);
+  };
+  const onEdit = (section: string, field: string, value: string) => {
+    // Otherwise the text would vanish the moment you finish typing it.
+    const myLayerIsOff = switches.authorsOff.includes(state.me!.id);
+    if (myLayerIsOff) setSwitches(flipAuthor(switches, state.me!.id));
+    setLayerReturned(myLayerIsOff);
+    connection.submit({ type: 'set', section, field, value });
+  };
 
   if (state.status === 'missing') {
     return (
@@ -44,26 +62,29 @@ export function Editor({ pageId }: { pageId: string }) {
         <strong className="brand">Sevenquill</strong>
         <People authors={state.authors} me={state.me} />
       </header>
-      <p className="hint" role="status">{statusText(state)}</p>
+      <p className="hint" role="status">{layerReturned && state.status === 'live' ? 'Your layer was off, so it’s back on to show your edit.' : statusText(state)}</p>
       {state.loaded && !state.me && state.status !== 'busy' && <JoinForm problem={state.joinProblem} join={name => connection.join(name)} />}
       <Notices notices={state.notices} dismiss={id => connection.dismissNotice(id)} />
-      <main>
-        {state.loaded && (
-          <div
-            className="canvas"
-            ref={setCanvas}
-            onPointerMove={event => connection.moveCursor(spotUnder(event))}
-            onPointerLeave={() => connection.moveCursor(null)}
-          >
-            <PageView
-              page={page}
-              authors={state.authors}
-              onEdit={canEdit ? (section, field, value) => connection.submit({ type: 'set', section, field, value }) : undefined}
-            />
-            {canvas && <Cursors canvas={canvas} cursors={state.cursors} authors={state.authors} page={page} />}
-          </div>
-        )}
-      </main>
+      <div className="workspace">
+        <main>
+          {state.loaded && (
+            <div
+              className="canvas"
+              ref={setCanvas}
+              onPointerMove={event => connection.moveCursor(spotUnder(event))}
+              onPointerLeave={() => connection.moveCursor(null)}
+            >
+              <PageView
+                page={page}
+                authors={state.authors}
+                onEdit={canEdit ? onEdit : undefined}
+              />
+              {canvas && <Cursors canvas={canvas} cursors={state.cursors} authors={state.authors} page={page} />}
+            </div>
+          )}
+        </main>
+        {state.loaded && <LayersPanel changes={changes} authors={state.authors} me={state.me} page={page} switches={switches} onSwitch={onSwitch} />}
+      </div>
     </div>
   );
 }

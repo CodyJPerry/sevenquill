@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Sample page text (`model.ts`) | Kept | The brief names it as the source. Unclear field names such as `ad` became `stall1About`. |
 | Page building (`model.ts`) | Kept, with placement rewritten | Rebuilding the page from changes is the core idea. It now remembers every section above a spot, not one, so hiding a neighbor no longer drops a section to the bottom. |
-| Covered and waiting reasons (`model.ts`) | Left for DEV-205 | They belong with the full layer rules. |
+| Covered and waiting reasons (`model.ts`) | Rewritten in DEV-205 | Every switched-on change now has a reason, and a covered change names the one you can see. |
 | Page display, text editing and styles (`main.tsx`, `style.css`) | Restructured | The look and typing behavior are right, but everything was in one file. |
 | Sync checks (`sync.test.ts`) | Kept and extended | They now run the app's own connection code instead of a separate test client, and check the resulting page as well as agreement. |
 | Page room (`worker.ts`) | Rewritten | It trusted the name in the address, opened a room for any link and let a resend ID replace a field name. |

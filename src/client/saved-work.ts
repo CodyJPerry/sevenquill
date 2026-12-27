@@ -1,9 +1,11 @@
 import type { ChangeDraft } from '../shared/changes';
+import type { Switches } from '../shared/switches';
 
 export type BrowserStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
 export type SavedChange = { ref: string; draft: ChangeDraft; savedAt: number };
 
 const tokenKey = (pageId: string) => `sevenquill:${pageId}:token`;
+const switchesKey = (pageId: string) => `sevenquill:${pageId}:switches`;
 // One entry per change, so two tabs on the same page can't overwrite each other's unsent work.
 const unsentPrefix = (pageId: string) => `sevenquill:${pageId}:unsent:`;
 
@@ -31,3 +33,16 @@ export function saveUnsent(storage: BrowserStorage, pageId: string, draft: Chang
 }
 
 export const removeUnsent = (storage: BrowserStorage, pageId: string, ref: string) => storage.removeItem(unsentPrefix(pageId) + ref);
+
+export function loadSwitches(storage: BrowserStorage, pageId: string): Switches | null {
+  const saved = storage.getItem(switchesKey(pageId));
+  return saved ? (JSON.parse(saved) as Switches) : null;
+}
+
+export function saveSwitches(storage: BrowserStorage, pageId: string, switches: Switches) {
+  try {
+    storage.setItem(switchesKey(pageId), JSON.stringify(switches));
+  } catch {
+    // Storage is full or blocked. The switches still work until the tab closes.
+  }
+}

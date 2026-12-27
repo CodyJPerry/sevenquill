@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "sample": "node scripts/sample-page.mjs",
     "build": "vite build",
     "types": "wrangler types --include-runtime worker-configuration.d.ts",
     "typecheck": "npm run types && tsc -p tsconfig.json && tsc -p tsconfig.server.json && tsc -p tsconfig.tests.json",
