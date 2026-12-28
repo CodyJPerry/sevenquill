@@ -7,6 +7,8 @@ export const LIMITS = {
   /** AI designers have their own places, so a big team never keeps people out. */
   designersPerPage: 24,
   changesPerPage: 1000,
+  /** On a designer page, the most of those that people's picks may use. The rest is kept for the designers. */
+  picksPerPage: 600,
   nameLength: 24,
   changesPerMinute: 60,
   /** What a browser sends. */

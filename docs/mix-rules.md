@@ -21,6 +21,12 @@ Nothing is saved as a finished page. Every sheet and your page are worked out fr
 6. **The header is always first.** Other blocks go below the nearest block above their spot that is still there.
 7. **Every switched-on change is showing, covered or waiting,** and the last two name the change responsible.
 
+## Shared and personal
+
+- **Picks are shared.** Everyone with the link builds one page together, and the server decides who made each pick.
+- **Switches are personal.** Turning a designer off changes only what you see, in this browser. Taking one of their blocks turns them back on.
+- **Some room is kept for designers.** People can make at most 600 changes to a page, so picks can't use up its limit.
+
 ## Results that may look odd
 
 - **Remove a block, then pick it again,** and it's placed afresh. Its old moves don't come back.

@@ -25,6 +25,8 @@ export type Mix = {
   blocks: MixedBlock[];
   /** Null when there is nothing to take a look from, such as when that agent's look is switched off. Draw it plainly. */
   look: Look | null;
+  /** Which agent the colors and the type come from. Null along with `look`. */
+  lookFrom: Record<LookPart, string | null>;
   /** One entry for every switched-on change, by `ref`. */
   statuses: Map<string, ChangeStatus>;
 };
@@ -42,8 +44,8 @@ export function buildMix(changes: readonly UnsentMixChange[], isOn: (change: Uns
   const removedBy = new Map<BlockKind, string>();
   /** Picks that did nothing, because they or the version they name are switched off. `reason` is the switch to flip. */
   const idlePicks: { block: Of<'block'>; reason: string }[] = [];
-  const worn: Partial<Record<LookPart, Look>> = {};
-  let firstLook: Look | null = null;
+  const worn: Partial<Record<LookPart, Of<'look'>>> = {};
+  let firstLook: Of<'look'> | null = null;
   const edits: Of<'set'>[] = [];
 
   /** Changes competing for one thing, oldest first. The last one wins. */
@@ -96,13 +98,13 @@ export function buildMix(changes: readonly UnsentMixChange[], isOn: (change: Uns
         picked.set(block.kind, { pick: ref, block });
         compete(`block ${block.kind}`, ref);
         const look = sheets[block.author]?.look;
-        firstLook ??= look ? find(look, 'look')!.look : null;
+        firstLook ??= look ? find(look, 'look') : null;
         break;
       }
       case 'pick-look': {
         const source = find(change.version, 'look');
         if (!source || !isOn(source)) { wait(ref, source?.ref ?? null); break; }
-        worn[change.part] = source.look;
+        worn[change.part] = source;
         compete(`look ${change.part}`, ref);
         break;
       }
@@ -157,7 +159,7 @@ export function buildMix(changes: readonly UnsentMixChange[], isOn: (change: Uns
       editedBy: editedBy.get(kind)!,
     };
   });
-  return { sheets, blocks, look: combineLooks(worn, firstLook), statuses };
+  return { sheets, blocks, ...combineLooks(worn, firstLook), statuses };
 }
 
 /**
@@ -170,8 +172,10 @@ function editFits(edit: Of<'set'>, written: Of<'block'>, shown: Of<'block'>): bo
 }
 
 /** Until someone picks a look, the page wears the look its first block came with, so adding or swapping blocks never recolors it. */
-function combineLooks(worn: Partial<Record<LookPart, Look>>, firstLook: Look | null): Look | null {
+function combineLooks(worn: Partial<Record<LookPart, Of<'look'>>>, firstLook: Of<'look'> | null): Pick<Mix, 'look' | 'lookFrom'> {
   const colors = worn.colors ?? firstLook ?? worn.type;
   const type = worn.type ?? firstLook ?? worn.colors;
-  return colors && type ? { palette: colors.palette, art: colors.art, type: type.type, shape: type.shape } : null;
+  if (!colors || !type) return { look: null, lookFrom: { colors: null, type: null } };
+  const { palette, art } = colors.look;
+  return { look: { palette, art, type: type.look.type, shape: type.look.shape }, lookFrom: { colors: colors.author, type: type.author } };
 }

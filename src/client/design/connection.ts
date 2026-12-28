@@ -1,5 +1,5 @@
 import { CLOSE_CODES, PING, PONG } from '../../shared/messages';
-import type { AgentDraft } from '../../shared/mix/changes';
+import type { AgentDraft, PersonDraft, UnsentMixChange } from '../../shared/mix/changes';
 import type { Profile, Progress } from '../../shared/mix/designers';
 import { type DesignAnswer, type DesignMessage, type MixChange, type Team, WRONG_KEY } from '../../shared/mix/messages';
 
@@ -10,6 +10,10 @@ export type DesignState = {
   team: Team | null;
   /** Stored changes, in the server's order. */
   changes: MixChange[];
+  /** What this person did that the server hasn't confirmed. Shown at once, after everything stored. */
+  pending: UnsentMixChange[];
+  /** The last thing the server turned down, in its words. */
+  problem: string | null;
 };
 
 type Options = {
@@ -17,8 +21,10 @@ type Options = {
   /** Only the helper that made the page has one. */
   teamKey?: string;
   onRefused?: (reason: string) => void;
+  /** Where this browser keeps the token that proves who it is on this page. */
+  token?: { load: () => string | null; save: (token: string) => void };
 };
-type Unconfirmed = { ref: string; designer: string; draft: AgentDraft };
+type Unconfirmed = { ref: string; designer: string; draft: AgentDraft } | { ref: string; draft: PersonDraft };
 
 const PING_EVERY_MS = 10_000;
 const SILENCE_LIMIT_MS = 25_000;
@@ -26,9 +32,9 @@ const FIRST_RETRY_MS = 400;
 const LONGEST_RETRY_MS = 8_000;
 const BUSY_RETRY_MS = 15_000;
 
-/** Keeps one designer page in step with its room, for a browser watching it or for the helper filling it. It knows nothing about React. */
+/** Keeps one designer page in step with its room, for a browser mixing it or for the helper filling it. It knows nothing about React. */
 export class DesignConnection {
-  private state: DesignState = { status: 'connecting', loaded: false, team: null, changes: [] };
+  private state: DesignState = { status: 'connecting', loaded: false, team: null, changes: [], pending: [], problem: null };
   private readonly listeners = new Set<() => void>();
   private readonly bySeq = new Map<number, MixChange>();
   /** Sent again after every reconnection. The `ref` makes that harmless. */
@@ -37,6 +43,8 @@ export class DesignConnection {
   private socket: WebSocket | null = null;
   private isRunning = false;
   private isReady = false;
+  private hasJoined = false;
+  private isJoining = false;
   private failures = 0;
   private lastHeard = 0;
   private retryTimer?: ReturnType<typeof setTimeout>;
@@ -92,6 +100,30 @@ export class DesignConnection {
     if (this.isReady) this.send({ kind: 'change', ...change });
   }
 
+  /** Changes the shared page. The first one asks for a place on it. */
+  mix(draft: PersonDraft) {
+    const change = { ref: crypto.randomUUID(), draft };
+    this.unconfirmed.set(change.ref, change);
+    this.update({ pending: [...this.state.pending, { ...draft, ref: change.ref, author: '' }], problem: null });
+    if (this.hasJoined && this.isReady) this.send({ kind: 'change', ...change });
+    else this.join();
+  }
+
+  private join() {
+    if (!this.isReady || this.isJoining || this.hasJoined) return;
+    this.isJoining = true;
+    this.send({ kind: 'join' });
+  }
+
+  private sendUnconfirmed() {
+    for (const change of this.unconfirmed.values()) if ('designer' in change || this.hasJoined) this.send({ kind: 'change', ...change });
+  }
+
+  private forget(ref: string) {
+    this.unconfirmed.delete(ref);
+    return this.state.pending.filter(change => change.ref !== ref);
+  }
+
   setProgress(designer: string, progress: Progress) {
     this.latestProgress.set(designer, progress);
     if (this.isReady) this.send({ kind: 'progress', designer, progress });
@@ -102,7 +134,7 @@ export class DesignConnection {
     const socket = new WebSocket(this.options.socketAddress);
     this.socket = socket;
     this.lastHeard = Date.now();
-    socket.onopen = () => this.send({ kind: 'hello', since: this.state.changes.at(-1)?.seq ?? 0, key: this.options.teamKey });
+    socket.onopen = () => this.send({ kind: 'hello', since: this.state.changes.at(-1)?.seq ?? 0, key: this.options.teamKey, token: this.options.token?.load() ?? undefined });
     socket.onmessage = event => {
       if (socket !== this.socket) return;
       this.lastHeard = Date.now();
@@ -133,6 +165,7 @@ export class DesignConnection {
     const { socket } = this;
     this.socket = null;
     this.isReady = false;
+    this.isJoining = false;
     clearInterval(this.pingTimer);
     socket?.close();
   }
@@ -140,14 +173,25 @@ export class DesignConnection {
   private receive(answer: DesignAnswer) {
     switch (answer.kind) {
       case 'welcome':
+        this.hasJoined = answer.you !== null;
         return this.update({ team: answer.team });
+      case 'joined':
+        this.hasJoined = true;
+        this.isJoining = false;
+        this.options.token?.save(answer.token);
+        return this.sendUnconfirmed();
+      case 'join-refused':
+        this.isJoining = false;
+        for (const { ref } of this.state.pending) this.unconfirmed.delete(ref);
+        return this.update({ pending: [], problem: answer.reason });
       case 'team':
         return this.update({ team: answer.team });
       case 'ready':
         this.isReady = true;
         this.failures = 0;
         this.update({ status: 'live', loaded: true });
-        for (const change of this.unconfirmed.values()) this.send({ kind: 'change', ...change });
+        this.sendUnconfirmed();
+        if (this.state.pending.length) this.join();
         for (const [designer, progress] of this.latestProgress) this.send({ kind: 'progress', designer, progress });
         return;
       case 'changes':
@@ -155,7 +199,7 @@ export class DesignConnection {
           this.bySeq.set(change.seq, change);
           this.unconfirmed.delete(change.ref);
         }
-        return this.update({ changes: [...this.bySeq.values()].sort((a, b) => a.seq - b.seq) });
+        return this.update({ changes: [...this.bySeq.values()].sort((a, b) => a.seq - b.seq), pending: this.state.pending.filter(({ ref }) => this.unconfirmed.has(ref)) });
       case 'progress': {
         const { team } = this.state;
         return this.update({ team: team && { ...team, progress: { ...team.progress, [answer.designer]: answer.progress } } });
@@ -166,7 +210,7 @@ export class DesignConnection {
           setTimeout(() => { if (this.isReady && this.unconfirmed.has(change.ref)) this.send({ kind: 'change', ...change }); }, answer.retryAfterMs);
           return;
         }
-        if (change) this.unconfirmed.delete(change.ref);
+        if (change) this.update({ pending: this.forget(change.ref), problem: 'designer' in change ? this.state.problem : answer.reason });
         this.options.onRefused?.(answer.reason);
       }
     }
