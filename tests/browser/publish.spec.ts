@@ -57,10 +57,11 @@ test('a failed publish keeps the dialog open and offers another try', async ({ b
   await ana.getByRole('button', { name: 'Publish' }).click();
   const dialog = ana.getByRole('dialog');
   const publish = dialog.getByRole('button', { name: 'Publish to everyone' });
-  // Loses the request on the way, along with the connection.
+  // Loses the request on the way, along with the connection. Cursor messages still get through.
   await ana.evaluate(() => {
     const { liveSocket } = window as unknown as { liveSocket: WebSocket };
-    liveSocket.send = () => liveSocket.close();
+    const send = liveSocket.send.bind(liveSocket);
+    liveSocket.send = message => (String(message).includes('"kind":"publish"') ? liveSocket.close() : send(message));
   });
   await publish.click();
   await expect(dialog.getByRole('alert')).toContainText('the live page hasn’t changed. Try again.');
