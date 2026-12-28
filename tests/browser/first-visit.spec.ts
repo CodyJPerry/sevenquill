@@ -6,13 +6,15 @@ const front = (page: Page) => opening(page).locator('.opening-layer.front');
 const app = (page: Page) => front(page).frameLocator('iframe');
 const designer = (page: Page, name: string) => opening(page).getByRole('button', { name, exact: true });
 const wears = (page: Page, name: string) => expect(front(page).locator('.opening-who b')).toHaveText(name, { timeout: 12_000 });
+/** Safari's engine doesn't know this setting for phone keyboards, says so and carries on. */
+const WEBKIT_NOTICE = 'interactive-widget';
 const checked = async (page: Page) => expect((await new AxeBuilder({ page }).exclude('iframe').analyze()).violations.map(({ id, nodes }) => `${id}: ${nodes[0]!.target}`)).toEqual([]);
 
 test('the opening changes hands by itself, and words being typed survive the change', async ({ page }) => {
   test.setTimeout(60_000);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => message.type() === 'error' && errors.push(message.text()));
+  page.on('console', message => message.type() === 'error' && !message.text().includes(WEBKIT_NOTICE) && errors.push(message.text()));
   await page.goto('/');
   await wears(page, 'Odette');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sevenquill. One app. Every designer’s version. Keep the best parts.');
@@ -49,7 +51,10 @@ for (const viewport of [{ width: 390, height: 780 }, { width: 1360, height: 850 
     await page.setViewportSize(viewport);
     await page.goto('/');
     await opening(page).getByRole('button', { name: 'Pause' }).click();
-    const starting = await front(page).locator('.opening-who b').textContent();
+    // It may have been changing already, so this settles on someone first.
+    const starting = 'Odette';
+    await designer(page, starting).click();
+    await wears(page, starting);
     await opening(page).getByRole('button', { name: /^Keep / }).first().click();
     await designer(page, 'Sorrel').click();
     await wears(page, 'Sorrel');
@@ -76,6 +81,9 @@ test('an idea is sketched, then designed, and opens as my own copy', async ({ pa
   await ideas.getByRole('button', { name: 'A website for a small jazz club' }).click();
   await expect(ideas.getByLabel('The plan')).toBeVisible();
   await expect(ideas.getByRole('button', { name: 'Mix The Lantern Room' })).toBeVisible({ timeout: 15_000 });
+  // Scrolls first, like a person. A click in the same instant as a scroll can land where Firefox last drew the page.
+  await ideas.getByRole('button', { name: 'Kiko' }).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
   await ideas.getByRole('button', { name: 'Kiko' }).click();
   await expect(ideas.getByRole('status')).toContainText('Kiko:');
   await page.waitForTimeout(1_200);
@@ -84,6 +92,25 @@ test('an idea is sketched, then designed, and opens as my own copy', async ({ pa
   await page.waitForURL(/\/a\/.{22}$/);
   await expect(page.getByRole('heading', { name: 'The Lantern Room' })).toBeVisible();
   await expect(page.locator('.your-app').getByLabel('Colors').locator('option:checked')).toHaveText('Kiko’s');
+});
+
+test('a designer chosen during a change is next, and is the one my copy starts from', async ({ page }) => {
+  await page.goto('/');
+  await wears(page, 'Odette');
+  await designer(page, 'Brix').click();
+  await opening(page).locator('.leaving').waitFor({ state: 'attached' });
+  await designer(page, 'Sorrel').click();
+  await expect(designer(page, 'Sorrel')).toHaveAttribute('aria-pressed', 'true');
+  const asked = page.waitForRequest('/api/saved/headroom');
+  await opening(page).getByRole('button', { name: 'Mix this app' }).click();
+  expect((await asked).postDataJSON()).toEqual({ base: 'Sorrel', parts: {} });
+  await page.waitForURL(/\/a\/.{22}$/);
+  await page.goBack();
+  await wears(page, 'Odette');
+  await designer(page, 'Brix').click();
+  await opening(page).locator('.leaving').waitFor({ state: 'attached' });
+  await designer(page, 'Sorrel').click();
+  await wears(page, 'Sorrel');
 });
 
 test('with less motion nothing changes by itself, and choosing a designer is immediate', async ({ page }) => {

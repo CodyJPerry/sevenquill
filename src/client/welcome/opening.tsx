@@ -18,7 +18,14 @@ const WORDS = ['One app.', 'Every designer’s version.', 'Keep the best parts.'
 const EASE = 'cubic-bezier(.6,.05,.3,1)';
 
 /** Two copies of the page take turns: the one behind gets the next designer ready, then the one in front is wiped away. */
-type Show = { front: 0 | 1; worn: readonly [number, number]; sweepingTo: number | null };
+type Show = {
+  front: 0 | 1;
+  worn: readonly [number, number];
+  sweepingTo: number | null;
+  /** Chosen while a sweep was under way. It starts as soon as that one ends. */
+  wanted: number | null;
+};
+const wearing = (front: 0 | 1, inFront: number, behind: number): Show['worn'] => (front === 0 ? [inFront, behind] : [behind, inFront]);
 
 function mixOf({ designs }: SavedBuild, who: number, kept: Record<string, number>): Mix {
   const { look, shell, parts } = designs[who]!;
@@ -29,22 +36,25 @@ function mixOf({ designs }: SavedBuild, who: number, kept: Record<string, number
 export function Opening({ build }: { build: SavedBuild }) {
   const { blueprint, designs } = build;
   const isStill = useMedia('(prefers-reduced-motion: reduce)'), isPhone = usePhone();
-  const [show, setShow] = useState<Show>({ front: 0, worn: [0, 1], sweepingTo: null });
+  const [show, setShow] = useState<Show>({ front: 0, worn: [0, 1], sweepingTo: null, wanted: null });
   const [kept, setKept] = useState<Record<string, number>>({});
   const [isPaused, setPaused] = useState(isStill), [isAway, setAway] = useState(false);
   const [deskWears, setDeskWears] = useState(0), [note, setNote] = useState(''), [isCopying, setCopying] = useState(false);
   const [use] = useState(() => new SharedUse());
   const stage = useRef<HTMLElement>(null), desk = useRef<HTMLDivElement>(null), feather = useRef<HTMLDivElement>(null);
   const layers = useRef<(HTMLDivElement | null)[]>([null, null]), drawn = useRef<(Mix | null)[]>([null, null]), whenDrawn = useRef<(() => void) | null>(null);
-  const { front, worn, sweepingTo } = show, back = front === 0 ? 1 : 0, now = worn[front];
+  const { front, worn, sweepingTo, wanted } = show, back = front === 0 ? 1 : 0, now = worn[front];
+  /** Whoever was asked for last, even if the page hasn't got there yet. */
+  const chosen = wanted ?? sweepingTo ?? now;
   const first = useMemo(() => mixOf(build, worn[0], kept), [build, worn[0], kept]), second = useMemo(() => mixOf(build, worn[1], kept), [build, worn[1], kept]);
   const mixes = useRef([first, second]);
   mixes.current = [first, second];
   const app = useMemo(() => ({ blueprint: build.blueprint, program: build.program }), [build]);
 
   const change = useCallback((who: number) => setShow(show => {
-    if (show.sweepingTo !== null || show.worn[show.front] === who) return show;
-    return { ...show, worn: show.front === 0 ? [show.worn[0], who] : [who, show.worn[1]], sweepingTo: who };
+    if (show.sweepingTo !== null) return { ...show, wanted: who };
+    const inFront = show.worn[show.front];
+    return inFront === who ? show : { ...show, worn: wearing(show.front, inFront, who), sweepingTo: who };
   }), []);
 
   // The sweep waits for the next design to be drawn and its type to arrive, or people would watch it load.
@@ -80,7 +90,10 @@ export function Opening({ build }: { build: SavedBuild }) {
       }
       // The one that was covered starts on whoever is next, well before they're needed.
       const next = (sweepingTo + 1) % designs.length;
-      setShow({ front: back, worn: back === 0 ? [sweepingTo, next] : [next, sweepingTo], sweepingTo: null });
+      setShow(({ wanted }) => {
+        const isGoingOn = wanted !== null && wanted !== sweepingTo;
+        return { front: back, worn: wearing(back, sweepingTo, isGoingOn ? wanted : next), sweepingTo: isGoingOn ? wanted : null, wanted: null };
+      });
     };
     void sweep();
     return () => { isOver = true; whenDrawn.current = null; timers.forEach(clearTimeout); playing.forEach(one => one.cancel()); leaving.classList.remove('leaving'); };
@@ -134,7 +147,7 @@ export function Opening({ build }: { build: SavedBuild }) {
   const mixIt = async () => {
     setCopying(true);
     setPaused(true);
-    const problem = await openCopy('headroom', { base: designs[now]!.name, parts: Object.fromEntries(Object.entries(kept).map(([part, by]) => [part, designs[by]!.name])) });
+    const problem = await openCopy('headroom', { base: designs[chosen]!.name, parts: Object.fromEntries(Object.entries(kept).map(([part, by]) => [part, designs[by]!.name])) });
     if (problem) { setNote(problem); setCopying(false); }
   };
   const count = Object.keys(kept).length;
@@ -160,7 +173,7 @@ export function Opening({ build }: { build: SavedBuild }) {
       <div ref={feather} className="opening-feather" style={lookStyle(designs[sweepingTo ?? now]!.look)} aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 2C14 1 25 7 26 24l-3.4-1.2.4 3.4C11 24 4 14 5 2z" fill="var(--main)" /><path d="M7 5L30 31" fill="none" stroke="var(--second)" strokeWidth="1.8" strokeLinecap="round" /></svg></div>
       <header className="opening-brand"><Brand /></header>
       <div ref={desk} className="opening-desk" style={lookStyle(designs[deskWears]!.look) as CSSProperties}>
-        <div className="crew" role="group" aria-label="Designers">{designs.map(({ name }, i) => <button key={name} aria-pressed={i === (sweepingTo ?? now)} onClick={() => { pause(''); change(i); }}>{name}</button>)}</div>
+        <div className="crew" role="group" aria-label="Designers">{designs.map(({ name }, i) => <button key={name} aria-pressed={i === chosen} onClick={() => { pause(''); change(i); }}>{name}</button>)}</div>
         <div className="opening-acts">
           <button className="mix-it" disabled={isCopying} onClick={() => void mixIt()}>{isCopying ? 'Making your copy…' : count ? `Mix this app (${count} kept)` : 'Mix this app'}</button>
           <button onClick={() => { if (!isPaused) return pause(''); setPaused(false); setNote(''); change((now + 1) % designs.length); }}>{isPaused ? 'Keep it changing' : 'Pause'}</button>

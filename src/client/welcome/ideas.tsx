@@ -18,7 +18,7 @@ const IDEAS: readonly { name: SavedName; words: string; best: string }[] = [
   { name: 'plot-week', words: 'A planner for a vegetable garden', best: 'Pim' },
   { name: 'potluck-pilot', words: 'Something that says what to cook next', best: 'Marlo' },
 ];
-const COMPUTER = 1180, PHONE = 390, SKETCH_MS = 4200, STEP_MS = 60, SKETCH_ROOM = 600;
+const COMPUTER = 1180, PHONE = 390, SKETCH_MS = 4200, STEP_MS = 60, SKETCH_ROOM = 600, LONGEST_FONT_WAIT_MS = 2500;
 
 /** True once this has been well into view. */
 function useSeen(element: RefObject<HTMLElement | null>): boolean {
@@ -67,14 +67,14 @@ export function Ideas() {
 function Reveal({ name, build, isStill }: { name: SavedName; build: SavedBuild; isStill: boolean }) {
   const { blueprint, program, designs } = build;
   const writing = useMemo(() => `=== blueprint\n${JSON.stringify(blueprint)}\n=== program\n${program}`, [blueprint, program]);
-  const [written, setWritten] = useState(isStill ? writing.length : 0), [settled, setSettled] = useState<ReadonlySet<number>>(new Set());
+  const [written, setWritten] = useState(isStill ? writing.length : 0), [settled, setSettled] = useState<ReadonlySet<number>>(new Set()), [hasType, setHasType] = useState(false);
   const [front, setFront] = useState(() => Math.max(0, designs.findIndex(design => design.name === IDEAS.find(idea => idea.name === name)?.best)));
   /** Most recently on top first, so the others keep their order underneath. */
   const [order, setOrder] = useState(() => [front, ...designs.map((_, i) => i).filter(i => i !== front)]);
   const [problem, setProblem] = useState(''), [isCopying, setCopying] = useState(false);
   const [use] = useState(() => new SharedUse()), isPhone = usePhone();
   const app = useMemo(() => ({ blueprint, program }), [blueprint, program]);
-  const isSketched = written >= writing.length, hasLanded = isSketched && settled.has(front);
+  const isSketched = written >= writing.length, hasLanded = isSketched && hasType && settled.has(front);
 
   useEffect(() => {
     if (isStill) return;
@@ -86,7 +86,12 @@ function Reveal({ name, build, isStill }: { name: SavedName; build: SavedBuild; 
     }, STEP_MS);
     return () => clearInterval(timer);
   }, [writing, isStill]);
-  useEffect(() => { for (const { look } of designs) void bringFontToPage(look.display); }, [designs]);
+  // Each designer's button is in their own type. Arriving late, it would move the buttons just as someone presses one.
+  useEffect(() => {
+    const timer = setTimeout(() => setHasType(true), LONGEST_FONT_WAIT_MS);
+    void Promise.allSettled(designs.map(({ look }) => bringFontToPage(look.display))).then(() => setHasType(true));
+    return () => clearTimeout(timer);
+  }, [designs]);
 
   const bringForward = (who: number) => { setFront(who); setOrder([who, ...order.filter(i => i !== who)]); };
   const mixIt = async () => {
