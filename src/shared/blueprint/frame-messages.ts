@@ -1,7 +1,9 @@
 import type { Blueprint } from './blueprint';
+import type { Step } from './changes';
 import type { Look } from './design';
 
-export type Mix = { look: Look; shell: string; parts: Record<string, string> };
+/** `isBuilding` keeps a place for each part that isn't made yet. */
+export type Mix = { look: Look; shell: string; parts: Record<string, string>; isBuilding?: boolean };
 /** The app's state is the program's own, so everywhere else it's only text to pass along. */
 export type AppState = string;
 
@@ -10,7 +12,11 @@ export type ToFrame =
   | { type: 'font'; name: string; weight: string; file: ArrayBuffer }
   | { type: 'mix'; mix: Mix }
   | { type: 'state'; state: AppState }
-  | { type: 'reset' };
+  | { type: 'reset' }
+  /** What the designer is doing to one part this second. Null means nothing. */
+  | { type: 'doing'; part: string | null; step: Step; text: string }
+  /** Asks what the program gives each part. Only the helper needs it, to brief the designers. */
+  | { type: 'sample' };
 
 export type FromFrame =
   | { type: 'ready' }
@@ -18,6 +24,7 @@ export type FromFrame =
   /** The person did something, and this is the app afterwards. */
   | { type: 'state'; state: AppState }
   | { type: 'go'; top: number }
+  | { type: 'sample'; shown: string }
   /** The program took too long and was stopped. The app is as it was before. */
   | { type: 'stopped'; action: string }
   /** The program can't run at all. */

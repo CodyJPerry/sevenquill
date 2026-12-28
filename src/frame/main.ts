@@ -15,6 +15,25 @@ const parts = new Map<string, { host: HTMLElement; html: string; markup: Markup 
 let blueprint: Blueprint | null = null, program: Program | null = null;
 let state: AppState | null = null, shown: Shown | null = null;
 
+/** Where a part will be, while its designer is still writing it. The writing is only ever shown as text. */
+const PLACE_STYLES = ':host{display:block}div{box-sizing:border-box;min-height:180px;height:100%;padding:20px;border:2px dashed var(--line);border-radius:var(--radius);color:var(--muted);display:flex;flex-direction:column;gap:12px}b{font:400 26px/1.1 var(--display);color:var(--ink)}pre{margin:0;flex:1;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}:host([data-drawing]) pre::after{content:"";width:9px;height:17px;background:var(--main)}';
+function keepPlace(host: HTMLElement, title: string) {
+  const styles = document.createElement('style'), box = document.createElement('div'), name = document.createElement('b'), writing = document.createElement('pre');
+  styles.textContent = PLACE_STYLES;
+  name.textContent = title;
+  box.append(name, writing);
+  host.shadowRoot!.replaceChildren(styles, box);
+}
+function showDoing(part: unknown, step: unknown, text: unknown) {
+  for (const [id, { host, markup }] of parts) {
+    const isHere = id === part;
+    if (isHere && !markup && step === 'drawing') { const writing = host.shadowRoot!.querySelector('pre'); if (writing) writing.textContent = String(text); }
+    host.toggleAttribute('data-drawing', isHere && step === 'drawing');
+    host.toggleAttribute('data-checking', isHere && step === 'checking');
+    host.toggleAttribute('data-fixing', isHere && step === 'fixing');
+  }
+}
+
 const tell = (message: FromFrame) => parent.postMessage(message, '*');
 const report = (reason: string) => { if (!reported.has(reason) && reported.size < 50) { reported.add(reason); tell({ type: 'problem', reason }); } };
 
@@ -88,7 +107,7 @@ function hostFor(id: string, title: string): HTMLElement {
   return host;
 }
 
-function wear({ look, shell: placing, parts: given }: Mix) {
+function wear({ look, shell: placing, parts: given, isBuilding }: Mix) {
   if (!blueprint) return;
   const checkedLook = readLook(look), checkedShell = readShell(blueprint, placing);
   if (checkedLook.ok) {
@@ -103,13 +122,15 @@ function wear({ look, shell: placing, parts: given }: Mix) {
   for (const { id, title } of blueprint.parts) {
     const html = Object.hasOwn(given, id) ? String(given[id]) : '';
     const kept = parts.get(id);
-    if (kept?.html === html) continue;
+    if (kept?.html === html && !(kept.html === '' && !isBuilding)) continue;
     const checked = html ? readPart(blueprint, id, html) : null;
     if (checked && !checked.ok) checked.reasons.forEach(report);
     const host = kept?.host ?? hostFor(id, title);
     host.shadowRoot!.replaceChildren();
     if (!kept) shell.append(host);
     parts.set(id, { host, html, markup: checked?.ok ? checked.value : null });
+    if (isBuilding && !html) keepPlace(host, title);
+    else if (isBuilding && !matchMedia('(prefers-reduced-motion: reduce)').matches) host.animate([{ opacity: 0, transform: 'translateY(18px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)' });
   }
   render();
 }
@@ -130,6 +151,8 @@ addEventListener('message', ({ source, data }: MessageEvent<ToFrame>) => {
   if (data.type === 'mix') wear(data.mix);
   if (data.type === 'state' && data.state !== state) void show(data.state);
   if (data.type === 'reset') void show(null).then(() => { if (state !== null) tell({ type: 'state', state }); });
+  if (data.type === 'doing') showDoing(data.part, data.step, data.text);
+  if (data.type === 'sample') tell({ type: 'sample', shown: JSON.stringify(shown) });
   if (data.type === 'font') document.fonts.add(new FontFace(data.name, data.file, { weight: data.weight }));
 });
 new ResizeObserver(() => tell({ type: 'height', height: shell.offsetHeight })).observe(shell);

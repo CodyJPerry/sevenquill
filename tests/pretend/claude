@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // Stands in for Claude Code in tests, so they cost nothing and always answer the same. It speaks the same stream of events.
+import { BLUEPRINT, CUT_OFF, LOOK, PROGRAM, SHELL, todo, TOP } from './app.mjs';
+
 const args = process.argv.slice(2);
 if (args[0] === 'auth') {
   console.log(JSON.stringify({ email: 'quimbyfennel@example.com' }));
@@ -10,36 +12,38 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 let input = '';
 for await (const part of process.stdin) input += part;
 
-const NAMES = ['Ada', 'Bo', 'Faye', 'Cleo', 'Dov', 'Esme', 'Gus', 'Hana', 'Ivo', 'June', 'Kit', 'Lark', 'Mina'];
-const items = (count, make) => Object.assign({}, ...Array.from({ length: count }, (_, i) => make(`item${i + 1}`)));
-const page = name => [
-  { kind: 'header', layout: 'cover', words: { name: 'Clay Days', title: `${name} says hello`, body: 'Make a bowl this weekend.', action: 'Book a wheel' } },
-  // Claude Code tells designers who is signed in, and one of them once used it. This must never reach a page.
-  { kind: 'story', layout: 'letter', words: { title: 'Quimby and family', body: 'A studio by the Quimbys.' } },
-  { kind: 'photo', layout: 'full', words: { title: 'Hands in clay', body: 'A wheel in the morning light.' } },
-  { kind: 'promise', layout: 'shout', words: { body: 'You leave with something you made.' } },
-  { kind: 'steps', layout: 'numbers', words: { title: 'How it goes', ...items(2, item => ({ [`${item}Title`]: 'Sit down', [`${item}Body`]: 'Pick a wheel and an apron.' })) } },
-  { kind: 'contact', layout: 'poster', words: { title: 'Come and try', body: 'Pick a day that suits you.', action: 'Book a wheel' } },
-];
+const NAMES = ['Ada', 'Bo', 'Faye', 'Cleo', 'Dov', 'Esme', 'Gus', 'Hana'];
+const section = (name, body) => `=== ${name}\n${body}\n`;
+const name = /You are (\w+),/.exec(input)?.[1];
 
 function answer() {
   if (system.startsWith('You cast')) {
     const count = Number(/exactly (\d+)/.exec(input)[1]);
-    return NAMES.filter(name => !input.includes(`${name} (`)).slice(0, count).map(name => ({ name, style: 'plain and warm', view: `You believe ${name} should greet people first.`, palette: 'ember', type: 'loud', shape: 'soft', art: 'discs' }));
+    return NAMES.filter(one => !input.includes(`${one} (`)).slice(0, count).map(one => `${JSON.stringify({ name: one, style: 'plain and warm', view: `You believe ${one} should greet people first.` })}\n`);
   }
-  const name = /You are (\w+)/.exec(system)[1];
-  if (input.includes('<change>')) return [{ kind: 'header', layout: 'cover', words: { ...page(name)[0].words, title: 'Shorter hello' } }];
-  return page(name);
+  if (system.startsWith('You plan')) {
+    // The first program for a "tricky" request asks for something that isn't there.
+    const isBroken = input.includes('tricky') && !input.includes('Your last try');
+    return [section('blueprint', JSON.stringify(BLUEPRINT)), section('program', isBroken ? 'const start = missing;' : PROGRAM)];
+  }
+  if (input.includes('Measured problems in')) return [section('part:todo', todo(`${name} fixed it`))];
+  // Claude Code tells designers who is signed in, and one of them once used it. This must never reach a page.
+  if (input.includes('Send only these sections again')) return [section('part:todo', todo(`${name} says hello`))];
+  const list = name === 'Cleo' ? todo('Quimby and family') : name === 'Ada' ? todo('Ada says hello', CUT_OFF) : todo(`${name} says hello`);
+  return [section('look', JSON.stringify(LOOK)), section('shell', SHELL), section('part:top', TOP), section('part:todo', list)];
 }
 
 const send = event => console.log(JSON.stringify(event));
-const isFaye = system.startsWith('You are Faye');
-for (const [i, line] of answer().entries()) {
-  if (isFaye && i === 1) {
+const wait = input.includes('slowly') ? 700 : 20;
+for (const [i, piece] of answer().entries()) {
+  if (name === 'Faye' && i === 1) {
     send({ type: 'result', is_error: true, result: 'Faye lost the thread.' });
     process.exit(1);
   }
-  send({ type: 'stream_event', event: { delta: { type: 'text_delta', text: `${JSON.stringify(line)}\n` } } });
-  await pause(input.includes('slowly') ? 1500 : 60);
+  const middle = Math.ceil(piece.length / 2);
+  for (const text of [piece.slice(0, middle), piece.slice(middle)]) {
+    send({ type: 'stream_event', event: { delta: { type: 'text_delta', text } } });
+    await pause(wait);
+  }
 }
-send({ type: 'result', is_error: false, total_cost_usd: 0 });
+send({ type: 'result', is_error: false, total_cost_usd: 0.01 });

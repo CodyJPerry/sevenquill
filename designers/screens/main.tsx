@@ -3,15 +3,13 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/grenze/latin-600.css';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import '../../src/client/blocks/fonts';
-import { lookStyle, PALETTES } from '../../src/client/blocks/looks';
-import { beliefOf, REQUEST_LENGTH } from '../../src/shared/mix/designers';
+import { beliefOf, type Profile, type Progress, REQUEST_LENGTH } from '../../src/shared/mix/designers';
 import type { StudioState } from '../studio';
-import type { Candidate } from '../team';
 import './screens.css';
 
 const NO_ANSWER = 'The designers’ program isn’t answering. Start it again with “npm run designers”.';
-const PROGRESS = { waiting: 'Waiting to start', working: 'Working', done: 'Finished', stopped: 'Stopped early' };
+const PROGRESS: Record<Progress, string> = { waiting: 'Waiting for the plan', working: 'Designing', checking: 'Being checked', done: 'Finished', flawed: 'Finished, with flaws', unchecked: 'Finished, not checked', stopped: 'Stopped early' };
+const IDEAS = ['A habit tracker for marathon training', 'A tool for testing API requests', 'A website for a pottery studio', 'A small game about keeping a lighthouse lit'];
 const CHECK_EVERY_MS = 700;
 
 async function post<T>(path: string, body: unknown): Promise<T> {
@@ -21,7 +19,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : NO_ANSWER);
 
-function Describe({ onTeam }: { onTeam: (request: string, team: Candidate[]) => void }) {
+function Describe({ onTeam }: { onTeam: (request: string, team: Profile[]) => void }) {
   const [request, setRequest] = useState('');
   const [count, setCount] = useState(3);
   const [isBusy, setBusy] = useState(false);
@@ -31,7 +29,7 @@ function Describe({ onTeam }: { onTeam: (request: string, team: Candidate[]) => 
     setBusy(true);
     setProblem('');
     try {
-      onTeam(request.trim(), (await post<{ team: Candidate[] }>('/team', { request, count })).team);
+      onTeam(request.trim(), (await post<{ team: Profile[] }>('/team', { request, count })).team);
     } catch (error) {
       setProblem(messageOf(error));
       setBusy(false);
@@ -39,12 +37,13 @@ function Describe({ onTeam }: { onTeam: (request: string, team: Candidate[]) => 
   };
   return (
     <main className="describe">
-      <h1>Who should design your page?</h1>
+      <h1>What should they design?</h1>
       <form onSubmit={cast}>
-        <label htmlFor="request">Describe the page</label>
-        <textarea id="request" value={request} maxLength={REQUEST_LENGTH} rows={3} required aria-describedby="who-sees" onChange={event => setRequest(event.target.value)} placeholder="A landing page for a weekend pottery studio" />
+        <label htmlFor="request">Describe an app, website, tool or game</label>
+        <textarea id="request" value={request} maxLength={REQUEST_LENGTH} rows={3} required aria-describedby="who-sees" onChange={event => setRequest(event.target.value)} placeholder="A packing planner for a family camping trip" />
+        <ul className="ideas" aria-label="Ideas">{IDEAS.map(idea => <li key={idea}><button type="button" onClick={() => setRequest(idea)}>{idea}</button></li>)}</ul>
         <p id="who-sees" className="quiet">Anyone with the page’s link will see this description and your designers.</p>
-        <fieldset><legend>Designers</legend>{[3, 6, 12].map(size => <label key={size}><input type="radio" name="count" checked={count === size} onChange={() => setCount(size)} />{size}</label>)}</fieldset>
+        <fieldset><legend>Designers</legend>{[3, 6].map(size => <label key={size}><input type="radio" name="count" checked={count === size} onChange={() => setCount(size)} />{size}</label>)}</fieldset>
         <button className="go" disabled={isBusy || !request.trim()}>{isBusy ? 'Finding your designers…' : 'Meet the team'}</button>
         <p role="alert">{problem}</p>
       </form>
@@ -52,17 +51,17 @@ function Describe({ onTeam }: { onTeam: (request: string, team: Candidate[]) => 
   );
 }
 
-function Meet({ request, team, onTeam, onBuilt, onBack }: { request: string; team: Candidate[]; onTeam: (team: Candidate[]) => void; onBuilt: () => void; onBack: () => void }) {
+function Meet({ request, team, onTeam, onBuilt, onBack }: { request: string; team: Profile[]; onTeam: (team: Profile[]) => void; onBuilt: () => void; onBack: () => void }) {
   const [leaving, setLeaving] = useState<string | null>(null);
   const [isStarting, setStarting] = useState(false);
   const [problem, setProblem] = useState('');
   const isBusy = isStarting || leaving !== null;
-  const swap = async (designer: Candidate) => {
+  const swap = async (designer: Profile) => {
     setLeaving(designer.name);
     setProblem('');
     try {
       const others = team.filter(one => one !== designer);
-      const found = (await post<{ team: Candidate[] }>('/team', { request, team: others, turnedDown: designer })).team.at(-1)!;
+      const found = (await post<{ team: Profile[] }>('/team', { request, team: others, turnedDown: designer })).team.at(-1)!;
       // The new designer takes the old one's place, and everyone else keeps theirs.
       onTeam(team.map(one => (one === designer ? found : one)));
     } catch (error) {
@@ -90,17 +89,16 @@ function Meet({ request, team, onTeam, onBuilt, onBack }: { request: string; tea
       </div>
       <p role="alert">{problem}</p>
       <ul className="cards">{team.map((designer, i) => (
-        <li key={designer.name} style={{ ...lookStyle(designer.look), animationDelay: `${i * 60}ms` }}>
+        <li key={designer.name} style={{ animationDelay: `${i * 60}ms` }}>
           <h2>{designer.name}</h2>
           <p><b>{designer.style}</b></p>
           <p>{beliefOf(designer)}</p>
           <div className="foot">
-            <span aria-hidden="true">{(['main', 'second', 'pop', 'deep'] as const).map(color => <i key={color} style={{ background: PALETTES[designer.look.palette]![color] }} />)}</span>
             <button disabled={isBusy} aria-label={`Swap ${designer.name} for someone else`} onClick={() => void swap(designer)}>{leaving === designer.name ? 'Finding someone…' : 'Swap'}</button>
           </div>
         </li>
       ))}</ul>
-      <p className="quiet">Your designers are AI. They’re invented for this page.</p>
+      <p className="quiet">Your designers are AI. They’re invented for this app.</p>
     </main>
   );
 }
@@ -109,55 +107,38 @@ type Project = NonNullable<StudioState['project']>;
 
 function Watch({ project, isBusy, refresh, onBack }: { project: Project; isBusy: boolean; refresh: () => void; onBack: () => void }) {
   const [problem, setProblem] = useState('');
-  const send = async (path: string, body: unknown = {}) => {
+  const stop = async () => {
     setProblem('');
     try {
-      await post(path, body);
+      await post('/stop', {});
       refresh();
-      return true;
     } catch (error) {
       setProblem(messageOf(error));
-      return false;
     }
   };
-  const finished = project.designers.filter(({ progress }) => progress === 'done').length;
+  const finished = project.designers.filter(({ progress }) => progress === 'done' || progress === 'flawed' || progress === 'unchecked').length;
+  const { took: { all }, cost } = project;
   return (
     <main className="watch">
       <div className="top">
-        <div><h1>{isBusy ? 'Your designers are working' : 'Your designers have stopped for now'}</h1><p className="quiet">{project.request}</p></div>
-        <div className="buttons">{isBusy ? <button onClick={() => void send('/stop')}>Stop everyone</button> : <button onClick={onBack}>New page</button>}<a className="go" href={project.link} target="_blank" rel="noopener">Open the page</a></div>
+        <div><h1>{!isBusy ? project.name ?? 'Your team has stopped' : project.isPlanning ? 'Planning the app' : `Designing ${project.name}`}</h1><p className="quiet">{project.request}</p></div>
+        <div className="buttons">{isBusy ? <button onClick={() => void stop()}>Stop everyone</button> : <button onClick={onBack}>New app</button>}<a className="go" href={project.link} target="_blank" rel="noopener">{isBusy ? 'Watch it live' : 'Open the page'}</a></div>
       </div>
-      <p role="status">{finished} of {project.designers.length} finished</p>
-      <p role="alert">{problem}</p>
+      <p role="status">{finished} of {project.designers.length} finished{all !== undefined && ` in ${all} seconds. Claude Code puts this at $${cost.toFixed(2)} of your plan.`}</p>
+      <p role="alert">{problem || project.problem}</p>
       <ul className="crew">{project.designers.map(designer => (
         <li key={designer.id}>
           <div><h2>{designer.name}</h2><p className="quiet">{designer.style}</p></div>
           <p className={designer.progress}>{PROGRESS[designer.progress]}{designer.problem && <small>{designer.problem}</small>}</p>
-          <Wish name={designer.name} isFree={designer.progress === 'done' || designer.progress === 'stopped'} onWish={wish => send('/change', { designer: designer.id, wish })} />
         </li>
       ))}</ul>
-      <p className="quiet">A change becomes a newer version on that designer’s own sheet.</p>
     </main>
-  );
-}
-
-function Wish({ name, isFree, onWish }: { name: string; isFree: boolean; onWish: (wish: string) => Promise<boolean> }) {
-  const [wish, setWish] = useState('');
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (await onWish(wish)) setWish('');
-  };
-  return (
-    <form onSubmit={submit}>
-      <input aria-label={`Ask ${name} for a change`} placeholder="Make the header shorter" value={wish} maxLength={REQUEST_LENGTH} required onChange={event => setWish(event.target.value)} />
-      <button disabled={!isFree || !wish.trim()}>Ask {name}</button>
-    </form>
   );
 }
 
 function App() {
   const [state, setState] = useState<StudioState | null>(null);
-  const [draft, setDraft] = useState<{ request: string; team: Candidate[] } | null>(null);
+  const [draft, setDraft] = useState<{ request: string; team: Profile[] } | null>(null);
   /** A finished project stays available until the next one, but doesn't have to be on screen. */
   const [isWatching, setWatching] = useState(true);
   const refresh = useCallback(() => void fetch('/state').then(response => response.json()).then(setState, () => setState(null)), []);

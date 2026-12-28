@@ -2,7 +2,8 @@ import script from 'virtual:frame-script';
 
 /** Anything loose, laid out before the drawing starts. Designers choose columns and places, never heights, so nothing gets squeezed. */
 const STYLES = `html,body{margin:0}body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--text)}
-.shell{box-sizing:border-box}.shell>*{container-type:inline-size;border-radius:var(--radius)}`;
+.shell{box-sizing:border-box}.shell>*{container-type:inline-size;border-radius:var(--radius)}
+.shell>[data-checking]{outline:4px solid var(--second);outline-offset:3px}.shell>[data-fixing]{outline:4px dashed var(--main);outline-offset:3px}`;
 const SHELL_RULES = `.shell{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;align-content:start!important;grid-template-rows:none!important;grid-auto-rows:minmax(min-content,auto)!important}
 .shell>*{height:auto!important;min-height:0!important;max-height:none!important;min-width:0!important;overflow:visible!important;background-color:var(--paper)!important}
 @media(max-width:700px){.shell{display:grid!important;grid-template-areas:none!important;grid-template-columns:minmax(0,1fr)!important}.shell>*{grid-area:auto!important}}`;

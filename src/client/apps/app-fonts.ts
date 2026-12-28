@@ -1,8 +1,8 @@
-import type { FontName } from '../../shared/blueprint/design';
+import { fontFolder, type FontName } from '../../shared/blueprint/design';
 
 /** Our own copies. The page loads them and hands them to the sealed frame, because the frame can't load anything. */
 const FILES = import.meta.glob<string>([
-  '/node_modules/@fontsource/{barlow,familjen-grotesk,figtree,ibm-plex-sans,karla,libre-franklin,nunito-sans,alegreya-sans}/files/*-latin-{400,500,700}-normal.woff2',
+  '/node_modules/@fontsource/{barlow,dm-mono,familjen-grotesk,figtree,ibm-plex-sans,jetbrains-mono,space-mono,karla,libre-franklin,nunito-sans,alegreya-sans}/files/*-latin-{400,500,700}-normal.woff2',
   '/node_modules/@fontsource/{bagel-fat-one,dela-gothic-one,gloock,league-gothic,libre-caslon-display,young-serif}/files/*-latin-400-normal.woff2',
   '/node_modules/@fontsource/{grenze,grenze-gotisch}/files/*-latin-600-normal.woff2',
 ], { query: '?url', import: 'default' });
@@ -11,7 +11,7 @@ export type FontFile = { weight: string; file: ArrayBuffer };
 const loaded = new Map<FontName, Promise<FontFile[]>>();
 
 async function load(name: FontName): Promise<FontFile[]> {
-  const folder = `/@fontsource/${name.toLowerCase().replaceAll(' ', '-')}/`;
+  const folder = `/@fontsource/${fontFolder(name)}/`;
   return Promise.all(Object.entries(FILES).filter(([path]) => path.includes(folder)).map(async ([path, address]) => {
     const answer = await fetch(await address());
     if (!answer.ok) throw new Error(`${name} didn’t load.`);

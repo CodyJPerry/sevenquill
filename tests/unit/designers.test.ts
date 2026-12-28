@@ -1,68 +1,58 @@
 import { expect, test } from 'vitest';
-import { buildSheet, changeSheet, hidesSamplePrices, shorten } from '../../designers/build';
 import type { Ask } from '../../designers/claude';
+import { designApp, repairParts } from '../../designers/design';
 import { mentionsOwner } from '../../designers/owner';
-import { type Candidate, castTeam, dealLayouts, spreadLooks } from '../../designers/team';
-import { CATALOG, LOOKS } from '../../src/shared/mix/catalog';
-import type { AgentDraft } from '../../src/shared/mix/changes';
+import { planApp, type TryPlan } from '../../designers/plan';
+import { sections } from '../../designers/sections';
+import { castTeam } from '../../designers/team';
+import { type AppDraft, appSheets, readAppDraft, readDoing, readPlan } from '../../src/shared/blueprint/changes';
+import { LIMITS } from '../../src/shared/limits';
 import { designerSheets } from '../../src/shared/mix/sheet';
+import { BLUEPRINT, LOOK, PROGRAM, SHELL, TOP, todo } from '../pretend/app.mjs';
 
 const EMAIL = 'quimbyfennel@gmail.com';
-const pick = <T>(all: readonly T[]) => all[Math.floor(Math.random() * all.length)]!;
-const candidate = (name: string, look: Partial<Candidate['look']> = {}): Candidate => ({ name, style: 'plain', view: 'You believe less is more.', look: { palette: 'ember', type: 'loud', shape: 'soft', art: 'discs', ...look } });
-const words = (...names: string[]) => Object.fromEntries(names.map(name => [name, 'Short']));
-const BLOCKS = {
-  header: { kind: 'header', layout: 'cover', words: words('name', 'title', 'body', 'action') },
-  contact: { kind: 'contact', layout: 'strip', words: words('title', 'body', 'action') },
-  story: { kind: 'story', layout: 'letter', words: words('title', 'body') },
-  photo: { kind: 'photo', layout: 'full', words: words('title', 'body') },
-  promise: { kind: 'promise', layout: 'shout', words: words('body') },
-};
-/** Gives each set of lines in turn, and remembers what it was asked. */
-function scripted(...replies: unknown[][]) {
+const profile = (name: string) => ({ name, style: 'plain', view: 'You believe less is more.' });
+const PLAN = { blueprint: BLUEPRINT, program: PROGRAM };
+const section = (name: string, body: string) => `=== ${name}\n${body}\n`;
+const WHOLE = { look: section('look', JSON.stringify(LOOK)), shell: section('shell', SHELL), top: section('part:top', TOP), todo: section('part:todo', todo('Hello')) };
+
+/** Gives each reply in turn, a few letters at a time, and remembers what it was asked. */
+function scripted(...replies: string[]) {
   const inputs: string[] = [];
-  const ask: Ask = async ({ input, onLine }) => {
-    const lines = replies[inputs.push(input) - 1] ?? [];
-    lines.forEach(onLine);
-    return { cost: 0 };
+  const ask: Ask = async ({ input, onText }) => {
+    const text = replies[inputs.push(input) - 1] ?? '';
+    for (let end = 7; end < text.length; end += 7) onText?.(text.slice(0, end));
+    onText?.(text);
+    return { text, cost: 1 };
   };
   return { ask, inputs };
 }
-async function build(...replies: unknown[][]) {
+async function design(...replies: string[]) {
   const { ask, inputs } = scripted(...replies);
-  const drafts: AgentDraft[] = [];
-  const result = await buildSheet({ ask, designer: candidate('Ada'), request: 'A pottery studio', email: EMAIL, layouts: dealLayouts(1)[0]!, onDraft: draft => drafts.push(draft) }).then(() => 'complete', (error: Error) => error.message);
-  return { result, inputs, kinds: drafts.map(draft => (draft.type === 'block' ? draft.kind : 'look')) };
+  const drafts: AppDraft[] = [], written: string[] = [];
+  const result = await designApp({ ask, designer: profile('Ada'), request: 'A studio', email: EMAIL, plan: PLAN, sample: '{}', onDraft: draft => drafts.push(draft), onWriting: (_, text) => written.push(text) }).then(({ cost }) => cost, (error: Error) => error.message);
+  return { result, inputs, written, made: drafts.map(draft => (draft.type === 'part' ? draft.part : draft.type)) };
 }
 
-test('no two designers share both colors and type, however alike they were asked for', () => {
-  for (let round = 0; round < 400; round++) {
-    const isAlike = round % 2 === 0;
-    const count = 1 + (round % 24);
-    const team = spreadLooks(Array.from({ length: count }, (_, i) => candidate(`D${i}`, isAlike ? {} : { palette: pick([...LOOKS.palette, 'neon']), type: pick([...LOOKS.type, 'comic']), art: pick(LOOKS.art) })));
-    expect(new Set(team.map(({ look }) => `${look.palette} ${look.type}`)).size).toBe(count);
-    for (const { look } of team) for (const part of ['palette', 'type', 'shape', 'art'] as const) expect(LOOKS[part]).toContain(look[part]);
-  }
+test('a reply is split into sections, and the last isn’t finished until the reply is', () => {
+  const text = '=== look\n{}\n=== part:top\n```html\n<p>a === b</p>\n```\n=== shell\n.sh';
+  expect(sections(text, false)).toEqual({ finished: new Map([['look', '{}'], ['part:top', '<p>a === b</p>']]), writing: { name: 'shell', body: '\n.sh' } });
+  expect(sections(text, true).finished.get('shell')).toBe('.sh');
+  expect(sections('Sure, here it is', true).finished.size).toBe(0);
 });
 
 test('swapping one designer leaves everyone else as they were', async () => {
-  const team = spreadLooks(['Ada', 'Bo', 'Cleo'].map(name => candidate(name)));
-  const { ask, inputs } = scripted([{ ...candidate('Bo'), name: 'bo' }, candidate('Esme'), candidate('Dov')]);
-  const next = await castTeam({ ask, request: 'A studio', count: 1, existing: team, turnedDown: candidate('Esme'), email: EMAIL });
+  const team = ['Ada', 'Bo', 'Cleo'].map(profile);
+  const { ask, inputs } = scripted([profile('bo'), profile('Esme'), profile('Quimby'), profile('Dov')].map(one => JSON.stringify(one)).join('\n'));
+  const next = await castTeam({ ask, request: 'A studio', count: 1, existing: team, turnedDown: profile('Esme'), email: EMAIL });
   expect(inputs[0]).toContain('Turned down, so send someone clearly different: Esme');
-  expect(next.slice(0, 3)).toEqual(team);
-  expect(next.map(({ name }) => name)).toEqual(['Ada', 'Bo', 'Cleo', 'Dov']);
+  expect(next).toEqual([...team, profile('Dov')]);
 });
 
 test('a team that comes back too small twice is a clear failure', async () => {
-  const { ask, inputs } = scripted([candidate('Ada')], []);
+  const { ask, inputs } = scripted(JSON.stringify(profile('Ada')), '');
   await expect(castTeam({ ask, request: 'A studio', count: 3, email: EMAIL })).rejects.toThrow('too small');
   expect(inputs[1]).toContain('Cast exactly 2');
-});
-
-test('designers next to each other get different layouts', () => {
-  const dealt = dealLayouts(6);
-  for (const kind of Object.keys(CATALOG) as (keyof typeof CATALOG)[]) for (let i = 1; i < 6; i++) expect(dealt[i]![kind]).not.toBe(dealt[i - 1]![kind]);
 });
 
 test('names from the signed-in email are found, and ordinary words are not', () => {
@@ -75,65 +65,103 @@ test('names from the signed-in email are found, and ordinary words are not', () 
   expect(finds('Anything', '')).toBe(false);
 });
 
-test('a long line is cut at its last whole sentence that fits', () => {
-  const body = `${'A'.repeat(100)}. ${'B'.repeat(80)}.`;
-  expect(shorten({ kind: 'header', words: { body, title: 'Hello' } })).toEqual({ kind: 'header', words: { body: `${'A'.repeat(100)}.`, title: 'Hello' } });
-  expect(shorten({ kind: 'promise', words: { body: '**Every** clock' } })).toEqual({ kind: 'promise', words: { body: 'Every clock' } });
-  expect(shorten(null)).toBeNull();
-});
+const works: TryPlan = async () => ({ ok: true, value: 'sample' });
+const planned = (blueprint: unknown = BLUEPRINT, program = PROGRAM) => section('blueprint', typeof blueprint === 'string' ? blueprint : JSON.stringify(blueprint)) + section('program', program);
+const plan = (tryPlan: TryPlan, ...replies: string[]) => {
+  const { ask, inputs } = scripted(...replies);
+  return { inputs, result: planApp({ ask, request: 'A studio', email: EMAIL, tryPlan }) };
+};
 
-test('made-up prices must say they are samples', () => {
-  const hides = (title: string, price: string, asked = 'A bakery') => hidesSamplePrices({ kind: 'prices', words: { title, item1Price: price } }, asked);
-  expect(hides('Our bread', '$25')).toBe(true);
-  expect(hides('Sample prices', '$25')).toBe(false);
-  expect(hides('Precios de ejemplo', '$25')).toBe(false);
-  expect(hides('Our bread', 'Ask us')).toBe(false);
-  expect(hides('Our bread', '$25', 'A bakery where every loaf is $25')).toBe(false);
-});
-
-test('a complete page needs one try', async () => {
-  const { result, inputs, kinds } = await build(Object.values(BLOCKS));
-  expect(result).toBe('complete');
+test('a good plan needs one try', async () => {
+  const { result, inputs } = plan(works, planned());
+  expect(await result).toEqual({ plan: PLAN, sample: 'sample', cost: 1 });
   expect(inputs).toHaveLength(1);
-  expect(kinds).toEqual(['header', 'contact', 'story', 'photo', 'promise']);
 });
 
-test('a designer who misnames their layout still gets the one they were dealt', async () => {
-  const misnamed = Object.values(BLOCKS).map(block => ({ ...block, layout: `${block.kind} ${block.layout}` }));
-  expect(await build(misnamed)).toMatchObject({ result: 'complete', inputs: { length: 1 } });
+test('every list item has an id, even if the planner forgot to say so', async () => {
+  const forgetful = structuredClone(BLUEPRINT);
+  const { items } = forgetful.parts[1]!.shows;
+  if (items?.type === 'list') delete items.item.id;
+  expect((await plan(works, planned(forgetful)).result).plan).toEqual(PLAN);
 });
 
-test('a second try asks only for what is missing, and nothing is sent twice', async () => {
-  const { header, contact, story, photo, promise } = BLOCKS;
-  const { result, inputs, kinds } = await build([null, story, photo, { ...promise, words: {} }], [story, header, contact, promise]);
-  expect(result).toBe('complete');
-  expect(inputs[1]).toContain('header, contact, 1 more blocks');
-  expect(kinds).toEqual(['story', 'photo', 'header', 'contact', 'promise']);
+test.each([
+  ['isn’t JSON', planned('{oops'), 'isn’t readable JSON'],
+  ['breaks the rules', planned({ ...BLUEPRINT, kind: 'poster' }), 'must be screen or site'],
+  ['has no program', section('blueprint', JSON.stringify(BLUEPRINT)), 'The program is empty'],
+  ['names the owner', planned({ ...BLUEPRINT, name: 'Quimby Clay' }), 'a private name'],
+])('a plan that %s gets one more try, with the reason', async (_, first, reason) => {
+  const { result, inputs } = plan(works, first, planned());
+  expect((await result).plan).toEqual(PLAN);
+  expect(inputs[1]).toContain(reason);
 });
 
-test('a page still incomplete after two tries counts as stopped', async () => {
-  expect((await build([BLOCKS.header], [BLOCKS.story])).result).toBe('The page came back incomplete.');
+test('a program that doesn’t run gets one more try, then the plan fails', async () => {
+  const { result, inputs } = plan(async () => ({ ok: false, reasons: ['missing is not defined'] }), planned(), planned());
+  await expect(result).rejects.toThrow('missing is not defined');
+  expect(inputs).toHaveLength(2);
 });
 
-test('a block naming the computer’s owner never leaves the helper', async () => {
-  const { kinds } = await build([{ ...BLOCKS.story, words: { title: 'Quimby & Sons', body: 'Since always.' } }, BLOCKS.header], []);
-  expect(kinds).toEqual(['header']);
+test('a complete design needs one try, and each piece is handed over once', async () => {
+  const { result, made, inputs, written } = await design(WHOLE.look + WHOLE.shell + WHOLE.top + WHOLE.todo);
+  expect(result).toBe(1);
+  expect(made).toEqual(['look', 'shell', 'top', 'todo']);
+  expect(inputs).toHaveLength(1);
+  expect(written.length).toBeGreaterThan(5);
 });
 
-test('a change sends only what changed, and keeps the rest of the look', async () => {
-  const sheet = designerSheets([
-    { type: 'look', look: candidate('Ada').look, ref: 'look-0001', author: 'ada' },
-    { type: 'block', ...BLOCKS.header, kind: 'header', ref: 'head-0001', author: 'ada' },
-  ]).ada!;
-  const drafts: AgentDraft[] = [];
-  const change = (lines: unknown[]) => changeSheet({ ask: scripted(lines).ask, designer: candidate('Ada'), request: 'A studio', email: EMAIL, sheet, wish: 'Go blue', onDraft: draft => drafts.push(draft) });
-  await change([{ look: { palette: 'harbor' } }]);
-  expect(drafts).toEqual([{ type: 'look', look: { ...candidate('Ada').look, palette: 'harbor' } }]);
-  await expect(change([{ look: { palette: 'neon' } }])).rejects.toThrow('unchanged');
+test('a second try asks only for what broke the rules or was missing, and says why', async () => {
+  const { result, made, inputs } = await design(WHOLE.look + section('part:todo', `${todo('Hello')}<script>x</script>`) + WHOLE.top, WHOLE.shell + WHOLE.top + WHOLE.todo);
+  expect(result).toBe(2);
+  expect(made).toEqual(['look', 'top', 'shell', 'todo']);
+  expect(inputs[1]).toContain('the element script');
+  expect(inputs[1]).toContain('it was missing');
+  expect(inputs[1]).not.toContain('=== part:top');
 });
 
-test('sheets put the header first and the contact block last, with the newest version of each', () => {
-  const block = (kind: keyof typeof BLOCKS, ref: string, title = 'Short') => ({ type: 'block', ...BLOCKS[kind], kind, words: { ...BLOCKS[kind].words, title }, ref, author: 'ada' }) as const;
+test('a design still incomplete after two tries counts as stopped', async () => {
+  expect((await design(WHOLE.look, WHOLE.look)).result).toContain('never followed the rules');
+});
+
+test('nothing naming the computer’s owner leaves the helper, not even half-written', async () => {
+  const { made, written } = await design(WHOLE.look + WHOLE.shell + WHOLE.top + section('part:todo', todo('Quimby and family')), WHOLE.todo);
+  expect(made).toEqual(['look', 'shell', 'top', 'todo']);
+  expect(written.filter(text => /quimby/i.test(text))).toEqual([]);
+});
+
+test('a repair returns only the parts that were sent back, and only if they follow the rules', async () => {
+  const sheet = { look: LOOK, shell: SHELL, parts: { top: TOP, todo: todo('Old') } };
+  const repair = async (reply: string) => {
+    const { ask, inputs } = scripted(reply);
+    return { ...(await repairParts({ ask, designer: profile('Ada'), request: 'A studio', email: EMAIL, plan: PLAN, sample: '', sheet, problems: { todo: ['“Old” is cut off'] }, onWriting: () => {} })), input: inputs[0]! };
+  };
+  const { parts, input } = await repair(WHOLE.top + WHOLE.todo);
+  expect(Object.keys(parts)).toEqual(['todo']);
+  expect(input).toContain('“Old” is cut off');
+  expect((await repair(section('part:todo', '<script></script>'))).parts).toEqual({});
+});
+
+test('the newest version of each piece is the one that counts', () => {
+  const sheets = appSheets([
+    { type: 'look', look: LOOK, author: 'ada' }, { type: 'part', part: 'top', html: 'old', author: 'ada' }, { type: 'part', part: 'top', html: 'bo’s', author: 'bo' }, { type: 'part', part: 'top', html: 'new', author: 'ada' },
+  ]);
+  expect(sheets).toEqual({ ada: { look: LOOK, shell: '', parts: { top: 'new' } }, bo: { look: null, shell: '', parts: { top: 'bo’s' } } });
+});
+
+test('drafts and plans keep only what they name, and refuse the rest', () => {
+  expect(readAppDraft(BLUEPRINT, { type: 'part', part: 'top', html: TOP, author: 'eve' })).toEqual({ ok: true, value: { type: 'part', part: 'top', html: TOP } });
+  for (const raw of [null, 'part', { type: 'part', part: 'nowhere', html: TOP }, { type: 'part', part: 'top', html: 'x'.repeat(LIMITS.app.partLength + 1) }, { type: 'look', look: { ...LOOK, ink: 'url(x)' } }, { type: 'shell', css: 7 }, { type: 'pick' }]) expect(readAppDraft(BLUEPRINT, raw).ok).toBe(false);
+  expect(readPlan({ ...PLAN, extra: 1 })).toEqual({ ok: true, value: PLAN });
+  expect(readPlan({ blueprint: BLUEPRINT }).ok).toBe(false);
+});
+
+test('what someone is doing is shortened, and anything unknown is dropped', () => {
+  expect(readDoing({ designer: 'a', step: 'drawing', part: 'top', text: 'x'.repeat(5000), more: 1 })).toEqual({ designer: 'a', step: 'drawing', part: 'top', text: 'x'.repeat(LIMITS.app.doingLength) });
+  for (const raw of [null, { designer: 'a', step: 'hacking', part: null, text: '' }, { designer: 7, step: 'drawing', part: null, text: '' }, { designer: null, step: 'planning', part: null }]) expect(readDoing(raw)).toBeNull();
+});
+
+test('version 2 sheets put the header first and the contact block last, with the newest version of each', () => {
+  const block = (kind: 'header' | 'story' | 'contact', ref: string, title = 'Short') => ({ type: 'block', kind, layout: { header: 'cover', story: 'letter', contact: 'strip' }[kind], words: { title }, ref, author: 'ada' }) as const;
   const { blocks } = designerSheets([block('contact', 'one-0001'), block('story', 'two-0001'), block('header', 'tre-0001'), block('story', 'two-0002', 'Newer')]).ada!;
   expect(blocks.map(({ ref }) => ref)).toEqual(['tre-0001', 'two-0002', 'one-0001']);
 });
