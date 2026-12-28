@@ -143,7 +143,7 @@ test('a repair returns only the parts that were sent back, and only if they foll
 
 test('the newest version of each piece is the one that counts', () => {
   const sheets = appSheets([
-    { type: 'look', look: LOOK, author: 'ada' }, { type: 'part', part: 'top', html: 'old', author: 'ada' }, { type: 'part', part: 'top', html: 'bo’s', author: 'bo' }, { type: 'part', part: 'top', html: 'new', author: 'ada' },
+    { type: 'look', look: LOOK, author: 'ada', ref: 'made-1' }, { type: 'part', part: 'top', html: 'old', author: 'ada', ref: 'made-2' }, { type: 'part', part: 'top', html: 'bo’s', author: 'bo', ref: 'made-3' }, { type: 'part', part: 'top', html: 'new', author: 'ada', ref: 'made-4' },
   ]);
   expect(sheets).toEqual({ ada: { look: LOOK, shell: '', parts: { top: 'new' } }, bo: { look: null, shell: '', parts: { top: 'bo’s' } } });
 });
@@ -156,7 +156,7 @@ test('drafts and plans keep only what they name, and refuse the rest', () => {
 });
 
 test('what someone is doing is shortened, and anything unknown is dropped', () => {
-  expect(readDoing({ designer: 'a', step: 'drawing', part: 'top', text: 'x'.repeat(5000), more: 1 })).toEqual({ designer: 'a', step: 'drawing', part: 'top', text: 'x'.repeat(LIMITS.app.doingLength) });
+  expect(readDoing({ designer: 'a', step: 'drawing', part: 'top', text: 'x'.repeat(LIMITS.app.doingLength + 9), more: 1 })).toEqual({ designer: 'a', step: 'drawing', part: 'top', text: 'x'.repeat(LIMITS.app.doingLength) });
   for (const raw of [null, { designer: 'a', step: 'hacking', part: null, text: '' }, { designer: 7, step: 'drawing', part: null, text: '' }, { designer: null, step: 'planning', part: null }]) expect(readDoing(raw)).toBeNull();
 });
 

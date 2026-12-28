@@ -41,7 +41,7 @@ const ITEMS = new WeakSet<Field>();
 const isItem = (field: Field) => ITEMS.has(field);
 const itemOf = (item: Fields): Field => { const field: Field = { type: 'list', item }; ITEMS.add(field); return field; };
 
-function contractProblems(part: Part, partIds: readonly string[], nodes: Node[]): string[] {
+function contractProblems(part: Part, partIds: readonly string[], nodes: Node[], isUnfinished: boolean): string[] {
   const reasons: string[] = [];
   const allowed = new Set(part.does.map(({ action }) => action)), used = new Set<string>();
   const checkText = (text: Text, scope: Scope) => {
@@ -78,16 +78,16 @@ function contractProblems(part: Part, partIds: readonly string[], nodes: Node[])
     }
   };
   for (const node of nodes) visit(node, part.shows);
-  return [...reasons, ...[...allowed].filter(action => !used.has(action)).map(action => `no way to ${action}`)];
+  return isUnfinished ? reasons : [...reasons, ...[...allowed].filter(action => !used.has(action)).map(action => `no way to ${action}`)];
 }
 
-/** One part, read and checked against the blueprint. The frame draws from the same result. */
-export function readPart(blueprint: Blueprint, id: string, html: string): Checked<Markup> {
+/** One part, read and checked against the blueprint. The frame draws from the same result. An unfinished one may still be missing buttons. */
+export function readPart(blueprint: Blueprint, id: string, html: string, isUnfinished = false): Checked<Markup> {
   const part = blueprint.parts.find(candidate => candidate.id === id);
   if (!part) return { ok: false, reasons: [`There’s no part called ${id}`] };
   try {
     const markup = readMarkup(html);
-    const reasons = [...new Set([...contractProblems(part, blueprint.parts.map(({ id: other }) => other), markup.nodes), ...styleProblems(markup.css)])];
+    const reasons = [...new Set([...contractProblems(part, blueprint.parts.map(({ id: other }) => other), markup.nodes, isUnfinished), ...styleProblems(markup.css)])];
     return reasons.length ? { ok: false, reasons: reasons.map(reason => `${id} has ${reason}`) } : { ok: true, value: markup };
   } catch (error) {
     if (error instanceof Refused) return { ok: false, reasons: [`${id} has ${error.message}`] };

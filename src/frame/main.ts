@@ -1,7 +1,8 @@
-import { type Blueprint, programProblem, readBlueprint, readShown, type Shown } from '../shared/blueprint/blueprint';
+import { type Blueprint, type Part, programProblem, readBlueprint, readShown, type Shown } from '../shared/blueprint/blueprint';
 import { readLook, readPart, readShell } from '../shared/blueprint/design';
 import type { AppState, FromFrame, Mix, ToFrame } from '../shared/blueprint/frame-messages';
 import type { Markup } from '../shared/blueprint/markup';
+import { newestSelector, readUnfinishedPart, shapesOf } from '../shared/blueprint/unfinished';
 import { draw, morph } from './draw';
 import { type Outcome, Program } from './program';
 
@@ -11,43 +12,74 @@ const PART_BASICS = '*,*::before,*::after{box-sizing:border-box}:host{display:bl
 const shell = document.querySelector<HTMLElement>('.shell')!;
 const arrangement = document.getElementById('arrangement')!;
 const reported = new Set<string>();
-const parts = new Map<string, { host: HTMLElement; html: string; markup: Markup | null }>();
+/** A draft is what's drawn while its designer is still writing it. */
+type Drawn = { host: HTMLElement; html: string; markup: Markup | null; draft: Markup | null };
+const parts = new Map<string, Drawn>();
 let blueprint: Blueprint | null = null, program: Program | null = null;
 let state: AppState | null = null, shown: Shown | null = null;
 
-/** Where a part will be, while its designer is still writing it. The writing is only ever shown as text. */
-const PLACE_STYLES = ':host{display:block}div{box-sizing:border-box;min-height:180px;height:100%;padding:20px;border:2px dashed var(--line);border-radius:var(--radius);color:var(--muted);display:flex;flex-direction:column;gap:12px}b{font:400 26px/1.1 var(--display);color:var(--ink)}pre{margin:0;flex:1;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}:host([data-drawing]) pre::after{content:"";width:9px;height:17px;background:var(--main)}';
-function keepPlace(host: HTMLElement, title: string) {
-  const styles = document.createElement('style'), box = document.createElement('div'), name = document.createElement('b'), writing = document.createElement('pre');
+/** Where a part will be, drawn as plain shapes in its designer's colors until they start on it. */
+const PLACE_STYLES = ':host{display:block}div.place{box-sizing:border-box;min-height:180px;height:100%;padding:24px;border:2px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;gap:14px}b{font:400 28px/1.1 var(--display);color:var(--muted)}i{display:block;height:12px;width:55%;border-radius:6px;background:var(--line);opacity:.45}i.number{height:38px;width:120px}i.row{width:100%;height:30px;opacity:.28}';
+function keepPlace(host: HTMLElement, { title, shows }: Part) {
+  const styles = document.createElement('style'), box = document.createElement('div'), name = document.createElement('b');
   styles.textContent = PLACE_STYLES;
   name.textContent = title;
-  box.append(name, writing);
+  box.className = 'place';
+  box.append(name, ...shapesOf(shows).flatMap(shape => (shape === 'rows' ? ['row', 'row', 'row'] : [shape])).map(shape => Object.assign(document.createElement('i'), { className: shape })));
   host.shadowRoot!.replaceChildren(styles, box);
 }
+
+/** Under an unfinished design: plain, and easy for any rule of the designer's to override. Each new style eases in. */
+const DRAFT_BASICS = ':where(button,input,select){min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:var(--radius);background:transparent}:where(:host>*){padding:20px}:where(svg){max-width:100%;max-height:160px;fill:var(--line)}';
+const DRAFT_MOTION = '*{transition:color .5s,background-color .5s,border-color .5s,border-radius .5s,padding .5s,margin .5s,font-size .5s,gap .5s,width .5s,height .5s,opacity .5s,transform .5s}';
+const isStill = matchMedia('(prefers-reduced-motion: reduce)');
+const quill = document.querySelector<SVGElement>('.quill')!;
+const seen = new WeakSet<Element>();
+
+/** The quill goes to whatever was written last: a new element, or else what the newest style is about. */
+function followWriting(host: HTMLElement, css: string) {
+  const root = host.shadowRoot!;
+  const fresh = [...root.querySelectorAll(':not(style)')].filter(element => !seen.has(element));
+  const starts = fresh.filter(element => !element.parentElement || seen.has(element.parentElement));
+  for (const element of fresh) seen.add(element);
+  if (!isStill.matches) starts.forEach((element, i) => element.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 500, delay: Math.min(i, 8) * 55, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  let target = fresh.at(-1) ?? null;
+  if (!target) { const selector = newestSelector(css); try { target = selector ? root.querySelector(selector) : null; } catch { target = null; } }
+  const { left, top, width, height } = (target ?? host).getBoundingClientRect();
+  quill.style.transform = `translate(${left + scrollX + Math.min(width * 0.7, 420)}px,${top + scrollY + Math.min(height, 260)}px)`;
+  quill.style.opacity = '1';
+}
 function showDoing(part: unknown, step: unknown, text: unknown) {
-  for (const [id, { host, markup }] of parts) {
-    const isHere = id === part;
-    if (isHere && !markup && step === 'drawing') { const writing = host.shadowRoot!.querySelector('pre'); if (writing) writing.textContent = String(text); }
-    host.toggleAttribute('data-drawing', isHere && step === 'drawing');
+  for (const [id, drawn] of parts) {
+    const isHere = id === part, { host } = drawn;
     host.toggleAttribute('data-checking', isHere && step === 'checking');
     host.toggleAttribute('data-fixing', isHere && step === 'fixing');
+    if (!isHere || step !== 'drawing' || drawn.markup || !blueprint || !shown) continue;
+    // A piece that breaks a rule, or can't be read yet, just isn't shown. The last good one stays.
+    const read = readUnfinishedPart(blueprint, id, String(text));
+    if (!read.ok || !read.value.nodes.length) continue;
+    if (!drawn.draft) host.shadowRoot!.replaceChildren();
+    drawn.draft = read.value;
+    renderPart(id, drawn);
+    followWriting(host, read.value.css);
   }
+  if (step !== 'drawing') quill.style.opacity = '0';
 }
 
 const tell = (message: FromFrame) => parent.postMessage(message, '*');
 const report = (reason: string) => { if (!reported.has(reason) && reported.size < 50) { reported.add(reason); tell({ type: 'problem', reason }); } };
 
 function render() {
-  if (!blueprint || !shown) return;
-  for (const { id } of blueprint.parts) {
-    const part = parts.get(id);
-    if (!part?.markup) continue;
-    const page = draw(part.markup.nodes, shown[id] as unknown as Shown);
-    const styles = document.createElement('style');
-    styles.textContent = PART_BASICS + part.markup.css;
-    page.prepend(styles);
-    morph(part.host.shadowRoot!, page);
-  }
+  for (const [id, part] of parts) renderPart(id, part);
+}
+function renderPart(id: string, { host, markup, draft }: Drawn) {
+  const drawing = markup ?? draft;
+  if (!drawing || !shown) return;
+  const page = draw(drawing.nodes, shown[id] as unknown as Shown);
+  const styles = document.createElement('style');
+  styles.textContent = PART_BASICS + (markup ? '' : DRAFT_BASICS + (isStill.matches ? '' : DRAFT_MOTION)) + drawing.css;
+  page.prepend(styles);
+  morph(host.shadowRoot!, page);
 }
 
 function accept(outcome: Outcome, action: string | null): boolean {
@@ -119,18 +151,22 @@ function wear({ look, shell: placing, parts: given, isBuilding }: Mix) {
   if (checkedShell.ok) arrangement.textContent = checkedShell.value;
   else checkedShell.reasons.forEach(report);
 
-  for (const { id, title } of blueprint.parts) {
+  for (const part of blueprint.parts) {
+    const { id, title } = part;
     const html = Object.hasOwn(given, id) ? String(given[id]) : '';
     const kept = parts.get(id);
     if (kept?.html === html && !(kept.html === '' && !isBuilding)) continue;
     const checked = html ? readPart(blueprint, id, html) : null;
     if (checked && !checked.ok) checked.reasons.forEach(report);
     const host = kept?.host ?? hostFor(id, title);
-    host.shadowRoot!.replaceChildren();
-    if (!kept) shell.append(host);
-    parts.set(id, { host, html, markup: checked?.ok ? checked.value : null });
-    if (isBuilding && !html) keepPlace(host, title);
-    else if (isBuilding && !matchMedia('(prefers-reduced-motion: reduce)').matches) host.animate([{ opacity: 0, transform: 'translateY(18px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    // A finished part takes over from its own draft, so what people watched being made never blinks.
+    const wasDraft = !!kept?.draft && !!checked?.ok;
+    if (!wasDraft) host.shadowRoot!.replaceChildren();
+    if (!kept) { shell.append(host); layoutWatch.observe(host); }
+    parts.set(id, { host, html, markup: checked?.ok ? checked.value : null, draft: null });
+    if (isBuilding && !html) keepPlace(host, part);
+    else if (wasDraft && !isStill.matches) host.animate([{ boxShadow: '0 0 0 6px var(--main)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 900, easing: 'ease-out' });
+    else if (isBuilding && !isStill.matches) host.animate([{ opacity: 0, transform: 'translateY(18px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)' });
   }
   render();
 }
@@ -155,5 +191,16 @@ addEventListener('message', ({ source, data }: MessageEvent<ToFrame>) => {
   if (data.type === 'sample') tell({ type: 'sample', shown: JSON.stringify(shown) });
   if (data.type === 'font') document.fonts.add(new FontFace(data.name, data.file, { weight: data.weight }));
 });
-new ResizeObserver(() => tell({ type: 'height', height: shell.offsetHeight })).observe(shell);
+/** A part can move without the page changing size, so both are watched. */
+const layoutWatch = new ResizeObserver(() => {
+  tell({ type: 'height', height: shell.offsetHeight });
+  const places = [...parts].map(([part, { host }]) => {
+    // Where it will rest, not where it is: a part may still be sliding in.
+    let x = 0, y = 0;
+    for (let at: Element | null = host; at instanceof HTMLElement; at = at.offsetParent) { x += at.offsetLeft; y += at.offsetTop; }
+    return { part, x, y, width: host.offsetWidth, height: host.offsetHeight };
+  });
+  tell({ type: 'places', places });
+});
+layoutWatch.observe(shell);
 tell({ type: 'ready' });

@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite",
     "sample": "node scripts/sample-page.mjs",
+    "replay": "node scripts/replay-build.mjs",
     "designers": "node designers/start.mjs",
     "connect": "node connector/connect.mjs",
     "build": "vite build",

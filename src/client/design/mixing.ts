@@ -4,6 +4,7 @@ import type { BlockKind, LookPart } from '../../shared/mix/changes';
 import type { Designer } from '../../shared/mix/designers';
 import { BLOCK_NAMES, describeSwitch, usuallyAbove } from '../../shared/mix/picking';
 import { type DesignerSheet, designerSheets } from '../../shared/mix/sheet';
+import { loadOff, saveOff } from '../designer-switches';
 import type { DesignConnection, DesignState } from './connection';
 
 /** Everything the wall, the phone view and your page need, however they're drawn. */
@@ -25,24 +26,6 @@ export type Mixing = {
   /** What just happened, in words. */
   said: string;
 };
-
-const switchesKey = (pageId: string) => `sevenquill:${pageId}:designers-off`;
-
-function loadOff(pageId: string): ReadonlySet<string> {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(switchesKey(pageId)) ?? '[]');
-    return new Set(Array.isArray(saved) ? saved.filter(id => typeof id === 'string') : []);
-  } catch {
-    return new Set();
-  }
-}
-function saveOff(pageId: string, off: ReadonlySet<string>) {
-  try {
-    localStorage.setItem(switchesKey(pageId), JSON.stringify([...off]));
-  } catch {
-    // Storage is full or blocked. The switches still work until the page is closed.
-  }
-}
 
 /** `null` until the designers are here. */
 export function useMixing(pageId: string, connection: DesignConnection, { team, changes, pending, status, problem }: DesignState): Mixing | null {

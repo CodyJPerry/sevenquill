@@ -33,7 +33,7 @@ const TEAM_CHECK_MS = 30_000;
 export abstract class TeamRoom<Draft extends object> extends DurableObject<Env> {
   protected readonly sql: SqlStorage;
   /** What someone is told when they can't take part. */
-  protected abstract readonly cannotJoin: string;
+  protected readonly cannotJoin: string = 'Nobody can pick on this page.';
   protected abstract checkTeamDraft(raw: unknown): Checked<Draft>;
   protected abstract checkPersonDraft(raw: unknown): Checked<Draft>;
   /** Makes any tables only this kind of page has. */

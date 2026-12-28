@@ -1,0 +1,27 @@
+import type { AppState } from '../../shared/blueprint/frame-messages';
+
+/** The two things a sealed frame can be told about use. */
+type Follower = { setState: (state: AppState) => void; reset: () => boolean };
+
+/** One person's use of an app, shown by every version of it on the page. It stays in this browser. */
+export class SharedUse {
+  private state: AppState | null = null;
+  private readonly frames = new Set<Follower>();
+
+  add(frame: Follower) {
+    this.frames.add(frame);
+    if (this.state !== null) frame.setState(this.state);
+  }
+  remove(frame: Follower) { this.frames.delete(frame); }
+
+  /** Everyone but the sender moves. An echo could arrive after a second quick press and undo it. */
+  heard(from: Follower, state: AppState) {
+    this.state = state;
+    for (const frame of this.frames) if (frame !== from) frame.setState(state);
+  }
+
+  /** One version starts over and the rest follow it, so a random start is the same everywhere. */
+  startOver() {
+    for (const frame of this.frames) if (frame.reset()) return;
+  }
+}

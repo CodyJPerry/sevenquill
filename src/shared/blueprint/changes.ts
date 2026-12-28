@@ -1,4 +1,5 @@
 import { LIMITS } from '../limits';
+import type { AppChange } from './app-mix';
 import { type Blueprint, type Checked, programProblem, readBlueprint } from './blueprint';
 import { type Look, readLook, readPart, readShell } from './design';
 
@@ -15,7 +16,7 @@ export type AppDraft =
 export type AppSheet = { look: Look | null; shell: string; parts: Record<string, string> };
 
 export type Step = 'planning' | 'drawing' | 'checking' | 'fixing';
-/** What someone is doing this second. `designer` is null for the planner. `text` is the end of what they're writing. */
+/** What someone is doing this second. `designer` is null for the planner. `text` is all they've written of it so far. */
 export type Doing = { designer: string | null; step: Step; part: string | null; text: string };
 
 const STEPS: readonly unknown[] = ['planning', 'drawing', 'checking', 'fixing'] satisfies Step[];
@@ -48,10 +49,11 @@ export function readAppDraft(blueprint: Blueprint, raw: unknown): Checked<AppDra
   return refuse('That isn’t a look, an arrangement or a part');
 }
 
-/** Every designer's newest work, by designer. */
-export function appSheets(changes: readonly (AppDraft & { author: string })[]): Record<string, AppSheet> {
+/** Every designer's newest work, by designer. What people picked isn't part of anyone's design. */
+export function appSheets(changes: readonly AppChange[]): Record<string, AppSheet> {
   const sheets: Record<string, AppSheet> = {};
   for (const change of changes) {
+    if (change.type !== 'look' && change.type !== 'shell' && change.type !== 'part') continue;
     const sheet = (sheets[change.author] ??= { look: null, shell: '', parts: {} });
     if (change.type === 'look') sheet.look = change.look;
     else if (change.type === 'shell') sheet.shell = change.css;

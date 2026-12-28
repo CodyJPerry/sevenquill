@@ -68,7 +68,7 @@ test('without the team key, nobody can plan, design, or say what a designer is d
   const visitor = await openRaw(pageId);
   const draft = part('Mine');
   visitor.send({ kind: 'join' });
-  await until('no place', () => visitor.received.some(({ kind }) => kind === 'join-refused'));
+  await until('a place', () => visitor.received.some(({ kind }) => kind === 'joined'));
   visitor.send({ kind: 'plan', ...PLAN });
   visitor.send({ kind: 'doing', doing: { designer: ada!.id, step: 'drawing', part: 'top', text: 'boo' } });
   visitor.send({ kind: 'progress', designer: ada!.id, progress: 'done' });
@@ -105,6 +105,49 @@ test('the room checks everything against the blueprint itself, even from the tea
   send({ ...part('Honest'), author: 'eve', seq: 99 }, ada!.id, 'honest-0001');
   await until('the change', () => changesIn(team.received).length === 1);
   expect(changesIn(team.received)[0]).toEqual({ ...part('Honest'), seq: 1, ref: 'honest-0001', author: ada!.id, at: expect.any(Number) });
+});
+
+test('picks are shared, survive reconnecting, and belong to whoever made them', async () => {
+  const { pageId, helper, designers: [ada, bo] } = await openTeam('Ada', 'Bo');
+  await helper.setPlan(PLAN);
+  for (const { id } of [ada!, bo!]) for (const draft of [{ type: 'look', look: LOOK }, { type: 'shell', css: SHELL }, part(id)] as const) helper.submit(id, draft);
+  await helper.settled();
+  const ana = connect(pageId), ben = connect(pageId);
+  await ana.until(({ changes }) => changes.length === 6);
+  const partOf = (designer: string) => ana.getState().changes.find(change => change.type === 'part' && change.author === designer)!.ref;
+  ana.mix({ type: 'pick', versions: [partOf(ada!.id)] });
+  await ben.until(({ changes }) => changes.length === 7);
+  ben.mix({ type: 'pick', versions: [partOf(bo!.id)] });
+  await ana.until(({ changes }) => changes.length === 8);
+  ana.stop();
+  ana.mix({ type: 'remove', part: 'todo' });
+  ana.start();
+  await ben.until(({ changes }) => changes.length === 9);
+  await ana.settled();
+  const late = connect(pageId);
+  await late.until(({ loaded }) => loaded);
+  expect(late.getState().changes).toEqual(ana.getState().changes);
+  const [first, second, third] = late.getState().changes.slice(6);
+  expect(new Set([first!.author, second!.author, ada!.id, bo!.id]).size).toBe(4);
+  expect(first!.author).not.toBe('');
+  expect(third).toMatchObject({ type: 'remove', part: 'todo' });
+});
+
+test('people can’t design, designers can’t pick, and a bad pick is refused', async () => {
+  const { pageId, helper, designers: [ada] } = await openTeam('Ada');
+  await helper.setPlan(PLAN);
+  helper.submit(ada!.id, part('Real'));
+  await helper.settled();
+  const real = helper.getState().changes[0]!.ref;
+  helper.submit(ada!.id, { type: 'pick', versions: [real] } as unknown as AppDraft);
+  await until('the team’s refusal', () => helper.refusals.length === 1);
+  const visitor = await openRaw(pageId);
+  visitor.send({ kind: 'join' });
+  await until('a place', () => visitor.received.some(({ kind }) => kind === 'joined'));
+  const attempts = [part('Mine'), { type: 'look', look: LOOK }, { type: 'pick', versions: ['made-up-ref'] }, { type: 'pick', versions: [real, real] }, { type: 'wear', what: 'colors', version: real }, { type: 'remove', part: 'nowhere' }];
+  attempts.forEach((draft, i) => visitor.send({ kind: 'change', ref: `attempt-${i}00`, author: ada!.id, draft }));
+  await until('every refusal', () => refusalsIn(visitor.received).length === attempts.length);
+  expect(changesIn((await openRaw(pageId)).received)).toHaveLength(1);
 });
 
 test('half-written work is passed on to whoever is watching, and never kept', async () => {
