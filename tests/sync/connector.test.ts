@@ -57,7 +57,7 @@ test('Claude Code edits live on its own labeled sheet, within the same limits', 
   expect(tooLong).toMatchObject({ isError: true });
   expect(tooLong.text).toContain('40');
   ana.setWriting({ section: 'header', field: 'body' });
-  await new Promise(resolve => setTimeout(resolve, 200));
+  await expect.poll(async () => (await agent.use('read_page')).text, { timeout: 15_000 }).toContain('beingWrittenBy');
   expect((await agent.use('edit_line', { section: 'header', field: 'body', text: 'Mine now' })).text).toContain('Ana is writing');
   expect((await agent.use('remove_section', { section: 'header' })).isError).toBe(true);
 
