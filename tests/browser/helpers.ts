@@ -42,6 +42,11 @@ export async function retitle(page: Page, text: string) {
 /** Turning the network off alone leaves an open connection running. */
 export async function goOffline(page: Page) {
   await page.context().setOffline(true);
-  await page.evaluate(() => (window as unknown as { liveSocket: WebSocket }).liveSocket.close());
+  await page.evaluate(() => {
+    const { liveSocket } = window as unknown as { liveSocket: WebSocket };
+    liveSocket.close();
+    // Without a network, the browser can wait a long time for the server to agree. A real drop doesn't.
+    liveSocket.dispatchEvent(new CloseEvent('close'));
+  });
   await expect(page.getByRole('status')).toContainText('You’re offline');
 }
