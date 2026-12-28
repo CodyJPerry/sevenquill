@@ -8,7 +8,7 @@ const WIDTH = 1200, HEIGHT = 900;
 
 type Random = { next: () => number; between: (low: number, high: number) => number; pick: <T>(items: readonly T[]) => T };
 
-function randomFrom(seed: string): Random {
+export function randomFrom(seed: string): Random {
   let state = 0x811c9dc5;
   for (const character of seed) state = Math.imul(state ^ character.codePointAt(0)!, 0x01000193);
   const next = () => {
@@ -20,7 +20,7 @@ function randomFrom(seed: string): Random {
   return { next, between: (low, high) => low + next() * (high - low), pick: items => items[Math.floor(next() * items.length)]! };
 }
 
-const ink = (name: string) => `var(--${name})`;
+export const ink = (name: string) => `var(--${name})`;
 const n = (value: number) => Math.round(value * 10) / 10;
 const COLORS = ['main', 'second', 'pop', 'deep', 'soft'] as const;
 const otherThan = (random: Random, ...taken: string[]) => random.pick(COLORS.filter(color => !taken.includes(color)));
@@ -195,14 +195,14 @@ function contours(random: Random): ReactNode {
 
 /** Printed dots that swell into a shape. */
 function dots(random: Random): ReactNode {
-  const gap = 50, x = random.between(420, 780), y = random.between(330, 560), ring = random.between(190, 260);
+  const gap = 75, x = random.between(420, 780), y = random.between(330, 560), ring = random.between(190, 260);
   return (
     <>
       <rect width={WIDTH} height={HEIGHT} fill={ink('main')} />
       <circle cx={n(x)} cy={n(y)} r={n(ring * 1.5)} fill={ink('second')} />
-      {Array.from({ length: 24 * 18 }, (_, i) => {
-        const cx = (i % 24) * gap + 25, cy = Math.floor(i / 24) * gap + 25, away = Math.hypot(cx - x, cy - y);
-        const radius = 5 + 19 * Math.max(0, Math.cos((away / ring) * 1.55)) ** 2 + (cy / HEIGHT) * 5;
+      {Array.from({ length: 16 * 12 }, (_, i) => {
+        const cx = (i % 16) * gap + 37, cy = Math.floor(i / 16) * gap + 37, away = Math.hypot(cx - x, cy - y);
+        const radius = 7 + 28 * Math.max(0, Math.cos((away / ring) * 1.55)) ** 2 + (cy / HEIGHT) * 5;
         return <circle key={i} cx={cx} cy={cy} r={n(radius)} fill={ink(away < ring * 1.5 ? 'deep' : 'soft')} />;
       })}
     </>

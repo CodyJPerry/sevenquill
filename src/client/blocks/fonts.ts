@@ -1,0 +1,20 @@
+/** Every typeface a look can use. A browser downloads only the ones on the page. */
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource/dela-gothic-one/latin-400.css';
+import '@fontsource/gloock/latin-400.css';
+import '@fontsource/league-gothic/latin-400.css';
+import '@fontsource/libre-caslon-display/latin-400.css';
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-700.css';
+import '@fontsource/familjen-grotesk/latin-400.css';
+import '@fontsource/familjen-grotesk/latin-700.css';
+import '@fontsource/figtree/latin-400.css';
+import '@fontsource/figtree/latin-700.css';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-700.css';
+import '@fontsource/karla/latin-400.css';
+import '@fontsource/karla/latin-700.css';
+import '@fontsource/libre-franklin/latin-400.css';
+import '@fontsource/libre-franklin/latin-700.css';
+import '@fontsource/nunito-sans/latin-400.css';
+import '@fontsource/nunito-sans/latin-700.css';

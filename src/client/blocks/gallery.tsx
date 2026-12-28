@@ -1,25 +1,21 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { Look } from '../../shared/mix/changes';
+import type { BlockKind, Look } from '../../shared/mix/changes';
 import { ARTS } from './art';
 import { BLOCKS, BlockView } from './block-view';
-import './blocks.css';
 import './gallery.css';
 import { PALETTES, SHAPES, TYPES } from './looks';
 import { SAMPLES } from './samples';
 
 /** For reviewing the blocks while they're designed. Not part of the built app. */
-const KINDS = ['header', 'story', 'prices'] as const;
-const pageOf = (header: string, story: string, prices: string) => ({ header, story, prices });
-const PAGES: { look: Look; layouts: ReturnType<typeof pageOf> }[] = [
-  { look: { palette: 'ember', type: 'loud', shape: 'round', art: 'cutouts' }, layouts: pageOf('masthead', 'spread', 'tickets') },
-  { look: { palette: 'moss', type: 'classic', shape: 'soft', art: 'garden' }, layouts: pageOf('window', 'letter', 'menu') },
-  { look: { palette: 'iris', type: 'technical', shape: 'sharp', art: 'discs' }, layouts: pageOf('cover', 'statement', 'board') },
-  { look: { palette: 'citrus', type: 'friendly', shape: 'round', art: 'tiles' }, layouts: pageOf('window', 'spread', 'tickets') },
-  { look: { palette: 'harbor', type: 'editorial', shape: 'soft', art: 'hills' }, layouts: pageOf('cover', 'letter', 'menu') },
-  { look: { palette: 'night', type: 'poster', shape: 'sharp', art: 'contours' }, layouts: pageOf('masthead', 'statement', 'board') },
-  { look: { palette: 'plum', type: 'editorial', shape: 'round', art: 'dots' }, layouts: pageOf('cover', 'spread', 'board') },
-  { look: { palette: 'press', type: 'poster', shape: 'sharp', art: 'weave' }, layouts: pageOf('masthead', 'letter', 'menu') },
+const KINDS = Object.keys(BLOCKS) as BlockKind[];
+/** Sample pages: a look, then which of the three layouts each block uses, in the order of KINDS. */
+const page = (palette: string, type: string, shape: string, art: string, layouts: string) => ({ look: { palette, type, shape, art }, layouts });
+const PAGES = [
+  page('ember', 'loud', 'round', 'cutouts', '211010012020'), page('moss', 'classic', 'soft', 'garden', '100122110101'),
+  page('iris', 'technical', 'sharp', 'discs', '012201022212'), page('citrus', 'friendly', 'round', 'tiles', '121211101021'),
+  page('harbor', 'editorial', 'soft', 'hills', '020102200110'), page('night', 'poster', 'sharp', 'contours', '202020122202'),
+  page('plum', 'editorial', 'round', 'dots', '011112010221'), page('press', 'poster', 'sharp', 'weave', '200000221110'),
 ];
 
 function Picker({ label, options, value, onPick }: { label: string; options: string[]; value: string; onPick: (value: string) => void }) {
@@ -48,8 +44,8 @@ function Gallery() {
         <label><input type="checkbox" checked={isPhone} onChange={event => setPhone(event.target.checked)} /> Phone</label>
       </header>
       {view === 'Pages'
-        ? <main className={isPhone ? 'pages phone' : 'pages'}>{PAGES.map((page, i) => <article key={i}>{KINDS.map(kind => <BlockView key={kind} kind={kind} layout={page.layouts[kind]} words={words[kind]} look={page.look} seed={words.header.name! + i} />)}</article>)}</main>
-        : <main className={isPhone ? 'all phone' : 'all'}>{KINDS.flatMap(kind => Object.keys(BLOCKS[kind]!).map(layout => <figure key={kind + layout}><figcaption>{kind}: {layout}</figcaption><BlockView kind={kind} layout={layout} words={words[kind]} look={look} seed={words.header.name!} /></figure>))}</main>}
+        ? <main className={isPhone ? 'pages phone' : 'pages'}>{PAGES.map(({ look, layouts }, i) => <article key={i}>{KINDS.map((kind, k) => <BlockView key={kind} kind={kind} layout={Object.keys(BLOCKS[kind])[Number(layouts[k])]!} words={words[kind]} look={look} seed={words.header.name! + i} />)}</article>)}</main>
+        : <main className={isPhone ? 'all phone' : 'all'}>{KINDS.flatMap(kind => Object.keys(BLOCKS[kind]).map(layout => <figure key={kind + layout}><figcaption>{kind}: {layout}</figcaption><BlockView kind={kind} layout={layout} words={words[kind]} look={look} seed={words.header.name!} /></figure>))}</main>}
     </>
   );
 }
