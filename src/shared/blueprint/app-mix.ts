@@ -29,6 +29,8 @@ export type AppMix = {
   picked: Record<string, PickedPart>;
   /** Which designer each of these comes from. */
   wornFrom: Record<Worn, string | null>;
+  /** The exact version of each. */
+  wornVersions: Record<Worn, string | null>;
 };
 
 const isMade = (change: AppChange | undefined): change is Made<AppDraft['type']> => change?.type === 'look' || change?.type === 'shell' || change?.type === 'part';
@@ -91,6 +93,7 @@ export function buildAppMix(changes: readonly AppChange[], isOff: (designer: str
     parts: Object.fromEntries([...parts].map(([id, { html }]) => [id, html])),
     picked,
     wornFrom: { colors: colors?.author ?? null, type: type?.author ?? null, shell: shell?.author ?? null },
+    wornVersions: { colors: colors?.ref ?? null, type: type?.ref ?? null, shell: shell?.ref ?? null },
   };
 }
 

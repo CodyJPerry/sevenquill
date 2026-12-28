@@ -1,6 +1,5 @@
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { type AppPlan, type AppSheet, appSheets, type Doing } from '../../shared/blueprint/changes';
-import type { PartSize } from '../../shared/blueprint/blueprint';
 import type { FromFrame, Mix } from '../../shared/blueprint/frame-messages';
 import { sketchOf } from '../../shared/blueprint/unfinished';
 import { beliefOf, type Designer, isUnfinished, type Progress } from '../../shared/mix/designers';
@@ -11,14 +10,12 @@ import { AppConnection, type AppPageState } from './app-connection';
 import { AppFrame } from './app-frame';
 import { type AppMixing, useAppMixing } from './app-mixing';
 import './app-page.css';
+import { choiceOf, creditsOf, FinishDialog } from './finish-dialog';
+import { ALONE, COMPUTER, MixScreen, ONE_COLUMN, PHONE } from './mix-screen';
 import { PlanSketch, SketchView } from './plan-sketch';
 import { SharedUse } from './shared-use';
 import { YourApp } from './your-app';
 
-const COMPUTER = 1280, PHONE = 390;
-/** How wide one part is drawn when everyone's version of it is side by side. */
-const ALONE: Record<PartSize, number> = { narrow: 340, wide: 760, bar: 1000, full: 1280 };
-const ONE_COLUMN = '.shell{display:grid;grid-template-columns:minmax(0,1fr)}';
 const NO_SHEET: AppSheet = { look: null, shell: '', parts: {} };
 const PROGRESS: Record<Progress, string> = {
   waiting: 'Waiting for the plan', working: 'Designing', checking: 'Being checked', done: 'Finished',
@@ -32,10 +29,14 @@ export function AppPage({ pageId }: { pageId: string }) {
   const mixing = useAppMixing(pageId, connection, state);
   const [use] = useState(() => new SharedUse());
   const [open, setOpen] = useState<string | null>(null), [lined, setLined] = useState<string | null>(null);
-  const [isTaking, setTaking] = useState(true), [isFull, setFull] = useState(false);
+  const [isTaking, setTaking] = useState(true), [isFinishing, setFinishing] = useState(false);
+  /** Null until someone chooses. An app that's already mixed when the page opens is what they came for. */
+  const [place, setPlace] = useState<'yours' | 'designs' | null>(null);
   const landing = useRef<HTMLDivElement>(null);
   const sheets = useMemo(() => appSheets(state.changes), [state.changes]);
   const isPhone = usePhone();
+  const hasApp = !!mixing && Object.keys(mixing.mix.picked).length > 0;
+  useEffect(() => { if (state.loaded) setPlace(before => before ?? (hasApp ? 'yours' : 'designs')); }, [state.loaded]);
 
   useEffect(() => {
     const online = () => connection.retryNow();
@@ -54,13 +55,25 @@ export function AppPage({ pageId }: { pageId: string }) {
   const choose = (id: string | null) => { setOpen(id); setLined(null); scrollTo({ top: 0 }); };
   const lineUp = (part: string | null) => { setLined(part); setOpen(null); };
   const isDrawing = Object.values(team?.progress ?? {}).some(progress => progress === 'waiting' || progress === 'working');
+  const isYours = place === 'yours' && plan && mixing;
+  const go = (next: 'yours' | 'designs') => { setPlace(next); scrollTo({ top: 0 }); };
+  const choice = plan && mixing && choiceOf(mixing.mix, plan.blueprint);
+  const left = plan && mixing ? plan.blueprint.parts.filter(({ id }) => !mixing.mix.picked[id]).length : 0;
   const view = open ? 'one' : lined ? 'lined' : 'wall';
   return (
-    <div className={`app-page ${view}`}>
-      <header className="bar" inert={isFull}><h1><Brand /></h1><p role="status">{statusText(state)}</p></header>
-      {team && (
+    <div className={`app-page ${isYours ? 'mixing' : view}`}>
+      <header className="bar app-bar">
+        <h1><Brand /></h1>
+        {isYours && <p className="app-name">{state.made?.name ?? plan.blueprint.name}</p>}
+        <p role="status" className={isYours && state.status === 'live' ? 'only-read' : ''}>{statusText(state)}</p>
+        {hasApp && <nav aria-label="Where you are"><button aria-pressed={!!isYours} onClick={() => go('yours')}>Your app</button><button aria-pressed={!isYours} onClick={() => go('designs')}>All designs</button></nav>}
+        {hasApp && <button className="finish-it" disabled={!choice} onClick={() => setFinishing(true)}>{choice ? 'Finish' : left ? `${left} ${left === 1 ? 'part' : 'parts'} to go` : 'No look yet'}</button>}
+      </header>
+      {isFinishing && choice && <FinishDialog pageId={pageId} suggested={plan!.blueprint.name} credits={creditsOf(mixing!.mix, plan!.blueprint, mixing!.nameOf)} choice={choice} made={state.made} finishing={state.finishing} isLive={state.status === 'live'} finish={(name, chosen) => connection.finish(name, chosen)} onClose={() => setFinishing(false)} />}
+      {isYours && <MixScreen {...{ plan, mixing, sheets, use, isPhone }} />}
+      {team && place && !isYours && (
         <div className="app-columns">
-          <main inert={isFull} onKeyDown={(event: KeyboardEvent) => { if (event.key === 'Escape' && view !== 'wall') choose(null); }}>
+          <main onKeyDown={(event: KeyboardEvent) => { if (event.key === 'Escape' && view !== 'wall') choose(null); }}>
             <div className="app-asked">
               <h2>{plan ? plan.blueprint.name : team.request}</h2>
               <p>{plan ? plan.blueprint.about : 'First, one plan that everyone will design.'}</p>
@@ -69,7 +82,7 @@ export function AppPage({ pageId }: { pageId: string }) {
             {!plan && <PlanSketch writing={doing['']?.text ?? ''} isOver={Object.values(team.progress).every(progress => !isUnfinished(progress))} />}
             {plan && (
               <nav className="app-team" aria-label="Views">
-                <button aria-pressed={view === 'wall'} onClick={() => choose(null)}>All designs</button>
+                <button aria-pressed={view === 'wall'} onClick={() => choose(null)}>Everyone</button>
                 {isPhone && open && team.designers.map(({ id, name }) => <button key={id} aria-pressed={id === open} onClick={() => choose(id)}>{name}</button>)}
                 {!open && plan.blueprint.parts.map(({ id, title }) => <button key={id} aria-pressed={id === lined} onClick={() => lineUp(id)}>{title}</button>)}
               </nav>
@@ -84,7 +97,7 @@ export function AppPage({ pageId }: { pageId: string }) {
             <p className="quiet app-note">These designers are AI. They were invented for this app. Everyone here shares one app. What you do while using it is only for you.</p>
           </main>
           {/* While nothing is ready to take, the designs get all the room. */}
-          {plan && mixing && (!isDrawing || view !== 'wall' || Object.keys(mixing.mix.picked).length > 0) && <YourApp {...{ plan, mixing, use, landing, isFull }} width={isPhone ? PHONE : COMPUTER} onFull={setFull} />}
+          {plan && mixing && (!isDrawing || view !== 'wall' || Object.keys(mixing.mix.picked).length > 0) && <YourApp {...{ plan, mixing, use, landing }} width={isPhone ? PHONE : COMPUTER} onOpen={() => go('yours')} />}
         </div>
       )}
     </div>

@@ -11,12 +11,14 @@ import { AppPage } from './apps/app-page';
 import { DesignPage } from './design/design-page';
 import { Editor } from './editor';
 import { LivePage } from './live-page';
+import { MadePage } from './made/made-page';
 import { WelcomePage } from './welcome/welcome-page';
 import './style.css';
 
 const publicId = /^\/live\/([A-Za-z0-9_-]+)\/?$/.exec(location.pathname)?.[1];
 const pageId = /^\/p\/([A-Za-z0-9_-]+)\/?$/.exec(location.pathname)?.[1];
+const madeId = /^\/made\/([A-Za-z0-9_-]+)\/?$/.exec(location.pathname)?.[1];
 const appId = /^\/a\/([A-Za-z0-9_-]+)\/?$/.exec(location.pathname)?.[1];
 const designId = /^\/d\/([A-Za-z0-9_-]+)\/?$/.exec(location.pathname)?.[1];
 
-createRoot(document.getElementById('root')!).render(<StrictMode><AppGuard>{appId ? <AppPage pageId={appId} /> : designId ? <DesignPage pageId={designId} /> : publicId ? <LivePage publicId={publicId} /> : pageId ? <Editor pageId={pageId} /> : <WelcomePage />}</AppGuard></StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode><AppGuard>{madeId ? <MadePage madeId={madeId} /> : appId ? <AppPage pageId={appId} /> : designId ? <DesignPage pageId={designId} /> : publicId ? <LivePage publicId={publicId} /> : pageId ? <Editor pageId={pageId} /> : <WelcomePage />}</AppGuard></StrictMode>);

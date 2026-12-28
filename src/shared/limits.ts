@@ -26,6 +26,7 @@ export const LIMITS = {
   messageLength: 64_000,
   /** What one designed app may hold. */
   app: {
+    nameLength: 40,
     parts: 8,
     actionsPerPart: 12,
     fieldsPerPart: 40,

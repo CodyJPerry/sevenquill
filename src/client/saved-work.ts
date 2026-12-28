@@ -52,3 +52,8 @@ export const tokenFor = (pageId: string) => ({
   load: () => { try { return loadToken(localStorage, pageId); } catch { return null; } },
   save: (token: string) => { try { saveToken(localStorage, pageId, token); } catch { /* See above. */ } },
 });
+
+/** Which page a finished app was mixed on. Only the browser that finished it knows, because that page's link is its key. */
+const madeKey = (madeId: string) => `sevenquill:made:${madeId}`;
+export const rememberMade = (madeId: string, pageId: string) => { try { localStorage.setItem(madeKey(madeId), pageId); } catch { /* The finished page only loses its way back. */ } };
+export const pageOfMade = (madeId: string): string | null => { try { return localStorage.getItem(madeKey(madeId)); } catch { return null; } };

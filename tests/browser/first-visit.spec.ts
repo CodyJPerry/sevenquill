@@ -64,13 +64,17 @@ for (const viewport of [{ width: 390, height: 780 }, { width: 1360, height: 850 
 
     await opening(page).getByRole('button', { name: 'Mix this app (1 kept)' }).click();
     await page.waitForURL(/\/a\/.{22}$/);
-    const mine = page.locator('.your-app');
-    await expect(mine.getByLabel('Colors')).toHaveValue(/.+/);
-    const chosen = await mine.locator('select').evaluateAll(all => all.map(one => (one as HTMLSelectElement).selectedOptions[0]!.text.replace('’s', '')));
-    expect(chosen.filter(name => name === starting)).toHaveLength(1);
-    expect(chosen.filter(name => name === 'Sorrel')).toHaveLength(chosen.length - 1);
+    // It opens large, looking the way it was left, and says who made each part.
+    const mine = async () => {
+      await expect(page.getByRole('button', { name: /^Colors/ })).toContainText('Sorrel');
+      const parts = page.getByRole('main').getByRole('button', { name: /^Swap / });
+      await expect(parts).toHaveCount(6);
+      return (await parts.evaluateAll(all => all.map(one => one.getAttribute('aria-label')!.split(', by ')[1]))).sort();
+    };
+    const expected = [starting, ...Array<string>(5).fill('Sorrel')];
+    expect(await mine()).toEqual(expected);
     await page.reload();
-    await expect(mine.getByLabel('Colors')).toHaveValue(/.+/);
+    expect(await mine()).toEqual(expected);
   });
 }
 
@@ -90,8 +94,8 @@ test('an idea is sketched, then designed, and opens as my own copy', async ({ pa
   await checked(page);
   await ideas.getByRole('button', { name: 'Mix The Lantern Room' }).click();
   await page.waitForURL(/\/a\/.{22}$/);
-  await expect(page.getByRole('heading', { name: 'The Lantern Room' })).toBeVisible();
-  await expect(page.locator('.your-app').getByLabel('Colors').locator('option:checked')).toHaveText('Kiko’s');
+  await expect(page.getByRole('banner')).toContainText('The Lantern Room');
+  await expect(page.getByRole('button', { name: /^Colors/ })).toContainText('Kiko');
 });
 
 test('a designer chosen during a change is next, and is the one my copy starts from', async ({ page }) => {

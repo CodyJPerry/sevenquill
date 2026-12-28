@@ -7,6 +7,9 @@ const NAMES = ['Ada', 'Bo', 'Cleo'];
 const appOf = (page: Page, name: string) => page.getByRole('article', { name: `${name}’s design` }).frameLocator('iframe');
 const yours = (page: Page) => page.getByLabel('Your app', { exact: true });
 const yourApp = (page: Page) => yours(page).frameLocator('iframe');
+/** Your app on its own screen, large and in use. */
+const large = (page: Page) => page.getByRole('main').frameLocator('iframe');
+const designs = (page: Page) => page.getByRole('navigation', { name: 'Where you are' }).getByRole('button', { name: 'All designs' });
 const openDesign = (page: Page, name: string) => page.getByRole('button', { name: `Open ${name}’s design` }).click();
 const noViolations = async (page: Page) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -38,20 +41,27 @@ test('parts from different designers make one working app, shared live with ever
   }
 
   // Using it moves every version here, and nobody else's.
-  await page.getByRole('button', { name: 'Use it full size' }).click();
-  await yourApp(page).getByRole('button', { name: 'Center it' }).click();
-  await yourApp(page).getByLabel('New step').fill('Glaze it');
+  await page.getByRole('button', { name: 'Open your app' }).click();
+  await large(page).getByRole('button', { name: 'Center it' }).click();
+  await large(page).getByLabel('New step').fill('Glaze it');
   await page.keyboard.press('Enter');
-  await expect(yourApp(page).getByText('Glaze it')).toBeVisible();
+  await expect(large(page).getByText('Glaze it')).toBeVisible();
   await noViolations(page);
-  await page.getByRole('button', { name: 'Back to the designers' }).click();
-  await expect(page.getByRole('button', { name: 'Use it full size' })).toBeFocused();
+  await designs(page).click();
   for (const name of NAMES) await expect(appOf(page, name).getByText('Glaze it')).toBeVisible();
   await expect(yourApp(friend).getByText('2 left')).toBeVisible();
   await expect(yourApp(friend).getByText('Glaze it')).toHaveCount(0);
 
   // The choices survive coming back, and a switch says what it did.
+  await page.addInitScript(() => {
+    const seen = window as { sawWall?: boolean };
+    new MutationObserver(() => { seen.sawWall ||= !!document.querySelector('.app-columns'); }).observe(document, { childList: true, subtree: true });
+  });
   await page.reload();
+  await expect(page.getByRole('button', { name: 'Swap Today, by Ada' })).toBeVisible();
+  await expect(large(page).getByText('Ada: Saturday')).toBeVisible();
+  expect(await page.evaluate(() => !!(window as { sawWall?: boolean }).sawWall), 'the wall never flashes up first').toBe(false);
+  await designs(page).click();
   await expect(yours(page).getByLabel('Today')).toHaveValue(/.+/);
   await yours(page).getByRole('checkbox', { name: 'Bo' }).uncheck();
   await expect(yours(page).getByRole('status')).toHaveText('To do left your app.');
@@ -82,11 +92,23 @@ test('everything works with only a keyboard', async ({ page, baseURL }) => {
   await page.keyboard.press('Enter');
   await reach('Take Cleo’s To do');
   await page.keyboard.press('Enter');
-  await reach('Use it full size');
+  await reach('Open your app');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('button', { name: 'Back to the designers' })).toBeFocused();
+  await reach('Choose Today');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Keep Ada’s Today' })).toBeFocused();
+  await expect(large(page).getByText('Ada: Saturday')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(large(page).getByText('Bo: Saturday')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'In your app: Bo’s Today' })).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Use it full size' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Swap Today, by Bo' })).toBeFocused();
+  await reach('Finish');
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Name', { exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Finish', exact: true })).toBeFocused();
 });
 
 test('one part lines up from everyone, and choices change only what they name', async ({ page, baseURL }) => {
@@ -113,7 +135,7 @@ test('one part lines up from everyone, and choices change only what they name', 
   await expect(yourApp(page).getByText('Cleo tried again')).toBeVisible();
   await yours(page).getByLabel('To do').selectOption('Nobody yet');
   await expect(yours(page)).toContainText('Nothing yet');
-  await page.getByRole('button', { name: 'All designs' }).click();
+  await page.getByRole('button', { name: 'Everyone' }).click();
   await openDesign(page, 'Ada');
   await page.getByRole('button', { name: 'Take everything' }).click();
   await expect(yours(page)).toContainText('2 of 2 parts');
@@ -168,9 +190,12 @@ test('on a phone, a tap takes a part and nothing is too wide', async ({ browser,
   await page.getByRole('button', { name: 'Take Cleo’s Today' }).tap();
   await expect(yours(page)).toContainText('2 of 2 parts');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  await page.getByRole('button', { name: 'Use it full size' }).tap();
-  await yourApp(page).getByRole('button', { name: 'Center it' }).tap();
-  await expect(yourApp(page).getByText('1 left')).toBeVisible();
+  await page.getByRole('button', { name: 'Open your app' }).tap();
+  await large(page).getByRole('button', { name: 'Center it' }).tap();
+  await expect(large(page).getByText('1 left')).toBeVisible();
+  await page.getByRole('button', { name: 'Swap To do, by Ada' }).tap();
+  await page.getByRole('button', { name: 'Keep Cleo’s To do' }).tap();
+  await expect(large(page).getByText('Cleo’s list')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await noViolations(page);
 });

@@ -74,7 +74,7 @@ test('a team is met, swapped and designs one working app, and one failing stops 
   });
   expect(Math.abs(words! - behind!)).toBeGreaterThan(400);
   await expect(appOf(guest, 'Ada').getByText('2 left')).toBeVisible();
-  await guest.getByRole('button', { name: 'All designs' }).click();
+  await guest.getByRole('button', { name: 'Everyone' }).click();
   await expect(designOf(guest, 'Cleo')).toBeVisible();
   await guest.reload();
   await expect(appOf(guest, 'Ada').getByRole('heading')).toHaveText('Ada fixed it');
