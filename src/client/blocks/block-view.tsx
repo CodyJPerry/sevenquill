@@ -14,5 +14,5 @@ export const BLOCKS: Record<BlockKind, Layouts> = { header, features, story, pho
 /** One block, drawn from its words, its layout and the page's look. Nothing about its look is stored with it. */
 export function BlockView({ kind, layout, words, look, seed }: { kind: BlockKind; layout: string; words: Words; look: Look; seed: string }) {
   const art = (name = '') => <Art kind={look.art} seed={`${seed} ${kind} ${name}`} />;
-  return <section className="block" style={lookStyle(look)}><div className={`${kind} ${layout}`}>{BLOCKS[kind][layout]!({ words, art })}</div></section>;
+  return <section className="block" style={lookStyle(look)}><div className={`block-${kind} ${layout}`}>{BLOCKS[kind][layout]!({ words, art })}</div></section>;
 }

@@ -7,6 +7,7 @@ import '@fontsource/young-serif/400.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppGuard } from './app-guard';
+import { DesignPage } from './design/design-page';
 import { Editor } from './editor';
 import { LivePage } from './live-page';
 import { StartPage } from './start-page';
@@ -14,5 +15,6 @@ import './style.css';
 
 const publicId = /^\/live\/([A-Za-z0-9_-]+)\/?$/.exec(location.pathname)?.[1];
 const pageId = /^\/p\/([A-Za-z0-9_-]+)\/?$/.exec(location.pathname)?.[1];
+const designId = /^\/d\/([A-Za-z0-9_-]+)\/?$/.exec(location.pathname)?.[1];
 
-createRoot(document.getElementById('root')!).render(<StrictMode><AppGuard>{publicId ? <LivePage publicId={publicId} /> : pageId ? <Editor pageId={pageId} /> : <StartPage />}</AppGuard></StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode><AppGuard>{designId ? <DesignPage pageId={designId} /> : publicId ? <LivePage publicId={publicId} /> : pageId ? <Editor pageId={pageId} /> : <StartPage />}</AppGuard></StrictMode>);

@@ -3,6 +3,6 @@
   "name": "sevenquill-sync-test",
   "main": "../../src/server/index.ts",
   "compatibility_date": "2026-11-01",
-  "durable_objects": { "bindings": [{ "name": "PAGE", "class_name": "PageRoom" }, { "name": "PUBLIC", "class_name": "PublicPage" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PageRoom"] }, { "tag": "v2", "new_sqlite_classes": ["PublicPage"] }]
+  "durable_objects": { "bindings": [{ "name": "PAGE", "class_name": "PageRoom" }, { "name": "PUBLIC", "class_name": "PublicPage" }, { "name": "DESIGN", "class_name": "DesignRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PageRoom"] }, { "tag": "v2", "new_sqlite_classes": ["PublicPage"] }, { "tag": "v3", "new_sqlite_classes": ["DesignRoom"] }]
 }

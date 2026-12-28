@@ -8,6 +8,7 @@ import { CLOSE_CODES, PING, PONG, type CursorSpot, type LineSpot, type NextRecor
 import type { SectionKind } from '../shared/page';
 import { ALREADY_PLAYED, PERFORMERS, SCRIPT, wouldDisturb } from './script';
 import { hashToken, randomId } from './secrets';
+import { readMessage } from './read-message';
 
 /** Kept with each connection, so it survives the room going to sleep. */
 type Connection = {
@@ -415,16 +416,6 @@ function send(socket: WebSocket, message: ServerMessage) {
 // The stamp goes last, so nothing inside a stored draft can replace what the server decided.
 function toChange({ draft, ...stamp }: ChangeRow): Change {
   return { ...(JSON.parse(draft) as ChangeDraft), ...stamp };
-}
-
-function readMessage(raw: string | ArrayBuffer): Record<string, unknown> | null {
-  if (typeof raw !== 'string' || raw.length > LIMITS.messageLength) return null;
-  try {
-    const message: unknown = JSON.parse(raw);
-    return typeof message === 'object' && message !== null ? (message as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
 }
 
 const isShortText = (value: unknown): value is string => typeof value === 'string' && value.length <= 64;

@@ -3,7 +3,7 @@ import { Portrait } from './portrait';
 
 export const story: Layouts = {
   /** Read like a letter: one narrow column with a large first letter. */
-  letter: ({ words }) => <div className="page"><Title>{words.title!}</Title><p className="long">{words.body}</p></div>,
+  letter: ({ words }) => <div className="letter-page"><Title>{words.title!}</Title><p className="long">{words.body}</p></div>,
   /** Art and words share a dark spread. */
   spread: ({ words, art }) => <>{art()}<div className="side"><Title>{words.title!}</Title><p className="long">{words.body}</p></div></>,
   /** The words themselves are the picture. */
