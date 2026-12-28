@@ -129,10 +129,11 @@ export function Wall({ mixing, progress, kind, landing, open, onOpen }: Props) {
             <div key={block.kind} ref={measure} data-spot={key} className={`piece ${state}`} style={{ transform: `translate(${x}px, ${y}px) scale(${shrunk})`, ['--shrunk' as string]: kind ? 1 / 3 : shrunk }}>
               <SheetBlock {...{ designer, request, look, block }} isTaken={isTaken(block.ref)} isPoster={!kind && !isOpen}
                 onReached={() => { if (spot) actions.current.reach(spot); }}
-                onPress={from => {
+                onPress={(from, clicks) => {
                   const now = actions.current;
                   if (!kind && !isOpen) return now.goToPage(designer.id);
-                  if (performance.now() - openedAt.current < DOUBLE_CLICK_MS) return;
+                  // The second half of a double-click still counts as one, however late a busy computer gets to it.
+                  if (clicks > 1 || performance.now() - openedAt.current < DOUBLE_CLICK_MS) return;
                   if (now.mixing.isTaken(block.ref)) return now.mixing.putBack(block.kind);
                   fly(from, landing.current);
                   now.mixing.take(designer.id, block.kind, block.ref);

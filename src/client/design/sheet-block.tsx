@@ -7,7 +7,7 @@ import { BlockView } from '../blocks/block-view';
 
 export const seedOf = (name: string, request: string) => `${name} ${request}`;
 
-type Props = { designer: Designer; request: string; look: Look; block: Drawn; isTaken: boolean; isPoster?: boolean; onPress: (from: HTMLElement) => void; onReached?: () => void };
+type Props = { designer: Designer; request: string; look: Look; block: Drawn; isTaken: boolean; isPoster?: boolean; onPress: (from: HTMLElement, clicks: number) => void; onReached?: () => void };
 
 /** One block on a designer's sheet, with a button over all of it. A taken block disappears and leaves a hole in its sheet. As a poster it stays whole, and opens the page instead. */
 export const SheetBlock = memo(function SheetBlock({ designer, request, look, block: { kind, layout, words }, isTaken, isPoster = false, onPress, onReached }: Props) {
@@ -19,7 +19,7 @@ export const SheetBlock = memo(function SheetBlock({ designer, request, look, bl
       {isHole && <b aria-hidden="true">On your page</b>}
       <button aria-pressed={isPoster ? undefined : isTaken} aria-label={isPoster ? `Open ${designer.name}’s page` : `${isTaken ? 'Put back' : 'Take'} ${designer.name}’s ${BLOCK_NAMES[kind]}`}
         onFocus={event => { if (event.currentTarget.matches(':focus-visible')) onReached?.(); }}
-        onClick={event => onPress(event.currentTarget.parentElement!.firstElementChild as HTMLElement)}>{isPoster && designer.name}</button>
+        onClick={event => onPress(event.currentTarget.parentElement!.firstElementChild as HTMLElement, event.detail)}>{isPoster && designer.name}</button>
     </div>
   );
 });
