@@ -1,6 +1,6 @@
 # Sevenquill 2: brief
 
-**Status:** approved by Cody on December 27, 2026, with the recommendations at the end. `docs/BRIEF.md` describes version 1, which is the code in this repository until the new version is connected. Designer teams and the wall were added the same day.
+**Status:** approved by Cody on December 27, 2026, with the recommendations at the end. `docs/BRIEF.md` describes version 1, which is the code in this repository until the new version is connected. Designer teams and the wall were added the same day. On December 28, 2026, a poster wall replaced the wall of whole pages and the 3D stack.
 
 ## The idea
 
@@ -15,9 +15,9 @@ It's a portfolio piece that works as a real demo. It isn't a product launch.
 1. **Describe** a page in one sentence and choose 3, 6 or 12 designers.
 2. **Meet the team.** Each designer gets a name, a belief about what the page is for, and a look. Swap anyone before they start.
 3. **Watch the wall fill up.** Everyone builds at once, block by block, each on their own sheet.
-4. **Compare.** Zoom out for the whole wall, or line it up by block to see every header together, then every price list.
-5. **Take a block** and it lands on your page, which stays docked at the side. It takes on your page's colors and type.
-6. **Go closer.** Pull up to five favorites apart in the 3D stack.
+4. **Compare.** Everyone has one poster on the wall, all in view at once. Or line up one kind of block to see every header together, then every price list.
+5. **Open a poster.** It unfolds into that designer's whole page, on one screen with no scrolling. The other posters wait at the side.
+6. **Take a block** and it lands on your page, which stays docked at the side. It takes on your page's colors and type.
 7. **Make it yours.** Click any words to edit them, move or remove blocks, or ask one designer for a change.
 8. **Publish** to a separate public link, or invite someone to mix with you.
 
@@ -32,10 +32,12 @@ It's a portfolio piece that works as a real demo. It isn't a product launch.
 
 ## The wall
 
-- **Two views, two jobs:** the wall narrows down many pages, and the stack combines a few.
+- **Posters first.** A designer's poster is their header. A wall of whole pages left most of the screen empty and made every design tiny.
+- **Unfolding replaces the 3D stack.** Both open a page up so you can pick pieces, and this one keeps every block flat and readable.
+- **Nothing is cropped.** Each block keeps its shape. The page picks the arrangement that fills the screen best while the chosen poster stays large.
 - **Later:** "more like this, but calmer" adds new designers beside a page, up to 24.
 - **Phones:** swipe between pages and line up by block. No free canvas.
-- 24 full pages moved at about 60 frames a second in Chromium, with the processor slowed four times. Safari, Firefox and real phones aren't tested.
+- Opening a page among 24 designers ran at about 60 frames a second in Chromium with the processor slowed four times, after one pause of up to 0.2 seconds. Real Safari and real phones aren't tested.
 
 ## What the prototype showed
 
@@ -100,7 +102,7 @@ Headless Claude Code uses Cody's own plan, so it never runs behind a public link
 
 Twelve at first, each with three layouts: header, features, story, steps, prices, promise, questions, contact, gallery, schedule, people, and a photo with words.
 
-- **Heights grow with the words.** Today's heights are fixed so sheets line up. In the stack, each row will be as tall as its tallest version instead.
+- **Heights grow with the words.** Version 1's heights were fixed so sheets lined up in 3D. The poster wall works with any height.
 - **Every layout works at phone width.**
 - **Pictures:** drawn art in the page's own colors at first. Photos need a source, permission and storage, so they're a separate decision.
 
@@ -112,7 +114,7 @@ Twelve at first, each with three layouts: header, features, story, steps, prices
 | Stored order, covered and waiting reasons | Keep the approach, extend for picks |
 | Publishing, history, expiry, limits | Keep, adjust for the new page |
 | Claude Code connector | Keep the connection, turn it into the local helper |
-| 3D stack | Keep the movement, rework for growing blocks and picking |
+| 3D stack | Not used in version 2. The poster wall replaces it |
 | Winter Market sections and fixed heights | Replace |
 | Recorded Sam and Claude | Remove |
 
@@ -130,7 +132,7 @@ Each step ends with something Cody can try. **Stop after step 1 if it isn't exci
 2. **Rules for picks**, with tests for swapping, switching off and edits that wait.
 3. **Blocks and looks:** twelve blocks that look good in every look, wide and narrow.
 4. **Teams build live** through the local helper, each designer on their own sheet. A throwaway test of the wall comes first.
-5. **The wall and the stack:** compare, line up by block, pick and switch sheets.
+5. **The poster wall:** compare, open a page, line up by block, pick and switch designers.
 6. **Make it yours:** edit words, move, remove, and ask an agent for a change.
 7. **First visit:** earlier builds to choose from, inviting, publishing.
 8. **Release check:** accessibility, phones, speed and people who haven't seen it.
@@ -157,8 +159,8 @@ Cody settled these on December 27, 2026.
 | Question | Decision |
 |---|---|
 | How many designers? | 3, 6 or 12, chosen by the visitor. |
-| How do you compare more than six? | A wall you can move, zoom and line up by block. The 3D stack stays for up to five favorites. |
+| How do you compare more than six? | A wall of posters that unfold into whole pages, and lining up by block. Changed on December 28, 2026, after trying four walls. |
 | Can visitors type prompts in the first release? | Not yet. Decide after step 7, when the real cost is known. |
 | Keep live editing with other people? | Yes. It already works, and mixing together is a good second moment. |
 | What about today's version? | Save it in Git and mark it as version 1. Don't deploy it, because this replaces it. |
-| Keep the name and look? | Keep the name, quill and dark stage. Ask the designer about picking from the stack after step 1. |
+| Keep the name and look? | Keep the name, quill and dark stage. Ask the designer about the poster wall. |

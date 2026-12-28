@@ -63,9 +63,11 @@ test('everyone watching sees the team, its work and its progress, early or late'
   expect(late.getState().team).toMatchObject({ request: 'A pottery studio', progress: { [ada!.id]: 'done', [bo!.id]: 'waiting' } });
 });
 
-test('without the team key, a visitor can only watch', async () => {
+test('without the team key, a visitor can’t touch a designer’s sheet', async () => {
   const { pageId, designers: [ada] } = await openTeam('Ada');
   const visitor = await openRaw(pageId);
+  visitor.send({ kind: 'join' });
+  await until('a place', () => visitor.received.some(({ kind }) => kind === 'joined'));
   visitor.send({ kind: 'change', ref: 'visitor-0001', designer: ada!.id, draft: LOOK });
   visitor.send({ kind: 'team', request: 'Mine now', designers: [profile('Eve')] });
   visitor.send({ kind: 'progress', designer: ada!.id, progress: 'done' });
@@ -168,6 +170,99 @@ test('the public server has no way to start a designer', async () => {
   for (const path of ['/team', '/build', '/change', '/api/team', '/api/build', '/api/designs/build']) {
     expect((await fetch(`http://localhost:${PORT}${path}`, { method: 'POST', body: '{"request":"A studio","count":3}' })).status).toBe(404);
   }
+});
+
+/** A page with Ada's look, promise and a second version of it, and Bo's promise. */
+async function openFinished() {
+  const page = await openTeam('Ada', 'Bo');
+  const [ada, bo] = page.designers;
+  for (const [designer, draft] of [[ada, LOOK], [ada, promise('First')], [ada, promise('Second')], [bo, promise('Other')]] as const) page.helper.submit(designer!.id, draft);
+  await page.helper.until(({ changes }) => changes.length === 4);
+  const [look, first, second, other] = page.helper.getState().changes.map(({ ref }) => ref);
+  return { ...page, look: look!, first: first!, second: second!, other: other! };
+}
+const pick = (version: string) => ({ type: 'pick', version, above: ['header'] }) as const;
+
+test('everyone builds one page together, and each pick keeps its version', async () => {
+  const { pageId, first, look } = await openFinished();
+  const [mine, theirs] = [connect(pageId), connect(pageId)];
+  await Promise.all([mine, theirs].map(one => one.until(({ status }) => status === 'live')));
+  mine.mix(pick(first));
+  expect(mine.getState().pending).toHaveLength(1);
+  await theirs.until(({ changes }) => changes.length === 5);
+  theirs.mix({ type: 'pick-look', part: 'colors', version: look });
+  theirs.mix({ type: 'remove', kind: 'promise' });
+  await mine.until(({ changes }) => changes.length === 7);
+  await theirs.until(({ pending }) => pending.length === 0);
+  expect(mine.getState().changes).toEqual(theirs.getState().changes);
+  const made = mine.getState().changes.slice(4);
+  expect(made[0]).toMatchObject(pick(first));
+  expect(new Set(made.map(({ author }) => author)).size).toBe(2);
+});
+
+test('someone who comes back is the same person, and their picks sent while offline arrive once', async () => {
+  const { pageId, first, second } = await openFinished();
+  let token: string | null = null;
+  const open = () => new DesignConnection({ socketAddress: addressOf(pageId), token: { load: () => token, save: given => void (token = given) } });
+  const before = open();
+  before.start();
+  before.mix(pick(first));
+  await before.until(({ changes }) => changes.length === 5);
+  before.stop();
+  before.mix(pick(second));
+  before.start();
+  await before.until(({ changes, pending }) => changes.length === 6 && !pending.length);
+  const later = open();
+  later.start();
+  await later.until(({ loaded }) => loaded);
+  later.mix({ type: 'remove', kind: 'promise' });
+  await later.until(({ changes }) => changes.length === 7);
+  expect(new Set(later.getState().changes.slice(4).map(({ author }) => author)).size).toBe(1);
+});
+
+test('people can only build the page from what is really there', async () => {
+  const { pageId, teamKey, helper, designers: [ada], look, first } = await openFinished();
+  const visitor = await openRaw(pageId);
+  visitor.send({ kind: 'change', ref: 'too-early-1', draft: pick(first) });
+  await until('a refusal before joining', () => refusalsIn(visitor.received).length === 1);
+  visitor.send({ kind: 'join' });
+  visitor.send({ kind: 'join' });
+  await until('a place', () => visitor.received.some(({ kind }) => kind === 'joined'));
+  const attempts = [
+    LOOK, promise('Mine'), pick('no-such-version'), pick(look), { ...pick(first), above: ['promise'] }, { ...pick(first), above: ['<b>'] }, { ...pick(first), above: ['story', 'story'] },
+    { type: 'pick-look', part: 'colors', version: first }, { type: 'pick-look', part: 'fonts', version: look }, { type: 'remove', kind: 'constructor' },
+    { type: 'set', version: first, field: 'body', value: 'Hi' }, { type: 'move', kind: 'promise', above: [] }, null,
+  ];
+  attempts.forEach((draft, i) => visitor.send({ kind: 'change', ref: `attempt-${i}00`, draft }));
+  await until('every refusal', () => refusalsIn(visitor.received).length === attempts.length + 1);
+  visitor.send({ kind: 'change', ref: 'honest-pick', author: ada!.id, designer: ada!.id, draft: { ...pick(first), author: ada!.id, seq: 1 } });
+  await until('the pick', () => changesIn(visitor.received).length === 5);
+  const joined = visitor.received.filter(({ kind }) => kind === 'joined') as Extract<DesignAnswer, { kind: 'joined' }>[];
+  expect(joined).toHaveLength(1);
+  const { at: _at, ...stored } = changesIn(visitor.received).at(-1)!;
+  expect(stored).toEqual({ ...pick(first), seq: 5, ref: 'honest-pick', author: joined[0]!.you });
+
+  // The helper can't pose as a person either.
+  helper.stop();
+  const team = await openRaw(pageId, teamKey);
+  team.send({ kind: 'join' });
+  team.send({ kind: 'change', ref: 'team-pick-1', designer: ada!.id, draft: pick(first) });
+  await until('a refusal', () => refusalsIn(team.received).length === 1);
+  expect(team.received.some(({ kind }) => kind === 'joined')).toBe(false);
+});
+
+test('a page takes only so many people, and says so', async () => {
+  const { pageId, first } = await openFinished();
+  for (let i = 0; i < LIMITS.authorsPerPage; i++) {
+    const guest = await openRaw(pageId);
+    guest.send({ kind: 'join' });
+    await until('a place', () => guest.received.some(({ kind }) => kind === 'joined'));
+    guest.close();
+  }
+  const late = connect(pageId);
+  late.mix(pick(first));
+  await late.until(({ problem }) => problem !== null);
+  expect(late.getState()).toMatchObject({ pending: [], problem: expect.stringContaining('look but not pick') });
 });
 
 // Last, because it stops the server the other tests use.

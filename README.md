@@ -25,6 +25,8 @@ npm run designers
 
 Open the address it prints, describe a page and choose 3, 6 or 12 designers. Each builds a whole page on their own sheet, live for anyone with the link.
 
+Every designer has a poster on the wall. Click one to unfold their whole page, then click a block to put it on your page, and again to put it back. Use the arrow keys for the next designer and Escape for the wall, or line up every header, price list or story to compare them. Everyone with the link builds the same page. On a phone, swipe between pages and tap to take a block.
+
 This runs Claude Code on your computer and uses your plan. The screens answer only this computer, and the app itself has no way to send a prompt. To build on another copy of the app, add its address: `npm run designers -- https://example.com`.
 
 Designers are told not to invent facts, prices or reviews, and made-up prices must be labeled as examples. They can still get things wrong, so read a page before using it.

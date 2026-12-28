@@ -3,9 +3,10 @@ import { isId } from '../shared/check-change';
 import { LIMITS } from '../shared/limits';
 import { CLOSE_CODES, PING, PONG } from '../shared/messages';
 import { checkAgentDraft } from '../shared/mix/catalog';
-import { type AgentDraft, mayMake } from '../shared/mix/changes';
+import { type MixDraft, mayMake } from '../shared/mix/changes';
 import { checkProfile, type Progress, REQUEST_LENGTH, tidy } from '../shared/mix/designers';
 import { type DesignAnswer, type MixChange, type Team, WRONG_KEY } from '../shared/mix/messages';
+import { checkPersonDraft } from '../shared/mix/picking';
 import { readMessage } from './read-message';
 import { hashToken, randomId } from './secrets';
 
@@ -13,6 +14,8 @@ import { hashToken, randomId } from './secrets';
 type Connection = {
   /** Proved it has the team key. It speaks for this page's designers and nobody else. */
   isTeam: boolean;
+  /** Set once someone has joined. Their changes are theirs because of this, not because of anything they send. */
+  person: string | null;
   caughtUp: boolean;
   overflow: boolean;
   connectedAt: number;
@@ -26,7 +29,7 @@ const SILENT_VIEWER_MS = 150_000;
 const SILENT_TEAM_MS = 45_000;
 const TEAM_CHECK_MS = 30_000;
 
-/** One room per designer page. A team of AI designers fills it through one connection, and everyone else watches. */
+/** One room per designer page. A team of AI designers fills their sheets through one connection, and everyone else builds one shared page from them. */
 export class DesignRoom extends DurableObject<Env> {
   private readonly sql: SqlStorage;
 
@@ -43,8 +46,9 @@ export class DesignRoom extends DurableObject<Env> {
     this.sql.exec(`
       CREATE TABLE page (key_hash TEXT NOT NULL, request TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
       CREATE TABLE designers (id TEXT PRIMARY KEY, name TEXT NOT NULL, style TEXT NOT NULL, view TEXT NOT NULL, progress TEXT NOT NULL DEFAULT 'waiting');
+      CREATE TABLE people (id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, joined_at INTEGER NOT NULL);
       CREATE TABLE changes (
-        seq INTEGER PRIMARY KEY, ref TEXT NOT NULL UNIQUE, author TEXT NOT NULL REFERENCES designers(id), at INTEGER NOT NULL, draft TEXT NOT NULL
+        seq INTEGER PRIMARY KEY, ref TEXT NOT NULL UNIQUE, author TEXT NOT NULL, at INTEGER NOT NULL, draft TEXT NOT NULL
       );
       CREATE INDEX changes_by_author ON changes (author, at);
       CREATE TRIGGER changes_never_altered BEFORE UPDATE ON changes BEGIN SELECT RAISE(ABORT, 'stored changes are never altered'); END;
@@ -79,7 +83,7 @@ export class DesignRoom extends DurableObject<Env> {
       return !isTeam && !overflow && this.isHeard(socket, SILENT_VIEWER_MS);
     });
     this.ctx.acceptWebSocket(server);
-    saveConnection(server, { isTeam: false, caughtUp: false, overflow: viewers.length >= LIMITS.connectionsPerPage, connectedAt: Date.now() });
+    saveConnection(server, { isTeam: false, person: null, caughtUp: false, overflow: viewers.length >= LIMITS.connectionsPerPage, connectedAt: Date.now() });
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -89,11 +93,10 @@ export class DesignRoom extends DurableObject<Env> {
     if (!this.exists()) return socket.close(CLOSE_CODES.pageMissing, 'This page does not exist.');
     if (message.kind === 'hello') return this.hello(socket, message);
     if (!connectionOf(socket).caughtUp) return;
-    if (!connectionOf(socket).isTeam) {
-      return send(socket, { kind: 'refused', ref: isId(message.ref) ? message.ref : null, reason: 'Only this page’s own designers can add to their sheets.' });
-    }
-    if (message.kind === 'team') return this.receiveTeam(socket, message);
+    if (message.kind === 'join') return this.join(socket);
     if (message.kind === 'change') return this.receiveChange(socket, message);
+    if (!connectionOf(socket).isTeam) return send(socket, { kind: 'refused', ref: null, reason: 'Only this page’s own designers can do that.' });
+    if (message.kind === 'team') return this.receiveTeam(socket, message);
     if (message.kind === 'progress') return this.receiveProgress(message);
   }
 
@@ -108,6 +111,7 @@ export class DesignRoom extends DurableObject<Env> {
 
   private async hello(socket: WebSocket, message: Record<string, unknown>) {
     const keyHash = typeof message.key === 'string' ? await hashToken(message.key) : null;
+    const tokenHash = typeof message.token === 'string' ? await hashToken(message.token) : null;
     // Nothing below waits, so no other change can slip in between catching up and going live.
     const connection = connectionOf(socket);
     if (connection.caughtUp) return;
@@ -116,13 +120,30 @@ export class DesignRoom extends DurableObject<Env> {
     if (isTeam) this.replaceTeam(socket);
 
     const since = typeof message.since === 'number' && message.since > 0 ? message.since : 0;
-    send(socket, { kind: 'welcome', team: this.team() });
+    const you = tokenHash && !isTeam && !connection.overflow && this.takesPicks() ? this.personByTokenHash(tokenHash) : null;
+    send(socket, { kind: 'welcome', team: this.team(), you });
     const missed = this.changesAfter(since);
     for (let i = 0; i < missed.length; i += CHANGES_PER_MESSAGE) send(socket, { kind: 'changes', changes: missed.slice(i, i + CHANGES_PER_MESSAGE) });
     // The team has its own place, so a page full of viewers can't lock it out.
     if (connection.overflow && !isTeam) return socket.close(CLOSE_CODES.pageBusy, 'This page is full right now.');
-    saveConnection(socket, { ...connection, isTeam, overflow: false, caughtUp: true });
+    saveConnection(socket, { ...connection, isTeam, person: you, overflow: false, caughtUp: true });
     send(socket, { kind: 'ready' });
+  }
+
+  private async join(socket: WebSocket) {
+    const token = randomId(32);
+    const tokenHash = await hashToken(token);
+    // Nothing below waits, so asking twice can't make one connection two people.
+    const connection = connectionOf(socket);
+    if (connection.isTeam || connection.person) return;
+    const refuse = (reason: string) => send(socket, { kind: 'join-refused', reason });
+    if (!this.takesPicks()) return refuse('This page was made before mixing worked. Build a new one to mix it.');
+    const { joined } = this.sql.exec<{ joined: number }>('SELECT COUNT(*) AS joined FROM people').one();
+    if (joined >= LIMITS.authorsPerPage) return refuse(`${LIMITS.authorsPerPage} people are already mixing this page, so you can look but not pick.`);
+    const you = randomId(9);
+    this.sql.exec('INSERT INTO people (id, token_hash, joined_at) VALUES (?, ?, ?)', you, tokenHash, Date.now());
+    saveConnection(socket, { ...connection, person: you });
+    send(socket, { kind: 'joined', you, token });
   }
 
   /** One team connection at a time. The old one is usually a dropped connection that hasn't been noticed yet. */
@@ -153,27 +174,45 @@ export class DesignRoom extends DurableObject<Env> {
 
   /** Checks, stores and sends one change. Nothing here waits, so changes can't overlap. */
   private receiveChange(socket: WebSocket, message: Record<string, unknown>) {
-    const { ref, designer } = message;
+    const { ref } = message;
     if (!isId(ref)) return socket.close(CLOSE_CODES.badMessage, 'That message could not be read.');
     const refuse = (reason: string, retryAfterMs?: number) => send(socket, { kind: 'refused', ref, reason, retryAfterMs });
 
-    // The connection proved which team it is. The name in the message only chooses among that team's own designers.
-    const author = this.team()?.designers.find(({ id }) => id === designer)?.id;
-    if (!author) return refuse('That designer isn’t on this page’s team.');
+    const { isTeam, person } = connectionOf(socket);
+    const author = isTeam ? this.ownDesigner(message.designer) : person;
+    if (!author) return refuse(isTeam ? 'That designer isn’t on this page’s team.' : 'Join the page before picking anything.');
 
-    const alreadyStored = this.sql.exec<ChangeRow>('SELECT seq, ref, author, at, draft FROM changes WHERE ref = ?', ref).toArray()[0];
-    if (alreadyStored) return send(socket, { kind: 'changes', changes: [toChange(alreadyStored)] });
+    const alreadyStored = this.changeByRef(ref);
+    if (alreadyStored) return send(socket, { kind: 'changes', changes: [alreadyStored] });
 
-    const draft = checkAgentDraft(message.draft);
-    if (!draft || !mayMake('agent', draft.type)) return refuse('Designers can only add complete blocks and looks from the catalog.');
+    const draft = isTeam ? checkAgentDraft(message.draft) : checkPersonDraft(message.draft, version => this.changeByRef(version));
+    if (!draft || !mayMake(isTeam ? 'agent' : 'person', draft.type)) {
+      return refuse(isTeam ? 'Designers can only add complete blocks and looks from the catalog.' : 'That isn’t something you can put on this page.');
+    }
+    if (!isTeam && this.picks() >= LIMITS.picksPerPage) return refuse('This page has taken as many picks as it can hold.');
     const latest = this.sql.exec<{ seq: number | null }>('SELECT MAX(seq) AS seq FROM changes').one().seq ?? 0;
     if (latest >= LIMITS.changesPerPage) return refuse(`This page has reached its limit of ${LIMITS.changesPerPage} changes.`);
     const now = Date.now();
     const waitMs = this.rateLimitWait(author, now);
-    if (waitMs > 0) return refuse('This designer is working very quickly. The change will be sent shortly.', waitMs);
+    if (waitMs > 0) return refuse('That’s a lot of changes at once. This one will be sent shortly.', waitMs);
 
     this.sql.exec('INSERT INTO changes (seq, ref, author, at, draft) VALUES (?, ?, ?, ?, ?)', latest + 1, ref, author, now, JSON.stringify(draft));
     this.sendToAll({ kind: 'changes', changes: [{ ...draft, seq: latest + 1, ref, author, at: now }] });
+  }
+
+  /** The connection proved which team it is. The name in the message only chooses among that team's own designers. */
+  private ownDesigner = (named: unknown): string | null => this.team()?.designers.find(({ id }) => id === named)?.id ?? null;
+
+  private personByTokenHash = (tokenHash: string): string | null => this.sql.exec<{ id: string }>('SELECT id FROM people WHERE token_hash = ?', tokenHash).toArray()[0]?.id ?? null;
+
+  /** False for the first designer pages, which tied every change to a designer. */
+  private takesPicks = (): boolean => this.sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'people'").toArray().length > 0;
+
+  private picks = (): number => this.sql.exec<{ picks: number }>('SELECT COUNT(*) AS picks FROM changes WHERE author IN (SELECT id FROM people)').one().picks;
+
+  private changeByRef(ref: string): MixChange | null {
+    const row = this.sql.exec<ChangeRow>('SELECT seq, ref, author, at, draft FROM changes WHERE ref = ?', ref).toArray()[0];
+    return row ? toChange(row) : null;
   }
 
   private receiveProgress(message: Record<string, unknown>) {
@@ -216,7 +255,7 @@ export class DesignRoom extends DurableObject<Env> {
     return this.sql.exec<ChangeRow>('SELECT seq, ref, author, at, draft FROM changes WHERE seq > ? ORDER BY seq', seq).toArray().map(toChange);
   }
 
-  /** How long this designer has to wait, or 0. Counted from stored changes, so a restart doesn't reset it. */
+  /** How long this author has to wait, or 0. Counted from stored changes, so a restart doesn't reset it. */
   private rateLimitWait(author: string, now: number): number {
     const limit = Number(this.env.CHANGES_PER_MINUTE ?? LIMITS.changesPerMinute);
     const row = this.sql
@@ -237,7 +276,7 @@ export class DesignRoom extends DurableObject<Env> {
 }
 
 function connectionOf(socket: WebSocket): Connection {
-  return (socket.deserializeAttachment() as Connection | null) ?? { isTeam: false, caughtUp: false, overflow: false, connectedAt: 0 };
+  return (socket.deserializeAttachment() as Connection | null) ?? { isTeam: false, person: null, caughtUp: false, overflow: false, connectedAt: 0 };
 }
 
 function saveConnection(socket: WebSocket, connection: Connection) {
@@ -250,5 +289,5 @@ function send(socket: WebSocket, answer: DesignAnswer) {
 
 // The stamp goes last, so nothing inside a stored draft can replace what the server decided.
 function toChange({ draft, ...stamp }: ChangeRow): MixChange {
-  return { ...(JSON.parse(draft) as AgentDraft), ...stamp };
+  return { ...(JSON.parse(draft) as MixDraft), ...stamp };
 }
