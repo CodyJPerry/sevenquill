@@ -1,10 +1,10 @@
 import { expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
 
-/** Makes an empty page, without the recorded people, and returns its link. */
-export async function startPage(browser: Browser): Promise<string> {
+/** Makes a page, with or without the recorded people, and returns its link. */
+export async function startPage(browser: Browser, isRecorded = false): Promise<string> {
   const page = await browser.newPage();
   await page.goto('/');
-  const response = await page.request.post('/api/pages');
+  const response = await page.request.post(isRecorded ? '/api/pages?recorded' : '/api/pages');
   const { pageId } = (await response.json()) as { pageId: string };
   const link = new URL(`/p/${pageId}`, page.url()).href;
   await page.close();

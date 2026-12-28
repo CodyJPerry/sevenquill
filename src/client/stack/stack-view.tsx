@@ -23,15 +23,13 @@ type Props = {
   /** Switches several people together. */
   onSwitch: (people: readonly string[]) => void;
   say: (message: string) => void;
-  /** On the first screen the stack is all there is, so there's no flat page to go back to. */
-  isSample?: boolean;
 };
 
 const TURN_KEY_STEP = 12;
 const TURN_BUTTON_STEP = 16;
 
 /** The page pulled apart into one sheet per person, with every action on buttons and keys as well as by hand. */
-export function StackView({ controls, page, changes, authors, me, isLayerOn, onSwitch, say, isSample = false }: Props) {
+export function StackView({ controls, page, changes, authors, me, isLayerOn, onSwitch, say }: Props) {
   const stack = controls.stack!;
   const { sheets, groups, sharedIsOpen, front, isForward, isClosing } = stack;
   const { layout, isNarrow } = useLayout();
@@ -43,7 +41,7 @@ export function StackView({ controls, page, changes, authors, me, isLayerOn, onS
 
   // The first picture is the flat page, exactly where it was. The sheets lift off from there.
   useEffect(() => {
-    if (!isSample) group.current!.focus({ preventScroll: true });
+    group.current!.focus({ preventScroll: true });
     const frame = requestAnimationFrame(() => setHasOpened(true));
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -113,7 +111,7 @@ export function StackView({ controls, page, changes, authors, me, isLayerOn, onS
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key === 'Escape') return isForward ? putDown() : isSample || controls.putBack();
+    if (event.key === 'Escape') return isForward ? putDown() : controls.putBack();
     if (event.target !== group.current) return;
     const actions: Record<string, () => void> = {
       ArrowLeft: () => (isForward ? choose(front - 1) : turnBy(-TURN_KEY_STEP)),
@@ -163,7 +161,7 @@ export function StackView({ controls, page, changes, authors, me, isLayerOn, onS
           <>
             <button type="button" className="ghost" onClick={() => turnBy(-TURN_BUTTON_STEP)}>Turn left</button>
             <button type="button" className="ghost" onClick={() => turnBy(TURN_BUTTON_STEP)}>Turn right</button>
-            {!isSample && <button type="button" className="go" onClick={controls.putBack}>Put it back<span className="wide-only">&nbsp;together</span></button>}
+            <button type="button" className="go" onClick={controls.putBack}>Put it back<span className="wide-only">&nbsp;together</span></button>
           </>
         )}
       </div>

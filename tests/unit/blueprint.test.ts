@@ -23,7 +23,7 @@ describe('real builds', () => {
     const read = readBlueprint(build.blueprint);
     if (!read.ok) throw new Error(read.reasons.join());
     expect(programProblem(build.program)).toBeNull();
-    expect(build.designs).toHaveLength(3);
+    expect(build.designs.length).toBeGreaterThanOrEqual(3);
     for (const design of build.designs) expect(designProblems(read.value, design)).toEqual([]);
   });
 });

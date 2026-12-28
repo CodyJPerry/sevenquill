@@ -19,22 +19,29 @@ type AppFrameProps = {
   use?: SharedUse;
   /** Draws something over each part, outside the frame. While it does, the app itself can't be used. */
   over?: (part: string) => ReactNode;
+  /** Draws something small at each part's top right corner. The app around it can still be used. */
+  pins?: (part: string) => ReactNode;
   /** Keeps whatever is being drawn in view, when there's more of the design than room for it. */
   isFollowing?: boolean;
   onMessage?: (message: FromFrame) => void;
 };
 
 /** A working app in its sealed frame, drawn at one width and shrunk to fit. */
-export function AppFrame({ app, mix, width, title, resets = 0, doing, use, over, isFollowing = false, onMessage }: AppFrameProps) {
+export function AppFrame({ app, mix, width, title, resets = 0, doing, use, over, pins, isFollowing = false, onMessage }: AppFrameProps) {
   const box = useRef<HTMLDivElement>(null), element = useRef<HTMLIFrameElement>(null), sealed = useRef<SealedFrame | null>(null);
   const [height, setHeight] = useState(FIRST_HEIGHT), [room, setRoom] = useState(width), [places, setPlaces] = useState<Place[]>([]);
   const scale = Math.min(1, room / width), left = Math.max(0, (room - width) / 2);
   const hear = useRef<(message: FromFrame) => void>(() => {});
   hear.current = message => {
     if (message.type === 'height') setHeight(message.height);
-    if (message.type === 'go' && box.current) scrollTo({ top: box.current.getBoundingClientRect().top + scrollY + message.top * scale, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (message.type === 'go' && box.current) {
+      const scroller = box.current.closest('[data-scroller]') ?? document.documentElement;
+      const start = scroller === document.documentElement ? 0 : scroller.getBoundingClientRect().top;
+      scroller.scrollTo({ top: box.current.getBoundingClientRect().top - start + scroller.scrollTop + message.top * scale, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
     if (message.type === 'places') setPlaces(message.places);
     if (message.type === 'state' && sealed.current) use?.heard(sealed.current, message.state);
+    if (message.type === 'typed' && sealed.current) use?.heardTyping(sealed.current, message.part, message.fields);
     onMessage?.(message);
   };
   useEffect(() => {
@@ -58,6 +65,7 @@ export function AppFrame({ app, mix, width, title, resets = 0, doing, use, over,
   return (
     <div ref={box} className="app-frame" style={{ height: height * scale, transform: shift ? `translateY(${-shift}px)` : undefined }}>
       <iframe ref={element} title={title} inert={over !== undefined} style={{ width, height, transform: `scale(${scale})`, marginLeft: left }} />
+      {pins && places.map(({ part, x, y, width: wide }) => <div key={part} className="app-pin" style={{ left: left + (x + wide) * scale, top: y * scale }}>{pins(part)}</div>)}
       {over && places.map(({ part, x, y, width: wide, height: tall }) => <div key={part} className="app-over" style={{ left: left + x * scale, top: y * scale, width: wide * scale, height: tall * scale }}>{over(part)}</div>)}
     </div>
   );

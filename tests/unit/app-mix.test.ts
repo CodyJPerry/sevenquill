@@ -133,7 +133,7 @@ test(`400 random apps keep every rule (seed ${firstSeed})`, () => {
 
 test('using one version moves the others, and never echoes to the one being used', () => {
   const use = new SharedUse();
-  const frame = (isReady = true) => { const got: string[] = []; return { got, setState: (state: string) => void got.push(state), reset: () => { if (isReady) got.push('reset'); return isReady; } }; };
+  const frame = (isReady = true) => { const got: string[] = []; return { got, setState: (state: string) => void got.push(state), setTyped: (part: string, fields: Record<string, string>) => void got.push(`${part} ${JSON.stringify(fields)}`), reset: () => { if (isReady) got.push('reset'); return isReady; } }; };
   const sleeping = frame(false), one = frame(), two = frame(), late = frame();
   for (const each of [sleeping, one, two]) use.add(each);
   use.heard(one, 's1');
@@ -144,6 +144,21 @@ test('using one version moves the others, and never echoes to the one being used
   use.remove(two);
   use.startOver();
   expect([sleeping.got.at(-1), one.got, two.got.length, late.got]).toEqual(['s2', ['reset'], 2, ['s2']]);
+});
+
+test('half-typed words follow to every version, including one that arrives late, until they’re sent or it starts over', () => {
+  const use = new SharedUse();
+  const frame = () => { const got: unknown[] = []; return { got, setState: () => {}, setTyped: (part: string, fields: object) => void got.push([part, fields]), reset: () => true }; };
+  const one = frame(), two = frame(), late = frame();
+  use.add(one); use.add(two);
+  use.heardTyping(one, 'add', { name: 'Cof' });
+  use.add(late);
+  expect([one.got, two.got, late.got]).toEqual([[], [['add', { name: 'Cof' }]], [['add', { name: 'Cof' }]]]);
+  use.startOver();
+  expect(one.got).toEqual([['add', {}]]);
+  expect(readFromFrame({ type: 'typed', part: 'add', fields: { name: 'x'.repeat(9_000), bad: 7 }, extra: 1 })).toEqual({ type: 'typed', part: 'add', fields: { name: 'x'.repeat(4_000) } });
+  expect(readFromFrame({ type: 'typed', part: 'add', fields: 'name' })).toBeNull();
+  expect(readFromFrame({ type: 'typed', part: 'p'.repeat(25), fields: {} })).toBeNull();
 });
 
 test('places from a frame are checked like everything else it says', () => {

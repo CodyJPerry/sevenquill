@@ -1,6 +1,6 @@
 import { type Blueprint, type Part, programProblem, readBlueprint, readShown, type Shown } from '../shared/blueprint/blueprint';
 import { readLook, readPart, readShell } from '../shared/blueprint/design';
-import type { AppState, FromFrame, Mix, ToFrame } from '../shared/blueprint/frame-messages';
+import type { AppState, FromFrame, Mix, ToFrame, Typed } from '../shared/blueprint/frame-messages';
 import type { Markup } from '../shared/blueprint/markup';
 import { newestSelector, readUnfinishedPart, shapesOf } from '../shared/blueprint/unfinished';
 import { draw, morph } from './draw';
@@ -80,6 +80,43 @@ function renderPart(id: string, { host, markup, draft }: Drawn) {
   styles.textContent = PART_BASICS + (markup ? '' : DRAFT_BASICS + (isStill.matches ? '' : DRAFT_MOTION)) + drawing.css;
   page.prepend(styles);
   morph(host.shadowRoot!, page);
+  fillIn(id);
+}
+
+type Named = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+/** Words someone hasn't sent yet belong to the app, not to one design of it. */
+const typed = new Map<string, Typed>();
+const namedIn = (id: string) => [...(parts.get(id)?.host.shadowRoot!.querySelectorAll<Named>('[name]') ?? [])];
+function fillIn(id: string) {
+  const words = typed.get(id);
+  if (!words) return;
+  for (const field of namedIn(id)) {
+    if (!Object.hasOwn(words, field.name) || field === (field.getRootNode() as ShadowRoot).activeElement) continue;
+    const value = words[field.name]!;
+    if (field instanceof HTMLInputElement && field.type === 'radio') field.checked = field.value === value;
+    else if (field.value !== value) field.value = value;
+  }
+}
+function hearTyping({ target }: Event, id: string) {
+  const field = target as Named;
+  if (!field.name || field.type === 'checkbox') return;
+  typed.set(id, { ...typed.get(id), [field.name]: field.value });
+  tell({ type: 'typed', part: id, fields: typed.get(id)! });
+}
+/** Words typed into another version of this app. */
+function takeTyping(id: string, words: Typed) {
+  const before = typed.get(id) ?? {};
+  for (const form of new Set(namedIn(id).filter(({ name }) => Object.hasOwn(before, name) && !Object.hasOwn(words, name)).map(({ form }) => form))) form?.reset();
+  typed.set(id, words);
+  fillIn(id);
+}
+
+/** Answers once the fonts are in and the page has been laid out with them. */
+async function settle() {
+  const styles = getComputedStyle(document.documentElement);
+  await Promise.allSettled(['--display', '--text'].map(name => document.fonts.load(`20px ${styles.getPropertyValue(name)}`)));
+  void shell.offsetHeight;
+  setTimeout(() => tell({ type: 'settled' }), 40);
 }
 
 function accept(outcome: Outcome, action: string | null): boolean {
@@ -125,6 +162,8 @@ function send(form: HTMLFormElement) {
   const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[name]')].filter(field => !(field instanceof HTMLInputElement && ['checkbox', 'radio'].includes(field.type)) || field.checked);
   const value = Object.fromEntries(fields.map(field => [field.name, field.value]));
   form.reset();
+  const id = ((form.getRootNode() as ShadowRoot).host as HTMLElement).dataset.part!;
+  if (typed.delete(id)) tell({ type: 'typed', part: id, fields: {} });
   void act(form.getAttribute('data-do')!, value);
 }
 
@@ -135,6 +174,7 @@ function hostFor(id: string, title: string): HTMLElement {
   const root = host.attachShadow({ mode: 'open' });
   root.addEventListener('click', press);
   root.addEventListener('keydown', event => pressEnter(event as KeyboardEvent));
+  root.addEventListener('input', event => hearTyping(event, id));
   root.addEventListener('submit', event => event.preventDefault());
   return host;
 }
@@ -187,6 +227,8 @@ addEventListener('message', ({ source, data }: MessageEvent<ToFrame>) => {
   if (data.type === 'mix') wear(data.mix);
   if (data.type === 'state' && data.state !== state) void show(data.state);
   if (data.type === 'reset') void show(null).then(() => { if (state !== null) tell({ type: 'state', state }); });
+  if (data.type === 'typed') takeTyping(data.part, data.fields);
+  if (data.type === 'settle') void settle();
   if (data.type === 'doing') showDoing(data.part, data.step, data.text);
   if (data.type === 'sample') tell({ type: 'sample', shown: JSON.stringify(shown) });
   if (data.type === 'font') document.fonts.add(new FontFace(data.name, data.file, { weight: data.weight }));

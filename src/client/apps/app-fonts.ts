@@ -18,6 +18,15 @@ async function load(name: FontName): Promise<FontFile[]> {
     return { weight: /-latin-(\d+)-/.exec(path)![1]!, file: await answer.arrayBuffer() };
   }));
 }
+const onPage = new Map<FontName, Promise<void>>();
+/** Lets this page itself write in a designer's type. */
+export function bringFontToPage(name: FontName): Promise<void> {
+  const ready = onPage.get(name) ?? fontFiles(name).then(async files => {
+    await Promise.allSettled(files.map(({ weight, file }) => { const face = new FontFace(name, file, { weight }); document.fonts.add(face); return face.load(); }));
+  });
+  onPage.set(name, ready);
+  return ready;
+}
 export function fontFiles(name: FontName): Promise<FontFile[]> {
   const files = loaded.get(name) ?? load(name).catch(() => { loaded.delete(name); return []; });
   loaded.set(name, files);

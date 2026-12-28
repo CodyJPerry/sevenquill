@@ -33,6 +33,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Firefox and WebKit run only the sealed frame's escape tests.
+      # Firefox and WebKit run only the sealed frame's escape tests and the first screen.
       - run: npx playwright install --with-deps --only-shell chromium firefox webkit
       - run: npm run test:browser

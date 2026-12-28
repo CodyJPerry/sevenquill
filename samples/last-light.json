@@ -1,0 +1,371 @@
+{
+ "request": "A small turn-based game about keeping a lighthouse lit through a stormy night",
+ "blueprint": {
+  "name": "Last Light",
+  "kind": "screen",
+  "about": "A turn-based game where you keep a lighthouse burning through a twelve-hour storm and bring ships safely past the rocks.",
+  "parts": [
+   {
+    "id": "night",
+    "title": "The Night",
+    "job": "See the hour, the score and how the night is going, or start again.",
+    "size": "bar",
+    "shows": {
+     "clock": {
+      "type": "text",
+      "about": "current time in the game"
+     },
+     "hoursLeft": {
+      "type": "number",
+      "about": "turns remaining until dawn"
+     },
+     "safe": {
+      "type": "number",
+      "about": "ships that passed safely"
+     },
+     "wrecked": {
+      "type": "number",
+      "about": "ships lost on the rocks"
+     },
+     "limit": {
+      "type": "number",
+      "about": "number of wrecks that ends the game"
+     },
+     "message": {
+      "type": "text",
+      "about": "what just happened or the final result"
+     },
+     "isOver": {
+      "type": "flag",
+      "about": "the game has ended"
+     },
+     "isWon": {
+      "type": "flag",
+      "about": "the keeper won"
+     }
+    },
+    "does": [
+     {
+      "action": "newNight",
+      "with": "nothing"
+     }
+    ]
+   },
+   {
+    "id": "lamp",
+    "title": "The Lamp",
+    "job": "Tend the flame and the glass so the beam reaches far enough.",
+    "size": "wide",
+    "shows": {
+     "isLit": {
+      "type": "flag",
+      "about": "the lamp is burning"
+     },
+     "beam": {
+      "type": "number",
+      "about": "beam strength from 0 to 100"
+     },
+     "flame": {
+      "type": "number",
+      "about": "wick condition from 0 to 100"
+     },
+     "glass": {
+      "type": "number",
+      "about": "glass clearness from 0 to 100"
+     },
+     "oil": {
+      "type": "number",
+      "about": "oil in the lamp from 0 to 100"
+     },
+     "canLight": {
+      "type": "flag",
+      "about": "the lamp can be lit now"
+     },
+     "canTrim": {
+      "type": "flag",
+      "about": "the wick can be trimmed now"
+     },
+     "canClean": {
+      "type": "flag",
+      "about": "the glass can be cleaned now"
+     },
+     "hint": {
+      "type": "text",
+      "about": "the most pressing lamp concern"
+     }
+    },
+    "does": [
+     {
+      "action": "light",
+      "with": "nothing"
+     },
+     {
+      "action": "trim",
+      "with": "nothing"
+     },
+     {
+      "action": "clean",
+      "with": "nothing"
+     }
+    ]
+   },
+   {
+    "id": "sea",
+    "title": "Ships Approaching",
+    "job": "Watch incoming ships and sound the horn to help them through.",
+    "size": "wide",
+    "shows": {
+     "isEmpty": {
+      "type": "flag",
+      "about": "no ships are in sight"
+     },
+     "ships": {
+      "type": "list",
+      "about": "ships due within four hours",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "name": {
+        "type": "text",
+        "about": "ship name"
+       },
+       "hours": {
+        "type": "number",
+        "about": "turns until it reaches the rocks"
+       },
+       "needs": {
+        "type": "number",
+        "about": "beam strength it needs to pass"
+       },
+       "isWarned": {
+        "type": "flag",
+        "about": "the horn has already guided it"
+       },
+       "isAtRisk": {
+        "type": "flag",
+        "about": "the current beam is too weak for it"
+       },
+       "canWarn": {
+        "type": "flag",
+        "about": "the horn can be sounded for it now"
+       }
+      }
+     }
+    },
+    "does": [
+     {
+      "action": "horn",
+      "with": "one ship's id"
+     }
+    ]
+   },
+   {
+    "id": "stores",
+    "title": "Oil Stores",
+    "job": "Carry oil up from the cellar and pour it into the lamp.",
+    "size": "narrow",
+    "shows": {
+     "cellar": {
+      "type": "number",
+      "about": "oil cans left in the cellar"
+     },
+     "carried": {
+      "type": "number",
+      "about": "oil cans waiting beside the lamp"
+     },
+     "canFetch": {
+      "type": "flag",
+      "about": "a can can be fetched now"
+     },
+     "canPour": {
+      "type": "flag",
+      "about": "a can can be poured now"
+     }
+    },
+    "does": [
+     {
+      "action": "fetch",
+      "with": "nothing"
+     },
+     {
+      "action": "pour",
+      "with": "nothing"
+     }
+    ]
+   },
+   {
+    "id": "keeper",
+    "title": "The Keeper",
+    "job": "Manage your strength by resting or drinking tea.",
+    "size": "narrow",
+    "shows": {
+     "energy": {
+      "type": "number",
+      "about": "keeper's strength from 0 to 100"
+     },
+     "tea": {
+      "type": "number",
+      "about": "cups of tea left"
+     },
+     "canRest": {
+      "type": "flag",
+      "about": "resting is possible"
+     },
+     "canDrink": {
+      "type": "flag",
+      "about": "tea can be drunk now"
+     },
+     "isTired": {
+      "type": "flag",
+      "about": "strength is running low"
+     }
+    },
+    "does": [
+     {
+      "action": "rest",
+      "with": "nothing"
+     },
+     {
+      "action": "tea",
+      "with": "nothing"
+     }
+    ]
+   },
+   {
+    "id": "watch",
+    "title": "Weather Log",
+    "job": "Read the coming weather and recent events to plan the next move.",
+    "size": "narrow",
+    "shows": {
+     "forecast": {
+      "type": "list",
+      "about": "storm strength for the next few hours",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "time": {
+        "type": "text",
+        "about": "hour"
+       },
+       "percent": {
+        "type": "number",
+        "about": "storm strength from 0 to 100"
+       }
+      }
+     },
+     "entries": {
+      "type": "list",
+      "about": "recent events, newest first",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "time": {
+        "type": "text",
+        "about": "hour it happened"
+       },
+       "text": {
+        "type": "text",
+        "about": "what happened"
+       }
+      }
+     },
+     "isQuiet": {
+      "type": "flag",
+      "about": "nothing has been logged yet"
+     }
+    },
+    "does": []
+   }
+  ]
+ },
+ "program": "const start = {turn:0, oil:60, flame:80, glass:90, isLit:false, energy:80, tea:2, cellar:3, carried:0, safe:0, wrecked:0, serial:0,\n  message:\"Dusk is falling and the lamp is cold. Light it before the first ship arrives.\", log:[],\n  ships:[\n    {id:\"gull\",name:\"Grey Gull\",due:2,warned:false,done:false},\n    {id:\"marigold\",name:\"Marigold\",due:4,warned:false,done:false},\n    {id:\"tern\",name:\"Little Tern\",due:6,warned:false,done:false},\n    {id:\"juniper\",name:\"Juniper\",due:8,warned:false,done:false},\n    {id:\"anna\",name:\"Anna Bell\",due:9,warned:false,done:false},\n    {id:\"heron\",name:\"North Heron\",due:11,warned:false,done:false},\n    {id:\"dawn\",name:\"Early Star\",due:12,warned:false,done:false}\n  ]};\n\nconst storm = [25,35,45,55,65,80,90,95,80,65,45,30];\nconst times = [\"6 pm\",\"7 pm\",\"8 pm\",\"9 pm\",\"10 pm\",\"11 pm\",\"midnight\",\"1 am\",\"2 am\",\"3 am\",\"4 am\",\"5 am\",\"6 am\"];\nconst LIMIT = 3;\n\nfunction over(s) { return s.turn >= storm.length || s.wrecked >= LIMIT; }\nfunction beam(s) { return s.isLit ? Math.round(s.flame * (0.4 + 0.6 * s.glass / 100)) : 0; }\nfunction needs(ship) { return Math.round(35 + storm[ship.due - 1] * 0.4) - (ship.warned ? 20 : 0); }\nfunction can(s, cost) { return !over(s) && s.energy >= cost; }\nconst able = {\n  light: s => can(s,5) && !s.isLit && s.oil > 0,\n  trim: s => can(s,10) && s.flame < 100,\n  clean: s => can(s,20) && s.glass < 100,\n  fetch: s => can(s,20) && s.cellar > 0,\n  pour: s => can(s,10) && s.carried > 0 && s.oil < 100,\n  rest: s => !over(s),\n  tea: s => !over(s) && s.tea > 0 && s.energy < 100,\n  horn: (s, ship) => can(s,15) && !ship.done && !ship.warned && ship.due - s.turn <= 3\n};\n\nfunction note(s, text) {\n  s.serial += 1;\n  s.log.unshift({id:\"e\" + s.serial, time:times[s.turn], text:text});\n  s.log = s.log.slice(0, 6);\n}\n\nfunction pass(s, deed) {\n  const weather = storm[s.turn];\n  const news = [deed];\n  note(s, deed);\n  if (s.isLit) {\n    s.oil = Math.max(0, s.oil - 12);\n    s.flame = Math.max(0, s.flame - 6 - Math.round(weather / 12));\n    if (s.oil === 0 || s.flame === 0) {\n      s.isLit = false;\n      const out = s.oil === 0 ? \"The lamp ran dry and went out.\" : \"The charred wick sputtered out.\";\n      news.push(out);\n      note(s, out);\n    }\n  }\n  s.glass = Math.max(0, s.glass - Math.round(weather / 8));\n  s.turn += 1;\n  s.ships.forEach(ship => {\n    if (ship.done || ship.due > s.turn) return;\n    ship.done = true;\n    let result;\n    if (beam(s) >= needs(ship)) {\n      s.safe += 1;\n      result = ship.name + \" passed safely.\";\n    } else {\n      s.wrecked += 1;\n      result = ship.name + \" struck the rocks.\";\n    }\n    news.push(result);\n    note(s, result);\n  });\n  if (s.wrecked >= LIMIT) news.push(\"Too many ships are lost. Your watch is over.\");\n  else if (s.turn >= storm.length) news.push(\"Dawn breaks and the storm is spent. You kept the watch.\");\n  s.message = news.join(\" \");\n}\n\nfunction show(s) {\n  const ended = over(s);\n  const light = beam(s);\n  const coming = s.ships.filter(x => !x.done && x.due - s.turn <= 4);\n  let hint = \"The lamp is in good order.\";\n  if (s.oil === 0) hint = \"The lamp has no oil.\";\n  else if (!s.isLit) hint = \"The lamp is dark.\";\n  else if (s.oil <= 24) hint = \"Oil is running low.\";\n  else if (s.flame <= 55) hint = \"The wick needs trimming.\";\n  else if (s.glass <= 55) hint = \"Salt is clouding the glass.\";\n  if (ended) hint = \"The watch is over.\";\n  return {\n    night:{clock:times[s.turn], hoursLeft:storm.length - s.turn, safe:s.safe, wrecked:s.wrecked, limit:LIMIT, message:s.message, isOver:ended, isWon:s.turn >= storm.length && s.wrecked < LIMIT},\n    lamp:{isLit:s.isLit, beam:light, flame:s.flame, glass:s.glass, oil:s.oil, canLight:able.light(s), canTrim:able.trim(s), canClean:able.clean(s), hint:hint},\n    sea:{isEmpty:coming.length === 0, ships:coming.map(x => ({id:x.id, name:x.name, hours:x.due - s.turn, needs:needs(x), isWarned:x.warned, isAtRisk:light < needs(x), canWarn:able.horn(s, x)}))},\n    stores:{cellar:s.cellar, carried:s.carried, canFetch:able.fetch(s), canPour:able.pour(s)},\n    keeper:{energy:s.energy, tea:s.tea, canRest:able.rest(s), canDrink:able.tea(s), isTired:s.energy < 25},\n    watch:{forecast:storm.map((p, i) => ({id:\"h\" + i, time:times[i], percent:p})).slice(s.turn, s.turn + 4), entries:s.log.map(e => ({id:e.id, time:e.time, text:e.text})), isQuiet:s.log.length === 0}\n  };\n}\n\nconst act = {\n  newNight(state) {\n    Object.assign(state, JSON.parse(JSON.stringify(start)));\n  },\n  light(s) {\n    if (!able.light(s)) return;\n    s.energy -= 5;\n    s.isLit = true;\n    s.flame = Math.max(s.flame, 60);\n    pass(s, \"You lit the lamp.\");\n  },\n  trim(s) {\n    if (!able.trim(s)) return;\n    s.energy -= 10;\n    s.flame = 100;\n    pass(s, \"You trimmed the wick.\");\n  },\n  clean(s) {\n    if (!able.clean(s)) return;\n    s.energy -= 20;\n    s.glass = 100;\n    pass(s, \"You scrubbed the salt from the glass.\");\n  },\n  fetch(s) {\n    if (!able.fetch(s)) return;\n    s.energy -= 20;\n    s.cellar -= 1;\n    s.carried += 1;\n    pass(s, \"You hauled a can of oil up the stairs.\");\n  },\n  pour(s) {\n    if (!able.pour(s)) return;\n    s.energy -= 10;\n    s.carried -= 1;\n    s.oil = Math.min(100, s.oil + 60);\n    pass(s, \"You filled the lamp with oil.\");\n  },\n  rest(s) {\n    if (!able.rest(s)) return;\n    s.energy = Math.min(100, s.energy + 30);\n    pass(s, \"You rested by the stove.\");\n  },\n  tea(s) {\n    if (!able.tea(s)) return;\n    s.tea -= 1;\n    s.energy = Math.min(100, s.energy + 55);\n    pass(s, \"You drank a strong cup of tea.\");\n  },\n  horn(s, value) {\n    const ship = s.ships.find(x => x.id === value);\n    if (!ship || !able.horn(s, ship)) return;\n    s.energy -= 15;\n    ship.warned = true;\n    pass(s, \"You sounded the horn for \" + ship.name + \".\");\n  }\n};",
+ "designs": [
+  {
+   "name": "Ottoline",
+   "style": "woodcut almanac, heavy ink",
+   "view": "You believe each turn should feel like turning a page in a keeper's almanac: cream paper, black woodcut hatching, a tall serif, and the storm drawn as engraved waves that thicken across the margins as danger rises.",
+   "look": {
+    "paper": "#f1e8d4",
+    "panel": "#faf4e4",
+    "ink": "#17130e",
+    "muted": "#554a3b",
+    "line": "#2a231a",
+    "main": "#17130e",
+    "onMain": "#f6eeda",
+    "second": "#d99a2b",
+    "onSecond": "#17130e",
+    "display": "Libre Caslon Display",
+    "text": "Alegreya Sans",
+    "radius": "0px"
+   },
+   "shell": ".shell{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;grid-template-areas:\"night night night\" \"stores lamp watch\" \"keeper sea watch\";gap:18px;padding:22px;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--ink) 4%,var(--paper)) 0 1px,var(--paper) 1px 5px);align-items:stretch}\n.shell>[data-part=night]{grid-area:night}\n.shell>[data-part=lamp]{grid-area:lamp}\n.shell>[data-part=sea]{grid-area:sea}\n.shell>[data-part=stores]{grid-area:stores}\n.shell>[data-part=keeper]{grid-area:keeper}\n.shell>[data-part=watch]{grid-area:watch}",
+   "parts": {
+    "night": "<header class=\"r\">\n<div class=\"top\">\n<div class=\"title\"><h1>Last Light</h1><span>The Keeper's Almanac</span></div>\n<div class=\"hour\"><small>Hour</small><b>{{clock}}</b><em>{{hoursLeft}} hours to dawn</em></div>\n<dl class=\"tally\"><div><dt>Passed safe</dt><dd>{{safe}}</dd></div><div><dt>Wrecked</dt><dd>{{wrecked}} <i>of {{limit}}</i></dd></div></dl>\n<button data-do=\"newNight\">Turn to a new night</button>\n</div>\n<p class=\"msg\" data-class=\"over: isOver; won: isWon\"><strong data-if=\"isWon\">Dawn. Victory.</strong><span>{{message}}</span></p>\n<svg viewBox=\"0 0 400 14\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0 8Q10 0 20 8T40 8T60 8T80 8T100 8T120 8T140 8T160 8T180 8T200 8T220 8T240 8T260 8T280 8T300 8T320 8T340 8T360 8T380 8T400 8\"/><path d=\"M0 13Q10 5 20 13T40 13T60 13T80 13T100 13T120 13T140 13T160 13T180 13T200 13T220 13T240 13T260 13T280 13T300 13T320 13T340 13T360 13T380 13T400 13\"/></svg>\n</header>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:18px 22px;background:var(--panel);color:var(--ink);font-family:var(--text);border:3px double var(--line);border-radius:var(--radius)}\n.top{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center}\n.title{display:flex;flex-direction:column;gap:12px;min-width:0}\nh1{margin:0;padding:0;font:400 clamp(34px,6cqi,56px)/1.3 var(--display)}\n.title span{display:block;font-style:italic;color:var(--muted);font-size:16px;line-height:1.4}\n.hour{display:flex;flex-direction:column;gap:4px}\n.hour small,dt{font-size:13px;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}\n.hour b{font:400 40px/1.3 var(--display)}\n.hour em{font-size:15px;line-height:1.4}\n.tally{display:flex;flex-wrap:wrap;gap:22px;margin:0}\ndd{margin:4px 0 0;font:400 36px/1.3 var(--display)}\ndd i{font:italic 15px/1.4 var(--text);color:var(--muted)}\nbutton{min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:var(--radius);background:var(--paper);color:var(--ink);font:700 16px/1.3 var(--text);box-shadow:3px 3px 0 var(--ink);cursor:pointer}\nbutton:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}\nbutton:focus-visible{outline:3px solid var(--second);outline-offset:3px}\n.msg{margin:14px 0 8px;padding:10px 0;border-top:1px solid var(--line);font:400 20px/1.45 var(--display);display:flex;flex-wrap:wrap;gap:4px 14px}\n.msg span{min-width:0}\n.msg.over{background:var(--main);color:var(--on-main);padding:14px}\n.msg.won{background:var(--second);color:var(--on-second)}\nsvg{display:block;width:100%;height:14px;fill:none;stroke:var(--ink);stroke-width:1.5}\n@container (min-width:900px){.top{grid-template-columns:minmax(0,1fr) auto auto auto;gap:32px}.hour{border-inline:1px solid var(--line);padding:0 26px}}\n</style>",
+    "lamp": "<section class=\"r\">\n<header><h2>The Lamp</h2><p>{{hint}}</p></header>\n<div class=\"stage\">\n<div class=\"tower\" data-class=\"lit: isLit\" style=\"--b:{{beam}}\">\n<div class=\"sky\"><i class=\"beam l\" data-if=\"isLit\"></i><i class=\"beam rt\" data-if=\"isLit\"></i>\n<svg viewBox=\"0 0 80 120\" aria-hidden=\"true\"><path class=\"roof\" d=\"M20 34L40 12L60 34Z\"/><circle cx=\"40\" cy=\"9\" r=\"4\"/><rect class=\"glassbox\" x=\"24\" y=\"34\" width=\"32\" height=\"30\"/><path class=\"fl\" d=\"M40 40C50 52 47 60 40 60C33 60 30 52 40 40Z\"/><path d=\"M32 34V64M48 34V64M16 66H64V73H16Z\" /><path d=\"M26 73L20 120H60L54 73Z\"/><path d=\"M28 82H50M26 92H42M28 102H55M24 112H46\"/></svg></div>\n<div class=\"reach\"><b>{{beam}}</b><span data-if=\"isLit\">beam strength</span><span data-if=\"!isLit\">beam, lamp unlit</span></div>\n<div class=\"rule\"><i></i></div>\n</div>\n<ul class=\"g\">\n<li style=\"--n:{{flame}}\"><span>Wick</span><b>{{flame}}</b><i></i></li>\n<li style=\"--n:{{glass}}\"><span>Glass</span><b>{{glass}}</b><i></i></li>\n<li style=\"--n:{{oil}}\"><span>Oil</span><b>{{oil}}</b><i></i></li>\n</ul>\n</div>\n<div class=\"acts\">\n<button class=\"pri\" data-do=\"light\" data-if=\"canLight\">Light the lamp</button>\n<button class=\"off\" disabled data-if=\"!canLight\">Light the lamp</button>\n<button data-do=\"trim\" data-if=\"canTrim\">Trim the wick</button>\n<button class=\"off\" disabled data-if=\"!canTrim\">Trim the wick</button>\n<button data-do=\"clean\" data-if=\"canClean\">Clean the glass</button>\n<button class=\"off\" disabled data-if=\"!canClean\">Clean the glass</button>\n</div>\n</section>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:20px;background:var(--panel);color:var(--ink);font-family:var(--text);border:2px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;gap:14px}\nheader{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;border-bottom:3px double var(--line);padding-bottom:8px}\nh2{margin:0;font:400 32px/1.1 var(--display)}\np{margin:0;font-style:italic;font-size:17px}\n.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}\n.tower{text-align:center}\n.sky{position:relative;background:var(--main);color:var(--on-main);padding:10px 0 0;background-image:repeating-linear-gradient(115deg,transparent 0 6px,color-mix(in srgb,var(--on-main) 16%,transparent) 6px 7px)}\n.beam{position:absolute;top:18%;width:50%;height:38%;background:repeating-linear-gradient(0deg,var(--second) 0 3px,transparent 3px 6px);opacity:calc(.3 + var(--b) / 140)}\n.l{left:0;clip-path:polygon(0 0,100% 42%,100% 58%,0 100%)}\n.rt{right:0;clip-path:polygon(100% 0,0 42%,0 58%,100% 100%)}\nsvg{position:relative;display:block;margin:auto;width:110px;height:165px;fill:var(--main);stroke:var(--on-main);stroke-width:2}\n.glassbox{fill:var(--main)}\n.fl{fill:none;stroke-dasharray:3 3}\n.lit .glassbox{fill:var(--second)}\n.lit .fl{fill:var(--on-main);stroke:var(--main);stroke-dasharray:none}\n.reach{display:flex;justify-content:center;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px}\n.reach b{font:400 52px/1 var(--display)}\n.rule{height:12px;border:1.5px solid var(--line)}\n.rule i{display:block;height:100%;width:calc(var(--b) * 1%);background:var(--second);border-right:2px solid var(--ink)}\n.g{list-style:none;margin:0;padding:0;display:grid;gap:16px;align-content:center}\nli{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px}\nli span{font:400 22px var(--display)}\nli b{font:400 30px var(--display)}\nli i{grid-column:1/-1;height:18px;border:1.5px solid var(--line);background:linear-gradient(90deg,transparent calc(var(--n) * 1%),var(--panel) 0),repeating-linear-gradient(60deg,var(--ink) 0 2px,transparent 2px 5px)}\n.acts{display:flex;flex-wrap:wrap;gap:10px}\nbutton{flex:1 1 140px;min-height:46px;padding:8px 12px;border:2px solid var(--ink);border-radius:var(--radius);background:var(--paper);color:var(--ink);font:700 16px var(--text);box-shadow:3px 3px 0 var(--ink);cursor:pointer}\n.pri{background:var(--main);color:var(--on-main);box-shadow:3px 3px 0 var(--second)}\n.off{border-style:dashed;box-shadow:none;background:transparent;color:var(--muted);cursor:default}\nbutton:not(.off):active{transform:translate(2px,2px);box-shadow:none}\nbutton:focus-visible{outline:3px solid var(--second);outline-offset:3px}\n@container (min-width:520px){.stage{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}\n</style>",
+    "sea": "<section class=\"r\">\n<h2>Ships Approaching</h2>\n<p class=\"empty\" data-if=\"isEmpty\">No sail in sight. Only the swell.</p>\n<ul>\n<li data-each=\"ship in ships\" data-class=\"risk: ship.isAtRisk; warned: ship.isWarned\" style=\"--h:{{ship.hours}}\">\n<div class=\"who\"><h3>{{ship.name}}</h3><span class=\"tag\" data-if=\"ship.isAtRisk\">In peril</span><span class=\"ok\" data-if=\"!ship.isAtRisk\">Beam suffices</span><span class=\"ok\" data-if=\"ship.isWarned\">Horn heard</span></div>\n<div class=\"facts\"><span><b>{{ship.hours}}</b> hours to the rocks</span><span>needs beam <b>{{ship.needs}}</b></span></div>\n<div class=\"course\" aria-hidden=\"true\"><i class=\"rocks\"></i><div class=\"lane\"><svg viewBox=\"0 0 32 26\"><path d=\"M2 18H30L24 25H8Z\"/><path d=\"M16 1V17M16 3L28 15H16M14 6L5 15H14Z\"/></svg></div></div>\n<button data-do=\"horn\" data-with=\"{{ship.id}}\" data-if=\"ship.canWarn\">Sound the horn</button>\n<button class=\"off\" disabled data-if=\"!ship.canWarn\">Horn not ready</button>\n</li>\n</ul>\n</section>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:20px;background:var(--panel);color:var(--ink);font-family:var(--text);border:2px solid var(--line);border-radius:var(--radius)}\nh2{margin:0;font:400 32px/1.1 var(--display);padding-bottom:8px;border-bottom:3px double var(--line)}\n.empty{font-style:italic;font-size:18px}\nul{list-style:none;margin:0;padding:0}\nli{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}\nli:last-child{border:0}\n.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center}\nh3{margin:0;font:400 25px/1.1 var(--display)}\n.tag,.ok{font-size:13px;font-weight:700;padding:2px 8px;border:1.5px solid var(--line)}\n.tag{background:var(--main);color:var(--on-main)}\n.facts{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:15px}\n.facts b{font:400 24px var(--display)}\n.course{display:flex;align-items:flex-end;height:34px;border-bottom:2px solid var(--ink)}\n.rocks{width:30px;height:24px;background:var(--ink);clip-path:polygon(0 100%,0 40%,22% 65%,40% 0,62% 60%,76% 30%,100% 100%)}\n.lane{flex:1;padding-right:34px}\nsvg{display:block;width:34px;height:28px;margin-left:calc(min(var(--h),4) * 25%);fill:var(--panel);stroke:var(--ink);stroke-width:2}\n.risk svg{fill:var(--second)}\n.risk .course{background:repeating-linear-gradient(120deg,transparent 0 7px,color-mix(in srgb,var(--ink) 35%,transparent) 7px 8px)}\nbutton{justify-self:start;min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:var(--radius);background:var(--main);color:var(--on-main);font:700 16px var(--text);box-shadow:3px 3px 0 var(--second);cursor:pointer}\n.off{border-style:dashed;box-shadow:none;background:transparent;color:var(--muted);cursor:default}\nbutton:focus-visible{outline:3px solid var(--second);outline-offset:3px}\n@container (min-width:520px){li{grid-template-columns:minmax(0,1fr) 170px;column-gap:20px}.who,.facts,.course{grid-column:1}button{grid-column:2;grid-row:1/4;align-self:center;justify-self:stretch}}\n</style>",
+    "stores": "<section class=\"r\">\n<h2>Oil Stores</h2>\n<div class=\"row\"><svg viewBox=\"0 0 40 48\" aria-hidden=\"true\"><path d=\"M5 12H35V46H5ZM11 12V5H23V12M27 12L36 2\"/><path d=\"M5 20H35M9 26L17 44M16 26L24 44M23 26L31 44\"/></svg><p><b>{{cellar}}</b><span>cans in the cellar</span></p></div>\n<div class=\"row\"><svg viewBox=\"0 0 40 48\" aria-hidden=\"true\"><path d=\"M5 12H35V46H5ZM11 12V5H23V12M27 12L36 2\"/><path class=\"f\" d=\"M10 24H30V41H10Z\"/></svg><p><b>{{carried}}</b><span>cans beside the lamp</span></p></div>\n<button data-do=\"fetch\" data-if=\"canFetch\">Fetch a can</button><button class=\"off\" disabled data-if=\"!canFetch\">Fetch a can</button>\n<button data-do=\"pour\" data-if=\"canPour\">Pour into lamp</button><button class=\"off\" disabled data-if=\"!canPour\">Pour into lamp</button>\n</section>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:18px;background:var(--panel);color:var(--ink);font-family:var(--text);border:2px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;gap:12px}\nh2{margin:0;font:400 28px/1.1 var(--display);border-bottom:3px double var(--line);padding-bottom:8px}\n.row{display:flex;gap:16px;align-items:center}\nsvg{width:46px;height:56px;flex:none;fill:none;stroke:var(--ink);stroke-width:2}\n.f{fill:var(--second)}\np{margin:0;display:flex;flex-direction:column}\nb{font:400 40px/1 var(--display)}\nbutton{min-height:44px;border:2px solid var(--ink);border-radius:var(--radius);background:var(--paper);color:var(--ink);font:700 16px var(--text);box-shadow:3px 3px 0 var(--ink);cursor:pointer}\n.off{border-style:dashed;box-shadow:none;background:transparent;color:var(--muted);cursor:default}\nbutton:not(.off):active{transform:translate(2px,2px);box-shadow:none}\nbutton:focus-visible{outline:3px solid var(--second);outline-offset:3px}\n</style>",
+    "keeper": "<section class=\"r\" data-class=\"tired: isTired\">\n<h2>The Keeper</h2>\n<div class=\"v\" style=\"--n:{{energy}}\"><div><b>{{energy}}</b><span>strength</span></div><i></i></div>\n<p data-if=\"isTired\" class=\"warn\">Your arms are heavy. Rest.</p>\n<p class=\"tea\"><svg viewBox=\"0 0 34 30\" aria-hidden=\"true\"><path d=\"M4 11H24V20Q24 27 14 27Q4 27 4 20ZM24 14Q32 13 30 19Q28 23 23 22M10 8Q7 5 11 2M17 8Q14 5 18 2\"/></svg><span><b>{{tea}}</b> cups of tea left</span></p>\n<div class=\"acts\"><button data-do=\"rest\" data-if=\"canRest\">Rest</button><button class=\"off\" disabled data-if=\"!canRest\">Rest</button>\n<button data-do=\"tea\" data-if=\"canDrink\">Drink tea</button><button class=\"off\" disabled data-if=\"!canDrink\">Drink tea</button></div>\n</section>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:18px;background:var(--panel);color:var(--ink);font-family:var(--text);border:2px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;gap:12px}\n.tired{border-width:6px;border-style:double}\nh2{margin:0;font:400 28px/1.1 var(--display);border-bottom:3px double var(--line);padding-bottom:8px}\n.v>div{display:flex;gap:10px;align-items:baseline}\n.v b{font:400 46px/1 var(--display)}\n.v i{display:block;height:22px;margin-top:6px;border:1.5px solid var(--line);background:linear-gradient(90deg,transparent calc(var(--n) * 1%),var(--panel) 0),repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 6px)}\np{margin:0}\n.warn{background:var(--main);color:var(--on-main);padding:8px 10px;font-weight:700}\n.tea{display:flex;gap:12px;align-items:center}\n.tea b{font:400 26px var(--display)}\nsvg{width:40px;height:36px;flex:none;fill:none;stroke:var(--ink);stroke-width:2}\n.acts{display:flex;flex-wrap:wrap;gap:10px}\nbutton{flex:1 1 90px;min-height:44px;border:2px solid var(--ink);border-radius:var(--radius);background:var(--paper);color:var(--ink);font:700 16px var(--text);box-shadow:3px 3px 0 var(--ink);cursor:pointer}\n.off{border-style:dashed;box-shadow:none;background:transparent;color:var(--muted);cursor:default}\nbutton:not(.off):active{transform:translate(2px,2px);box-shadow:none}\nbutton:focus-visible{outline:3px solid var(--second);outline-offset:3px}\n</style>",
+    "watch": "<aside class=\"r\">\n<h2>Weather Log</h2>\n<h3>The storm to come</h3>\n<ol class=\"f\">\n<li data-each=\"f in forecast\" style=\"--p:{{f.percent}}\"><div><span>{{f.time}}</span><b>{{f.percent}}%</b></div><div class=\"sea\"><i></i></div></li>\n</ol>\n<h3>Keeper's entries</h3>\n<p data-if=\"isQuiet\" class=\"q\">The page is blank. Nothing has happened yet.</p>\n<ol class=\"e\"><li data-each=\"e in entries\"><b>{{e.time}}</b><span>{{e.text}}</span></li></ol>\n</aside>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:18px;background:var(--panel);color:var(--ink);font-family:var(--text);border:2px solid var(--line);border-radius:var(--radius)}\nh2{margin:0;font:400 28px/1.1 var(--display);border-bottom:3px double var(--line);padding-bottom:8px}\nh3{margin:16px 0 8px;font:italic 400 19px var(--display)}\nol{list-style:none;margin:0;padding:0}\n.f li{margin-bottom:12px}\n.f div:first-child{display:flex;justify-content:space-between;align-items:baseline}\n.f b{font:400 22px var(--display)}\n.sea{height:calc(14px + var(--p) * .5px);border:1.5px solid var(--line);display:flex;align-items:stretch;background:var(--paper)}\n.sea i{width:calc(var(--p) * 1%);background:repeating-radial-gradient(circle at 50% 100%,transparent 0 3px,var(--ink) 3px calc(3px + var(--p) * .035px),transparent calc(3px + var(--p) * .035px) 7px) 0 100%/22px 14px}\n.q{font-style:italic;color:var(--muted);margin:0}\n.e li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;line-height:1.35}\n.e b{font:400 17px var(--display)}\n</style>"
+   }
+  },
+  {
+   "name": "Bram",
+   "style": "dark brass instrument panel",
+   "view": "You believe the player is a keeper at work in near-total dark: dense dials, gauges and ledger columns in amber on tarred black, condensed stencil type, with oil, wind and glass read as needles trembling toward red.",
+   "look": {
+    "paper": "#0c0a07",
+    "panel": "#17130d",
+    "ink": "#f6cd7a",
+    "muted": "#bc9e6a",
+    "line": "#55431f",
+    "main": "#e5a036",
+    "onMain": "#140e04",
+    "second": "#a93220",
+    "onSecond": "#fff1dd",
+    "display": "League Gothic",
+    "text": "DM Mono",
+    "radius": "3px"
+   },
+   "shell": ".shell{display:grid;grid-template-columns:290px minmax(0,1fr) 290px;grid-template-areas:\"night night night\" \"stores lamp watch\" \"keeper lamp watch\" \"keeper sea watch\";gap:12px;padding:16px;background:var(--paper)}\n.shell > [data-part=night]{grid-area:night}\n.shell > [data-part=lamp]{grid-area:lamp}\n.shell > [data-part=sea]{grid-area:sea}\n.shell > [data-part=stores]{grid-area:stores}\n.shell > [data-part=keeper]{grid-area:keeper}\n.shell > [data-part=watch]{grid-area:watch}",
+   "parts": {
+    "night": "<div class=\"p\"><div class=\"grid\">\n<div class=\"clock\"><h1>Last Light</h1><strong>{{clock}}</strong></div>\n<div class=\"dawn\" style=\"--h:{{hoursLeft}}\"><div class=\"lab\"><span>Hours to dawn</span><b>{{hoursLeft}}</b></div><div class=\"scale\"><i></i></div></div>\n<div class=\"tally\"><div><span>Safe</span><b>{{safe}}</b></div><div style=\"--w:{{wrecked}};--l:{{limit}}\"><span>Wrecked</span><b>{{wrecked}}<small> / {{limit}}</small></b><div class=\"wr\"><i></i></div></div></div>\n<button data-do=\"newNight\">New night</button>\n</div>\n<div class=\"msg\" data-class=\"over: isOver; won: isWon\"><span class=\"stamp\" data-if=\"isOver\"><b data-if=\"isWon\">Dawn held</b><b data-if=\"!isWon\">Light lost</b></span><p role=\"status\">{{message}}</p></div></div>\n<style>\n.p{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;background:var(--panel);color:var(--ink);font:14px/1.45 var(--text);border:1px solid var(--line);border-top:4px solid var(--main);border-radius:var(--radius)}\n.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center}\nh1,p{margin:0}h1,.lab span,.tally span{display:block;font:400 18px/1.5 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}\n.clock strong{display:block;margin-top:8px;font:400 clamp(36px,11cqi,56px)/1.5 var(--display);letter-spacing:.04em;text-transform:uppercase}\n.lab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}b{font:400 32px/1.5 var(--display)}\n.scale{margin-top:8px;height:24px;border:1px solid var(--line);background:var(--paper);position:relative}\n.scale i{position:absolute;inset:3px auto 3px 3px;width:calc((12 - var(--h))/12*(100% - 6px));background:var(--main)}\n.scale:after{content:\"\";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/12 - 2px),var(--muted) calc(100%/12 - 2px) calc(100%/12))}\n.tally{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tally>div{border-left:1px solid var(--line);padding-left:12px}.tally b{display:block}small{font-size:20px;color:var(--muted)}\n.wr{height:6px;background:var(--line)}.wr i{display:block;height:6px;width:min(100%,calc(var(--w)/var(--l)*100%));background:var(--second)}\nbutton{min-height:44px;padding:8px 16px;font:400 20px/1.3 var(--display);letter-spacing:.1em;text-transform:uppercase;background:transparent;color:var(--ink);border:2px solid var(--main);border-radius:var(--radius);box-shadow:0 3px 0 var(--line);cursor:pointer}\nbutton:hover{background:color-mix(in srgb,var(--main) 18%,transparent)}button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}\n.msg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}\n.stamp b{display:inline-block;padding:4px 10px;background:var(--second);color:var(--on-second);font-size:22px;text-transform:uppercase;letter-spacing:.08em}\n.won .stamp b{background:var(--main);color:var(--on-main)}\n@container (min-width:860px){.grid{grid-template-columns:220px minmax(0,1fr) 260px auto;gap:20px}.clock strong{font-size:52px}}\n</style>",
+    "lamp": "<div class=\"p\"><header><h2>The Lamp</h2><span class=\"tag lit\" data-if=\"isLit\">Burning</span><span class=\"tag\" data-if=\"!isLit\">Dark</span></header>\n<p class=\"hint\">{{hint}}</p>\n<section class=\"beam\" style=\"--v:{{beam}}\"><svg viewBox=\"0 0 200 112\" aria-hidden=\"true\"><path class=\"bg\" d=\"M20 100A80 80 0 0 1 180 100\"/><path class=\"red\" pathLength=\"100\" d=\"M20 100A80 80 0 0 1 180 100\"/><path class=\"val\" pathLength=\"100\" d=\"M20 100A80 80 0 0 1 180 100\"/><path class=\"tick\" pathLength=\"100\" d=\"M33 100A67 67 0 0 1 167 100\"/><line x1=\"100\" y1=\"100\" x2=\"100\" y2=\"26\"/><circle cx=\"100\" cy=\"100\" r=\"8\"/></svg>\n<div class=\"read\"><span>Beam strength</span><b>{{beam}}</b></div>\n<button class=\"big\" data-do=\"light\" data-if=\"canLight\">Light the lamp</button><span class=\"off\" data-if=\"!canLight\">Lighting unavailable</span></section>\n<div class=\"trio\">\n<section style=\"--v:{{flame}}\"><svg viewBox=\"0 0 200 112\" aria-hidden=\"true\"><path class=\"bg\" d=\"M20 100A80 80 0 0 1 180 100\"/><path class=\"red\" pathLength=\"100\" d=\"M20 100A80 80 0 0 1 180 100\"/><path class=\"val\" pathLength=\"100\" d=\"M20 100A80 80 0 0 1 180 100\"/><line x1=\"100\" y1=\"100\" x2=\"100\" y2=\"30\"/><circle cx=\"100\" cy=\"100\" r=\"10\"/></svg><div class=\"read\"><span>Wick</span><b>{{flame}}</b></div><button data-do=\"trim\" data-if=\"canTrim\">Trim wick</button><span class=\"off\" data-if=\"!canTrim\">Can't trim</span></section>\n<section style=\"--v:{{glass}}\"><svg viewBox=\"0 0 200 112\" aria-hidden=\"true\"><path class=\"bg\" d=\"M20 100A80 80 0 0 1 180 100\"/><path class=\"red\" pathLength=\"100\" d=\"M20 100A80 80 0 0 1 180 100\"/><path class=\"val\" pathLength=\"100\" d=\"M20 100A80 80 0 0 1 180 100\"/><line x1=\"100\" y1=\"100\" x2=\"100\" y2=\"30\"/><circle cx=\"100\" cy=\"100\" r=\"10\"/></svg><div class=\"read\"><span>Glass</span><b>{{glass}}</b></div><button data-do=\"clean\" data-if=\"canClean\">Clean glass</button><span class=\"off\" data-if=\"!canClean\">Can't clean</span></section>\n<section style=\"--v:{{oil}}\"><svg viewBox=\"0 0 200 112\" aria-hidden=\"true\"><path class=\"bg\" d=\"M20 100A80 80 0 0 1 180 100\"/><path class=\"red\" pathLength=\"100\" d=\"M20 100A80 80 0 0 1 180 100\"/><path class=\"val\" pathLength=\"100\" d=\"M20 100A80 80 0 0 1 180 100\"/><line x1=\"100\" y1=\"100\" x2=\"100\" y2=\"30\"/><circle cx=\"100\" cy=\"100\" r=\"10\"/></svg><div class=\"read\"><span>Lamp oil</span><b>{{oil}}</b></div><span class=\"note\">Fill from stores</span></section>\n</div></div>\n<style>\n.p{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;background:var(--panel);color:var(--ink);font:14px/1.45 var(--text);border:1px solid var(--line);border-radius:var(--radius);box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--line)}\nheader{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:4px}\nh2{margin:0;font:400 28px/1.4 var(--display);letter-spacing:.12em;text-transform:uppercase}\n.tag{border:1px solid var(--line);padding:3px 10px;color:var(--muted);text-transform:uppercase}.lit{background:var(--main);color:var(--on-main);border-color:var(--main)}\n.hint{margin:8px 4px;padding:8px 12px;border-left:5px solid var(--second);background:var(--paper)}\nsection{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:0}\nsvg{width:100%;display:block;fill:none}.beam svg{max-width:420px}\n.bg{stroke:var(--line);stroke-width:18}.red{stroke:var(--second);stroke-width:18;stroke-dasharray:25 200}\n.val{stroke:var(--main);stroke-width:5;stroke-dasharray:var(--v) 200}.tick{stroke:var(--muted);stroke-width:8;stroke-dasharray:.5 9.45}\nline{stroke:var(--ink);stroke-width:3;transform-origin:100px 100px;transform:rotate(calc(var(--v)*1.8deg - 90deg))}circle{fill:var(--main)}\n.read{display:flex;flex-direction:column;align-items:center;gap:8px}\n.read span{display:block;color:var(--muted);font:400 18px/1.5 var(--display);letter-spacing:.1em;text-transform:uppercase}.read b{display:block;font:400 32px/1.5 var(--display)}.beam .read b{font-size:60px}\n.trio{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}\n.trio svg{max-width:180px}\nbutton,.off{min-height:44px;box-sizing:border-box;width:100%;max-width:220px;padding:8px;font:400 18px/1.3 var(--display);letter-spacing:.08em;text-transform:uppercase;border-radius:var(--radius)}\nbutton{background:var(--main);color:var(--on-main);border:0;box-shadow:0 4px 0 var(--line);cursor:pointer}.big{max-width:320px;font-size:22px}\nbutton:hover{background:color-mix(in srgb,var(--main) 85%,var(--ink))}button:active{box-shadow:none}button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}\n.off{display:grid;place-items:center;border:1px dashed var(--line);color:var(--muted)}\n.note{min-height:44px;display:grid;place-items:center;color:var(--muted);font-size:13px}\n@container (min-width:540px){.trio{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@media (prefers-reduced-motion:no-preference){line{transition:transform .8s cubic-bezier(.3,2.2,.5,.8)}}\n</style>",
+    "sea": "<div class=\"p\"><h2>Ships Approaching</h2>\n<p class=\"empty\" data-if=\"isEmpty\">No ships in sight.</p>\n<ul><li data-each=\"ship in ships\" data-class=\"risk: ship.isAtRisk\">\n<div class=\"top\"><h3>{{ship.name}}</h3><span class=\"state\" data-if=\"ship.isAtRisk\">Beam too weak</span><span class=\"ok\" data-if=\"!ship.isAtRisk\">Beam holds</span></div>\n<div class=\"chart\" style=\"--h:{{ship.hours}}\" aria-hidden=\"true\"><i class=\"rock\"></i><i class=\"way\"></i><svg viewBox=\"0 0 30 20\"><path d=\"M1 13H29L24 19H6ZM14 1V12H4ZM17 4L26 12H17Z\"/></svg></div>\n<dl><div><dt>Rocks in</dt><dd>{{ship.hours}} h</dd></div><div><dt>Needs beam</dt><dd>{{ship.needs}}</dd></div></dl>\n<div class=\"act\"><span class=\"ok\" data-if=\"ship.isWarned\">Guided by horn</span><button data-do=\"horn\" data-with=\"{{ship.id}}\" data-if=\"ship.canWarn\">Sound horn</button><span class=\"off\" data-if=\"!ship.canWarn\">Horn unavailable</span></div>\n</li></ul></div>\n<style>\n.p{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:18px;background:var(--panel);color:var(--ink);font:14px/1.45 var(--text);border:1px solid var(--line);border-radius:var(--radius)}\nh2,h3{margin:0;font-weight:400;font-family:var(--display);letter-spacing:.12em;text-transform:uppercase}h2{font-size:30px;line-height:1;padding-bottom:10px;border-bottom:3px double var(--line)}h3{font-size:25px;line-height:1.1}\nul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}\n.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}\n.state,.ok{padding:2px 8px;font-size:13px}.state{background:var(--second);color:var(--on-second)}.ok{border:1px solid var(--line);color:var(--muted)}\n.chart{position:relative;height:34px;background:var(--paper);border:1px solid var(--line)}\n.rock{position:absolute;left:0;bottom:0;width:26px;height:24px;background:var(--second);clip-path:polygon(0 0,30% 45%,50% 20%,100% 100%,0 100%)}\n.way{position:absolute;left:28px;right:6px;bottom:7px;border-top:2px dashed var(--line)}\nsvg{position:absolute;width:30px;height:20px;bottom:7px;left:calc(28px + min(var(--h),4)/4*(100% - 66px));fill:var(--ink)}\ndl{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0}dt{color:var(--muted);font-size:13px}dd{margin:0;font:400 30px/1 var(--display)}\n.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}\nbutton,.off{min-height:44px;box-sizing:border-box;padding:8px 16px;border-radius:var(--radius);font:400 19px/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase}\nbutton{background:var(--main);color:var(--on-main);border:0;box-shadow:0 4px 0 var(--line);cursor:pointer}button:hover{background:color-mix(in srgb,var(--main) 85%,var(--ink))}button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}\n.off{display:grid;place-items:center;border:1px dashed var(--line);color:var(--muted)}.empty{color:var(--muted)}\n@container (min-width:540px){li{grid-template-columns:minmax(0,1fr) auto;column-gap:20px}.top,.chart{grid-column:1/-1}.act{justify-content:flex-end}}\n@media (prefers-reduced-motion:no-preference){svg{transition:left .6s}}\n</style>",
+    "stores": "<div class=\"p\"><h2>Oil Stores</h2>\n<div class=\"bay\" style=\"--n:{{cellar}}\"><div class=\"lab\"><span>In the cellar</span><b>{{cellar}}</b></div><div class=\"cans\" aria-hidden=\"true\"></div></div>\n<button data-do=\"fetch\" data-if=\"canFetch\">Fetch a can ↑</button><span class=\"off\" data-if=\"!canFetch\">Can't fetch now</span>\n<div class=\"bay\" style=\"--n:{{carried}}\"><div class=\"lab\"><span>By the lamp</span><b>{{carried}}</b></div><div class=\"cans\" aria-hidden=\"true\"></div></div>\n<button data-do=\"pour\" data-if=\"canPour\">Pour into lamp</button><span class=\"off\" data-if=\"!canPour\">Can't pour now</span></div>\n<style>\n.p{min-height:100%;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--panel);color:var(--ink);font:14px/1.45 var(--text);border:1px solid var(--line);border-radius:var(--radius)}\nh2{margin:0;font:400 28px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;padding-bottom:10px;border-bottom:3px double var(--line)}\n.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted)}b{font:400 36px/1 var(--display);color:var(--ink)}\n.bay{padding:8px 10px;background:var(--paper);border:1px solid var(--line)}\n.cans{height:42px;width:min(100%,calc(var(--n)*34px));margin-top:6px;background:linear-gradient(var(--main),var(--main)) 0 8px/34px 34px,transparent;-webkit-mask:linear-gradient(90deg,transparent 3px,black 3px 29px,transparent 29px) 0 0/34px 100%;mask:linear-gradient(90deg,transparent 3px,black 3px 29px,transparent 29px) 0 0/34px 100%;position:relative}\n.cans:before{content:\"\";position:absolute;inset:2px 0 auto;height:6px;background:repeating-linear-gradient(90deg,transparent 0 8px,var(--main) 8px 18px,transparent 18px 34px)}\n.cans:after{content:\"\";position:absolute;inset:18px 0 auto;height:3px;background:var(--paper)}\nbutton,.off{min-height:44px;box-sizing:border-box;padding:8px;border-radius:var(--radius);font:400 20px/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase}\nbutton{background:var(--main);color:var(--on-main);border:0;box-shadow:0 4px 0 var(--line);cursor:pointer}button:hover{background:color-mix(in srgb,var(--main) 85%,var(--ink))}button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}\n.off{display:grid;place-items:center;border:1px dashed var(--line);color:var(--muted)}\n</style>",
+    "keeper": "<div class=\"p\"><h2>The Keeper</h2>\n<div class=\"dial\" style=\"--v:{{energy}}\"><svg viewBox=\"0 0 200 112\" aria-hidden=\"true\"><path class=\"bg\" d=\"M20 100A80 80 0 0 1 180 100\"/><path class=\"red\" pathLength=\"100\" d=\"M20 100A80 80 0 0 1 180 100\"/><path class=\"tick\" pathLength=\"100\" d=\"M36 100A64 64 0 0 1 164 100\"/><line x1=\"100\" y1=\"100\" x2=\"100\" y2=\"28\"/><circle cx=\"100\" cy=\"100\" r=\"9\"/></svg><span>Strength</span><b>{{energy}}</b></div>\n<p class=\"tired\" data-if=\"isTired\" role=\"status\">Strength running low</p>\n<div class=\"tea\" style=\"--n:{{tea}}\"><span>Tea left: <strong>{{tea}}</strong></span><i aria-hidden=\"true\"></i></div>\n<div class=\"acts\"><button data-do=\"rest\" data-if=\"canRest\">Rest</button><span class=\"off\" data-if=\"!canRest\">No rest</span><button data-do=\"tea\" data-if=\"canDrink\">Drink tea</button><span class=\"off\" data-if=\"!canDrink\">No tea now</span></div></div>\n<style>\n.p{min-height:100%;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--panel);color:var(--ink);font:14px/1.45 var(--text);border:1px solid var(--line);border-radius:var(--radius)}\nh2{margin:0;font:400 24px/1.4 var(--display);letter-spacing:.1em;text-transform:uppercase;padding-bottom:10px;border-bottom:3px double var(--line)}\n.dial{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}svg{display:block;width:100%;max-width:240px;fill:none}\n.bg{stroke:var(--line);stroke-width:18}.red{stroke:var(--second);stroke-width:18;stroke-dasharray:25 200}.tick{stroke:var(--muted);stroke-width:8;stroke-dasharray:.5 9.45}\nline{stroke:var(--ink);stroke-width:3;transform-origin:100px 100px;transform:rotate(calc(var(--v)*1.8deg - 90deg))}circle{fill:var(--main)}\n.dial span{display:block;line-height:1.5;color:var(--muted)}.dial b{display:block;font:400 42px/1.5 var(--display)}\n.tired{margin:0;padding:8px;text-align:center;background:var(--second);color:var(--on-second)}\n.tea{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:var(--paper);border:1px solid var(--line)}\n.tea i{height:20px;width:min(100%,calc(var(--n)*30px));background:repeating-linear-gradient(90deg,var(--main) 0 20px,transparent 20px 30px);border-radius:0 0 10px 10px}\n.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\nbutton,.off{min-height:48px;box-sizing:border-box;padding:8px 4px;border-radius:var(--radius);font:400 17px/1.3 var(--display);letter-spacing:.06em;text-transform:uppercase}\nbutton{background:var(--main);color:var(--on-main);border:0;box-shadow:0 4px 0 var(--line);cursor:pointer}button:hover{background:color-mix(in srgb,var(--main) 85%,var(--ink))}button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}\n.off{display:grid;place-items:center;text-align:center;border:1px dashed var(--line);color:var(--muted)}\n@media (prefers-reduced-motion:no-preference){line{transition:transform .8s cubic-bezier(.3,2.2,.5,.8)}}\n</style>",
+    "watch": "<div class=\"p\"><h2>Weather Log</h2>\n<h3>Storm glass</h3>\n<ul class=\"fore\"><li data-each=\"f in forecast\" style=\"--v:{{f.percent}}\"><b>{{f.percent}}</b><div class=\"tube\" aria-hidden=\"true\"><i></i></div><span>{{f.time}}</span></li></ul>\n<h3>Keeper's ledger</h3>\n<p data-if=\"isQuiet\">Nothing logged yet.</p>\n<ol><li data-each=\"e in entries\"><time>{{e.time}}</time><span>{{e.text}}</span></li></ol></div>\n<style>\n.p{min-height:100%;box-sizing:border-box;padding:16px;background:var(--panel);color:var(--ink);font:14px/1.45 var(--text);border:1px solid var(--line);border-radius:var(--radius)}\nh2,h3{margin:0;font-weight:400;font-family:var(--display);letter-spacing:.14em;text-transform:uppercase}h2{font-size:28px;line-height:1;padding-bottom:10px;border-bottom:3px double var(--line)}h3{font-size:19px;color:var(--muted);margin:16px 0 10px}\nul,ol{list-style:none;margin:0;padding:0}\n.fore{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;text-align:center}\n.fore b{display:block;font:400 26px/1.2 var(--display)}\n.tube{position:relative;height:130px;width:22px;margin:6px auto;background:var(--paper);border:1px solid var(--line);border-radius:12px}\n.tube i{position:absolute;left:4px;right:4px;bottom:4px;height:calc(var(--v)*1.2px);background:var(--main);border-radius:8px}\n.tube:before{content:\"\";position:absolute;left:-5px;right:-5px;top:35%;border-top:3px solid var(--second)}\n.tube:after{content:\"\";position:absolute;inset:8px -5px 8px auto;width:4px;background:repeating-linear-gradient(var(--muted) 0 1px,transparent 1px 11px)}\n.fore span{font-size:13px;color:var(--muted)}\np{margin:0;color:var(--muted)}\nol li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}\ntime{font-size:13px;color:var(--muted);border-right:1px solid var(--second)}\n@media (prefers-reduced-motion:no-preference){.tube i{transition:height .6s}}\n</style>"
+   }
+  },
+  {
+   "name": "Pip",
+   "style": "loud cut-paper storybook",
+   "view": "You believe the night should be big, playful and legible at a glance: torn-paper shapes in sea green and coral, one huge lighthouse filling the screen, chunky rounded lettering, and oil shown as objects you can count, not numbers.",
+   "look": {
+    "paper": "#0e2833",
+    "panel": "#17404b",
+    "ink": "#fff3da",
+    "muted": "#bcd8cf",
+    "line": "#3d6d72",
+    "main": "#ff7c66",
+    "onMain": "#2b0d12",
+    "second": "#82dab8",
+    "onSecond": "#0a2b25",
+    "display": "Bagel Fat One",
+    "text": "Figtree",
+    "radius": "22px"
+   },
+   "shell": ".shell{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:\"night night\" \"lamp stores\" \"lamp keeper\" \"sea watch\";gap:18px;padding:22px;background:var(--paper)}\n.shell > [data-part=night]{grid-area:night}\n.shell > [data-part=lamp]{grid-area:lamp}\n.shell > [data-part=sea]{grid-area:sea}\n.shell > [data-part=stores]{grid-area:stores}\n.shell > [data-part=keeper]{grid-area:keeper}\n.shell > [data-part=watch]{grid-area:watch}",
+   "parts": {
+    "night": "<div class=\"n\" data-class=\"over: isOver; won: isWon\">\n<div class=\"top\">\n<div class=\"clock\"><h1>Last Light</h1><b>{{clock}}</b></div>\n<div class=\"dawn\" style=\"--v:{{hoursLeft}}\"><span class=\"lab\">{{hoursLeft}} hours to dawn</span><div class=\"moons\" aria-hidden=\"true\"><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><i style=\"--i:5\"></i><i style=\"--i:6\"></i><i style=\"--i:7\"></i><i style=\"--i:8\"></i><i style=\"--i:9\"></i><i style=\"--i:10\"></i><i style=\"--i:11\"></i></div></div>\n<div class=\"score\">\n<div class=\"safe\"><svg viewBox=\"0 0 40 36\" aria-hidden=\"true\"><path class=\"s\" d=\"M19 2 34 23 19 22Z\"/><path class=\"c\" d=\"M16 8 16 23 5 23Z\"/><path class=\"h\" d=\"M2 25 38 25 31 34 9 34Z\"/></svg><b>{{safe}}</b><span class=\"lab\">safe</span></div>\n<div class=\"wreck\"><span class=\"slots\" style=\"--l:{{limit}};--w:{{wrecked}}\" aria-hidden=\"true\"><i></i></span><span class=\"lab\">{{wrecked}} of {{limit}} wrecked</span></div>\n</div>\n<button data-do=\"newNight\">New night</button>\n</div>\n<p class=\"msg\" role=\"status\"><span class=\"tag\" data-if=\"isOver\"><span data-if=\"isWon\">Dawn! You won</span><span data-if=\"!isWon\">Night lost</span></span><span>{{message}}</span></p>\n</div>\n<style>\n.n{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:18px 22px;background:var(--panel);color:var(--ink);font-family:var(--text);border-radius:var(--radius)}\n.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 26px}\n.clock{display:flex;flex-direction:column;align-items:flex-start;gap:10px}\nh1{margin:0;font:400 16px/1.6 var(--display);color:var(--muted)}\n.clock b{display:block;font:400 44px/1.5 var(--display)}\n.lab{font-size:14px;line-height:1.5;font-weight:700}\n.moons{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}\n.moons i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);position:relative;overflow:hidden}\n.moons i::after{content:\"\";position:absolute;inset:0;border-radius:50%;box-shadow:inset -7px -3px 0 var(--ink);opacity:clamp(0,calc(var(--v) - var(--i)),1)}\n.score{display:flex;flex-wrap:wrap;align-items:center;gap:22px}\n.safe{display:flex;align-items:center;gap:8px}\n.safe svg{width:44px}\n.safe b{font:400 36px/1.5 var(--display)}\n.s{fill:var(--second)}.c{fill:var(--ink)}.h{fill:var(--main)}\n.wreck{display:grid;gap:5px}\n.slots{display:block;width:calc(var(--l)*34px);max-width:100%;height:30px;background:repeating-linear-gradient(90deg,var(--line) 0 28px,transparent 28px 34px);clip-path:polygon(0 100%,0 60%,5% 20%,12% 55%,20% 0,28% 65%,38% 10%,48% 60%,58% 15%,68% 55%,78% 0,88% 60%,95% 25%,100% 70%,100% 100%)}\n.slots i{display:block;height:100%;width:calc(var(--w)*34px);background:repeating-linear-gradient(90deg,var(--main) 0 28px,transparent 28px 34px)}\nbutton{min-height:48px;padding:10px 22px;border:0;border-radius:var(--radius);background:var(--second);color:var(--on-second);font:400 18px/1.4 var(--display);cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--second) 45%,var(--paper))}\nbutton:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:3px}\n.msg{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 0;padding:12px 18px;background:var(--paper);border-radius:4px var(--radius) 6px var(--radius);font-size:17px;line-height:1.5;font-weight:600}\n.tag{padding:5px 12px;border-radius:var(--radius);background:var(--main);color:var(--on-main);font:400 18px/1.5 var(--display)}\n.won .tag{background:var(--second);color:var(--on-second)}\n.over .msg{font-size:20px}\n@container (min-width:700px){button{margin-left:auto}}\n</style>",
+    "lamp": "<div class=\"l\" data-class=\"lit: isLit\">\n<header><h2>The Lamp</h2><p>{{hint}}</p></header>\n<div class=\"scene\" style=\"--b:{{beam}};--f:{{flame}};--g:{{glass}}\">\n<svg viewBox=\"0 0 600 390\" role=\"img\" aria-label=\"Lighthouse, beam {{beam}} of 100\">\n<path class=\"star\" d=\"M70 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM520 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM190 24l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM450 190l3 7 7 3-7 3-3 7-3-7-7-3 7-3z\"/>\n<g class=\"beam\"><path class=\"b1\" d=\"M300 100 0 20 14 60 2 92 16 130 0 180Z\"/><path class=\"b1\" d=\"M300 100 600 20 586 62 598 96 584 134 600 180Z\"/><path class=\"b2\" d=\"M300 100 0 70 0 132Z\"/><path class=\"b2\" d=\"M300 100 600 70 600 132Z\"/></g>\n<path class=\"tower\" d=\"M260 140 340 140 372 340 228 340Z\"/>\n<path class=\"stripe\" d=\"M254 178 346 174 353 215 247 221ZM241 260 359 254 366 299 234 305Z\"/>\n<path class=\"door\" d=\"M280 342V314q20-28 40 0v28z\"/>\n<rect class=\"win\" x=\"291\" y=\"232\" width=\"18\" height=\"18\" rx=\"9\"/>\n<rect class=\"room\" x=\"264\" y=\"68\" width=\"72\" height=\"66\" rx=\"6\"/>\n<g class=\"fire\"><path class=\"f1\" d=\"M300 74C326 100 322 126 300 128C278 126 274 104 300 74Z\"/><path class=\"f2\" d=\"M300 96C312 110 312 124 300 124C288 124 288 110 300 96Z\"/></g>\n<g class=\"smudge\"><circle cx=\"277\" cy=\"86\" r=\"11\"/><circle cx=\"322\" cy=\"114\" r=\"15\"/><circle cx=\"320\" cy=\"80\" r=\"7\"/><circle cx=\"279\" cy=\"119\" r=\"8\"/></g>\n<path class=\"frame\" d=\"M282 68V134M318 68V134\"/>\n<path class=\"roof\" d=\"M250 70 266 48 281 45 300 20 321 44 335 49 350 70Z\"/>\n<path class=\"rail\" d=\"M244 132 358 130 354 145 248 146Z\"/>\n<path class=\"rock\" d=\"M150 370 182 334 214 344 238 320 290 340 344 326 386 346 418 330 462 372Z\"/>\n<path class=\"w1\" d=\"M0 352 40 338 76 356 120 340 166 362 220 350 270 366 330 348 388 366 440 346 492 362 548 338 600 356V390H0Z\"/>\n<path class=\"w2\" d=\"M0 372 54 364 98 378 160 366 224 382 300 370 366 384 438 368 510 380 560 366 600 374V390H0Z\"/>\n</svg>\n</div>\n<div class=\"gauges\">\n<div class=\"g beamg\" style=\"--v:{{beam}}\"><h3>Beam <b>{{beam}}</b></h3><div class=\"row\"><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><i style=\"--i:5\"></i><i style=\"--i:6\"></i><i style=\"--i:7\"></i><i style=\"--i:8\"></i><i style=\"--i:9\"></i></div></div>\n<div class=\"g oil\" style=\"--v:{{oil}}\" role=\"img\" aria-label=\"Oil {{oil}} of 100\"><h3>Oil drops</h3><div class=\"row\"><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><i style=\"--i:5\"></i><i style=\"--i:6\"></i><i style=\"--i:7\"></i><i style=\"--i:8\"></i><i style=\"--i:9\"></i></div></div>\n<div class=\"g wick\" style=\"--v:{{flame}}\" role=\"img\" aria-label=\"Wick {{flame}} of 100\"><h3>Wick</h3><div class=\"row\"><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><i style=\"--i:5\"></i><i style=\"--i:6\"></i><i style=\"--i:7\"></i><i style=\"--i:8\"></i><i style=\"--i:9\"></i></div></div>\n<div class=\"g pane\" style=\"--v:{{glass}}\" role=\"img\" aria-label=\"Glass {{glass}} of 100\"><h3>Clear glass</h3><div class=\"row\"><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><i style=\"--i:5\"></i><i style=\"--i:6\"></i><i style=\"--i:7\"></i><i style=\"--i:8\"></i><i style=\"--i:9\"></i></div></div>\n</div>\n<div class=\"acts\">\n<button class=\"go\" data-if=\"canLight\" data-do=\"light\">Light the lamp</button><span data-if=\"!canLight\">Can't light now</span>\n<button data-if=\"canTrim\" data-do=\"trim\">Trim wick</button><span data-if=\"!canTrim\">Can't trim now</span>\n<button data-if=\"canClean\" data-do=\"clean\">Clean glass</button><span data-if=\"!canClean\">Can't clean now</span>\n</div>\n</div>\n<style>\n.l{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;gap:16px;background:var(--panel);color:var(--ink);font-family:var(--text);border-radius:var(--radius)}\nheader{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}\nh2{margin:0;font:400 30px var(--display)}\np{margin:0;font-weight:700;font-size:16px;padding:8px 14px;border-left:8px solid var(--main);background:var(--paper)}\n.scene{background:var(--paper);border-radius:var(--radius);flex:1;display:flex;align-items:flex-end}\nsvg{display:block;width:100%;height:auto;border-radius:var(--radius)}\n.star{fill:var(--muted)}\n.beam{opacity:0;transform-origin:300px 100px;transform:scaleX(calc(.2 + var(--b)*.008))}\n.lit .beam{opacity:1}\n.b1{fill:color-mix(in srgb,var(--ink) 22%,transparent)}.b2{fill:color-mix(in srgb,var(--ink) 45%,transparent)}\n.tower,.f2{fill:var(--ink)}\n.stripe,.roof{fill:var(--main)}\n.door,.win,.rail{fill:var(--second)}\n.room{fill:var(--line)}\n.lit .room{fill:color-mix(in srgb,var(--ink) 80%,var(--main))}\n.fire{display:none;transform-origin:300px 128px;transform:scale(calc(.45 + var(--f)*.0055))}\n.lit .fire{display:block}\n.f1{fill:var(--main)}\n.smudge{fill:var(--paper);opacity:calc(1 - var(--g)/100)}\n.frame{stroke:var(--paper);stroke-width:4}\n.rock{fill:var(--line)}\n.w1{fill:var(--second)}.w2{fill:color-mix(in srgb,var(--second) 55%,var(--paper))}\n.gauges{display:grid;grid-template-columns:minmax(0,1fr);gap:12px 24px}\nh3{margin:0 0 6px;font:400 17px var(--display)}\nh3 b{font-weight:400;font-size:22px;margin-left:6px}\n.row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:420px}\n.row i{height:28px;background:linear-gradient(to right,var(--c) calc((var(--v) - var(--i)*10)*10%),var(--line) 0)}\n.beamg i{--c:var(--ink);clip-path:polygon(0 25%,100% 0,100% 100%,0 75%)}\n.oil i{--c:var(--main);clip-path:polygon(50% 0,80% 40%,100% 68%,82% 92%,50% 100%,18% 92%,0 68%,20% 40%)}\n.wick i{--c:var(--second);clip-path:polygon(55% 0,95% 55%,80% 100%,20% 100%,5% 60%,40% 35%)}\n.pane i{--c:var(--muted);border-radius:4px}\n.acts{display:flex;flex-wrap:wrap;gap:12px}\nbutton,.acts span{flex:1 1 150px;min-height:54px;box-sizing:border-box;border-radius:var(--radius);padding:12px}\nbutton{border:0;background:var(--second);color:var(--on-second);font:400 19px var(--display);cursor:pointer;box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--on-second) 25%,transparent)}\n.go{background:var(--main);color:var(--on-main)}\nbutton:hover{filter:brightness(1.08)}\nbutton:active{transform:translateY(2px)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:3px}\n.acts span{display:grid;place-items:center;text-align:center;border:2px dashed var(--line);color:var(--muted);font-size:14px}\n@container (min-width:600px){.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media (prefers-reduced-motion:no-preference){.beam,.fire{transition:transform .5s,opacity .5s}}\n</style>",
+    "sea": "<div class=\"s\">\n<h2>Ships Approaching</h2>\n<p class=\"empty\" data-if=\"isEmpty\">No ships in sight. Calm water, for now.</p>\n<ul>\n<li data-each=\"item in ships\" data-class=\"risk: item.isAtRisk\">\n<div class=\"head\"><h3>{{item.name}}</h3><span class=\"chip bad\" data-if=\"item.isAtRisk\">Beam too weak</span><span class=\"chip\" data-if=\"!item.isAtRisk\">Beam is enough</span><span class=\"chip warned\" data-if=\"item.isWarned\">Horn heard</span></div>\n<div class=\"lane\" style=\"--h:{{item.hours}}\">\n<svg class=\"rocks\" viewBox=\"0 0 40 40\" aria-hidden=\"true\"><path d=\"M0 40 6 14 14 24 22 6 30 26 34 20 40 40Z\"/></svg>\n<div class=\"water\"><svg viewBox=\"0 0 40 36\" aria-hidden=\"true\"><path class=\"a\" d=\"M19 2 34 23 19 22Z\"/><path class=\"b\" d=\"M16 8 16 23 5 23Z\"/><path class=\"c\" d=\"M2 25 38 25 31 34 9 34Z\"/></svg></div>\n</div>\n<div class=\"foot\">\n<span class=\"when\">{{item.hours}} h to the rocks</span>\n<span class=\"need\" style=\"--v:{{item.needs}}\"><b>Needs beam {{item.needs}}</b><i aria-hidden=\"true\"></i></span>\n<button data-if=\"item.canWarn\" data-do=\"horn\" data-with=\"{{item.id}}\">Sound horn</button>\n<span class=\"no\" data-if=\"!item.canWarn\">Horn not ready</span>\n</div>\n</li>\n</ul>\n</div>\n<style>\n.s{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:20px;background:var(--panel);color:var(--ink);font-family:var(--text);border-radius:var(--radius)}\nh2{margin:0 0 14px;font:400 28px var(--display)}\nul{list-style:none;margin:0;padding:0;display:grid;gap:14px}\nli{background:var(--paper);padding:14px 16px;border-radius:6px var(--radius) 8px var(--radius);border-left:10px solid var(--second)}\nli.risk{border-left-color:var(--main)}\n.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}\nh3{margin:0 auto 0 0;font:400 22px var(--display)}\n.chip{font-size:13px;font-weight:800;padding:5px 11px;border-radius:var(--radius);background:var(--second);color:var(--on-second)}\n.bad{background:var(--main);color:var(--on-main)}\n.warned{background:var(--panel);color:var(--ink);border:2px solid var(--second)}\n.lane{display:flex;align-items:flex-end;margin:10px 0}\n.rocks{width:44px;flex:none;fill:var(--muted)}\n.water{flex:1;min-width:0;padding-right:4px;border-bottom:8px solid color-mix(in srgb,var(--second) 60%,var(--paper));background:repeating-linear-gradient(90deg,var(--line) 0 3px,transparent 3px 25%) bottom/100% 12px no-repeat}\n.water svg{display:block;width:48px;margin-left:calc((100% - 48px)*min(var(--h),4)/4)}\n.a{fill:var(--second)}.b{fill:var(--ink)}.c{fill:var(--main)}\n.foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;font-size:15px;font-weight:700}\n.need{display:grid;gap:4px;width:160px}\n.need i{height:12px;background:linear-gradient(90deg,var(--ink) calc(var(--v)*1%),var(--line) 0);clip-path:polygon(0 0,8% 0,8% 100%,0 100%,0 0,10% 0,18% 0,18% 100%,10% 100%,10% 0,20% 0,28% 0,28% 100%,20% 100%,20% 0,30% 0,38% 0,38% 100%,30% 100%,30% 0,40% 0,48% 0,48% 100%,40% 100%,40% 0,50% 0,58% 0,58% 100%,50% 100%,50% 0,60% 0,68% 0,68% 100%,60% 100%,60% 0,70% 0,78% 0,78% 100%,70% 100%,70% 0,80% 0,88% 0,88% 100%,80% 100%,80% 0,90% 0,98% 0,98% 100%,90% 100%,90% 0)}\nbutton,.no{margin-left:auto;min-height:44px;box-sizing:border-box;padding:9px 18px;border-radius:var(--radius)}\nbutton{border:0;background:var(--main);color:var(--on-main);font:400 17px var(--display);cursor:pointer}\nbutton:hover{filter:brightness(1.08)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:3px}\n.no{display:grid;place-items:center;border:2px dashed var(--line);color:var(--muted);font-size:14px}\n.empty{color:var(--muted)}\n</style>",
+    "stores": "<div class=\"o\">\n<h2>Oil Stores</h2>\n<div class=\"shelf\" style=\"--n:{{carried}}\"><h3>By the lamp: {{carried}}</h3><div class=\"cans up\" aria-hidden=\"true\"></div></div>\n<button data-if=\"canPour\" data-do=\"pour\">Pour into lamp</button><span class=\"no\" data-if=\"!canPour\">Nothing to pour yet</span>\n<div class=\"shelf\" style=\"--n:{{cellar}}\"><h3>In the cellar: {{cellar}}</h3><div class=\"cans\" aria-hidden=\"true\"></div></div>\n<button class=\"f\" data-if=\"canFetch\" data-do=\"fetch\">Fetch a can</button><span class=\"no\" data-if=\"!canFetch\">Can't fetch now</span>\n</div>\n<style>\n.o{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:var(--panel);color:var(--ink);font-family:var(--text);border-radius:var(--radius)}\nh2{margin:0;font:400 26px var(--display)}\nh3{margin:0 0 8px;font-size:15px}\n.shelf{background:var(--paper);padding:12px 12px 0;border-radius:var(--radius) var(--radius) 4px 4px;border-bottom:8px solid var(--line)}\n.cans{width:calc(var(--n)*42px);max-width:100%;height:50px;background:linear-gradient(90deg,transparent 12px,var(--muted) 0 24px,transparent 0) 0 0/42px 8px repeat-x,linear-gradient(90deg,transparent 3px,var(--second) 0 37px,transparent 0) 0 8px/42px 14px repeat-x,linear-gradient(90deg,transparent 3px,var(--main) 0 37px,transparent 0) 0 22px/42px 18px repeat-x,linear-gradient(90deg,transparent 3px,var(--second) 0 37px,transparent 0) 0 40px/42px 10px repeat-x}\nbutton,.no{min-height:48px;box-sizing:border-box;padding:10px;border-radius:var(--radius)}\nbutton{border:0;background:var(--main);color:var(--on-main);font:400 18px var(--display);cursor:pointer}\n.f{background:var(--second);color:var(--on-second)}\nbutton:hover{filter:brightness(1.08)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:3px}\n.no{display:grid;place-items:center;text-align:center;border:2px dashed var(--line);color:var(--muted);font-size:14px}\n</style>",
+    "keeper": "<div class=\"k\" data-class=\"tired: isTired\">\n<h2>The Keeper</h2>\n<div class=\"me\">\n<svg viewBox=\"0 0 80 90\" aria-hidden=\"true\"><path class=\"beard\" d=\"M14 44 18 70 30 66 40 86 50 68 62 72 66 44Z\"/><circle class=\"face\" cx=\"40\" cy=\"40\" r=\"24\"/><path class=\"hat\" d=\"M12 30 22 26Q24 4 42 6T58 26L70 31Z\"/><g data-if=\"!isTired\"><circle class=\"eye\" cx=\"31\" cy=\"41\" r=\"3.5\"/><circle class=\"eye\" cx=\"49\" cy=\"41\" r=\"3.5\"/></g><path class=\"shut\" data-if=\"isTired\" d=\"M25 41q6 5 12 0M43 41q6 5 12 0\"/><circle class=\"nose\" cx=\"40\" cy=\"50\" r=\"6\"/></svg>\n<p><span data-if=\"isTired\">Worn out. Rest or sip.</span><span data-if=\"!isTired\">Steady and awake.</span></p>\n</div>\n<div class=\"en\" style=\"--v:{{energy}}\" role=\"img\" aria-label=\"Strength {{energy}} of 100\"><h3>Strength</h3><div class=\"row\"><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><i style=\"--i:5\"></i><i style=\"--i:6\"></i><i style=\"--i:7\"></i><i style=\"--i:8\"></i><i style=\"--i:9\"></i></div></div>\n<div style=\"--n:{{tea}}\"><h3>Tea left: {{tea}}</h3><div class=\"mugs\" aria-hidden=\"true\"></div></div>\n<div class=\"acts\">\n<button data-if=\"canRest\" data-do=\"rest\">Rest</button><span data-if=\"!canRest\">Can't rest</span>\n<button class=\"t\" data-if=\"canDrink\" data-do=\"tea\">Drink tea</button><span data-if=\"!canDrink\">No tea now</span>\n</div>\n</div>\n<style>\n.k{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:var(--panel);color:var(--ink);font-family:var(--text);border-radius:var(--radius)}\nh2{margin:0;font:400 26px var(--display)}\nh3{margin:0 0 6px;font-size:15px}\n.me{display:flex;align-items:center;gap:12px}\nsvg{width:76px;flex:none}\np{margin:0;font-weight:700;font-size:15px}\n.beard{fill:var(--ink)}.face{fill:color-mix(in srgb,var(--main) 40%,var(--ink))}.hat{fill:var(--second)}.nose{fill:var(--main)}.eye{fill:var(--paper)}\n.shut{fill:none;stroke:var(--paper);stroke-width:3;stroke-linecap:round}\n.row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}\n.row i{height:30px;background:linear-gradient(to right,var(--second) calc((var(--v) - var(--i)*10)*10%),var(--line) 0);border-radius:8px 3px 6px 3px}\n.tired .row i{background:linear-gradient(to right,var(--main) calc((var(--v) - var(--i)*10)*10%),var(--line) 0)}\n.mugs{width:calc(var(--n)*46px);max-width:100%;height:32px;background:radial-gradient(circle at 33px 14px,transparent 4px,var(--ink) 5px 9px,transparent 10px) 0 0/46px 32px repeat-x,linear-gradient(90deg,var(--ink) 30px,transparent 0) 0 4px/46px 28px repeat-x}\n.acts{display:flex;flex-wrap:wrap;gap:10px}\nbutton,.acts span{flex:1 1 90px;min-height:48px;box-sizing:border-box;padding:10px;border-radius:var(--radius)}\nbutton{border:0;background:var(--second);color:var(--on-second);font:400 18px var(--display);cursor:pointer}\n.t{background:var(--main);color:var(--on-main)}\nbutton:hover{filter:brightness(1.08)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:3px}\n.acts span{display:grid;place-items:center;text-align:center;border:2px dashed var(--line);color:var(--muted);font-size:14px}\n</style>",
+    "watch": "<div class=\"w\">\n<h2>Weather Log</h2>\n<ol class=\"fc\">\n<li data-each=\"item in forecast\" style=\"--p:{{item.percent}}\"><b>{{item.percent}}%</b><div class=\"tank\"><i></i></div><span>{{item.time}}</span></li>\n</ol>\n<h3>What happened</h3>\n<p data-if=\"isQuiet\">Nothing logged yet.</p>\n<ul>\n<li data-each=\"item in entries\"><b>{{item.time}}</b><span>{{item.text}}</span></li>\n</ul>\n</div>\n<style>\n.w{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:18px;background:var(--panel);color:var(--ink);font-family:var(--text);border-radius:var(--radius)}\nh2{margin:0 0 12px;font:400 26px var(--display)}\nh3{margin:18px 0 8px;font:400 18px var(--display)}\nol,ul{list-style:none;margin:0;padding:0}\n.fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:8px}\n.fc li{display:grid;gap:5px;text-align:center;font-size:13px}\n.fc b{font-size:14px}\n.tank{height:96px;display:flex;align-items:flex-end;background:var(--paper);border-radius:10px}\n.tank i{display:block;width:100%;height:calc(var(--p)*1%);min-height:10px;background:color-mix(in srgb,var(--main) calc(var(--p)*1%),var(--second));clip-path:polygon(0 12px,18% 3px,34% 10px,55% 0,72% 9px,88% 2px,100% 8px,100% 100%,0 100%);border-radius:0 0 10px 10px}\np{margin:0;color:var(--muted);font-size:14px}\nul{display:grid;gap:8px}\nul li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:9px 12px;background:var(--paper);border-radius:3px 14px 4px 14px;font-size:14px}\nul b{color:var(--muted)}\n</style>"
+   }
+  }
+ ]
+}

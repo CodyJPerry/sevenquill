@@ -90,7 +90,7 @@ Each step ends with something Cody can try.
 3. **Teams build from a blueprint,** live, through the local helper.
 4. **Compare and mix** on the poster wall.
 5. **Ask for a change** to one part, or to what the app does.
-6. **First visit and publishing,** using builds made earlier.
+6. **First visit and publishing,** using builds made earlier. The first screen is built: one app changes hands between its designers, and below it you choose an idea and watch it get sketched and designed. Visitors can't type their own idea there, because that would need a live AI. Publishing is still to do.
 7. **Release check:** accessibility, phones, speed and people who haven't seen it.
 
 ## Biggest risks

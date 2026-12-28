@@ -10,7 +10,6 @@ import { FinishedPage } from './finished-page';
 import { HistoryBar } from './history-bar';
 import { LayersPanel } from './layers-panel';
 import { PublishDialog, type Snapshot } from './publish-dialog';
-import { loadFirstName } from './saved-work';
 import { useLayout } from './layout';
 import { describeCovers, lineCredit, sectionName, youWroteOver } from './names';
 import { JoinForm, Notices, People, statusText } from './page-status';
@@ -37,8 +36,6 @@ export function Editor({ pageId }: { pageId: string }) {
   useEffect(() => {
     const online = () => connection.retryNow();
     connection.start();
-    const firstName = loadFirstName(pageId);
-    if (firstName) connection.join(firstName);
     window.addEventListener('online', online);
     return () => {
       window.removeEventListener('online', online);

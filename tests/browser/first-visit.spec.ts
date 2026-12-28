@@ -1,52 +1,112 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
-import { title } from './helpers';
+import { expect, type Page, test } from '@playwright/test';
 
-for (const viewport of [{ width: 375, height: 667 }, { width: 1360, height: 850 }]) {
-  test(`a first visit explains itself and leads to a page of my own, ${viewport.width} pixels wide`, async ({ browser }) => {
+const opening = (page: Page) => page.getByRole('region', { name: 'Headroom, a working app' });
+const front = (page: Page) => opening(page).locator('.opening-layer.front');
+const app = (page: Page) => front(page).frameLocator('iframe');
+const designer = (page: Page, name: string) => opening(page).getByRole('button', { name, exact: true });
+const wears = (page: Page, name: string) => expect(front(page).locator('.opening-who b')).toHaveText(name, { timeout: 12_000 });
+const checked = async (page: Page) => expect((await new AxeBuilder({ page }).exclude('iframe').analyze()).violations.map(({ id, nodes }) => `${id}: ${nodes[0]!.target}`)).toEqual([]);
+
+test('the opening changes hands by itself, and words being typed survive the change', async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => message.type() === 'error' && errors.push(message.text()));
+  await page.goto('/');
+  await wears(page, 'Odette');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sevenquill. One app. Every designer’s version. Keep the best parts.');
+  // A sealed frame that isn't being drawn looks like an empty page while it's uncovered.
+  await opening(page).locator('.leaving').waitFor({ state: 'attached', timeout: 12_000 });
+  await page.waitForTimeout(900);
+  const { width, height } = page.viewportSize()!;
+  const midway = await page.screenshot({ clip: { x: width * 0.42, y: height * 0.2, width: width * 0.25, height: height * 0.6 } });
+  expect(midway.length, 'the next design is drawn while it is being uncovered').toBeGreaterThan(8_000);
+  await wears(page, 'Brix');
+
+  const note = () => app(page).locator('[name="note"]');
+  await note().click();
+  await note().pressSequentially('Garlic');
+  const fun = app(page).locator('[name="category"][value="fun"]');
+  await fun.evaluate((choice: HTMLInputElement) => choice.click());
+  await expect(opening(page).getByRole('status')).toContainText('Paused');
+  await page.waitForTimeout(8_000);
+  await wears(page, 'Brix');
+  await designer(page, 'Mallow').click();
+  await wears(page, 'Mallow');
+  await expect(note()).toHaveValue('Garlic');
+  // Sorrel uses a menu where Mallow has buttons, and the choice still carries over.
+  await designer(page, 'Sorrel').click();
+  await wears(page, 'Sorrel');
+  await expect(note()).toHaveValue('Garlic');
+  await expect(app(page).locator('select[name="category"]')).toHaveValue('fun');
+  expect(errors).toEqual([]);
+});
+
+for (const viewport of [{ width: 390, height: 780 }, { width: 1360, height: 850 }]) {
+  test(`kept parts stay through a change and into my own copy, ${viewport.width} pixels wide`, async ({ page }) => {
     test.setTimeout(60_000);
-    const context = await browser.newContext({ viewport, permissions: ['clipboard-read', 'clipboard-write'] });
-    const page = await context.newPage();
-    const errors: string[] = [];
-    page.on('pageerror', error => errors.push(error.message));
-    page.on('console', message => message.type() === 'error' && errors.push(message.text()));
+    await page.setViewportSize(viewport);
     await page.goto('/');
-    const start = page.getByRole('button', { name: 'Start writing' });
-    await expect(start).toBeInViewport({ ratio: 1 });
-    await expect(page.getByText('Sam and Claude are recordings')).toBeVisible();
-    await expect(page.locator('.stage')).toBeInViewport();
-    await page.locator('.tag').getByRole('switch', { name: 'Show Sam (recorded)’s sheet' }).click();
-    await expect(page.getByRole('status')).toHaveText('Sam (recorded)’s work is off the page. Nothing is deleted.');
-    await expect(page.getByRole('img', { name: 'The finished page as you have it now' })).not.toContainText('Bring a lantern');
-    expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id, nodes }) => `${id}: ${nodes[0]!.target}`)).toEqual([]);
+    await opening(page).getByRole('button', { name: 'Pause' }).click();
+    const starting = await front(page).locator('.opening-who b').textContent();
+    await opening(page).getByRole('button', { name: /^Keep / }).first().click();
+    await designer(page, 'Sorrel').click();
+    await wears(page, 'Sorrel');
+    await expect(opening(page).getByRole('button', { name: new RegExp(`you kept ${starting}’s`) })).toBeVisible();
+    await checked(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
-    await start.click();
-    await page.waitForURL(/\/p\/.{22}$/);
-    const status = page.getByRole('status');
-    await expect(status).toContainText('Live. Choose any line');
-    await expect(page.getByRole('list', { name: 'Authors' })).toHaveText(/Sam\s*Recorded\s*Claude\s*AI, recorded\s*Guest \(you\)/);
-
-    await title(page).click();
-    await page.keyboard.type('Mine ');
-    await expect(page.locator('.cursor'), 'the recording works elsewhere while I write').toContainText('is writing here', { timeout: 10_000 });
-    await page.keyboard.press('Enter');
-    await expect(status, 'first says whose words are underneath').toContainText('kept underneath');
-    await expect(status).toContainText('Now pull the page apart', { timeout: 16_000 });
-    await expect(page.locator('aside')).toContainText('Beeswax, poured', { timeout: 10_000 });
-    await page.getByRole('button', { name: 'Pause the recordings' }).click();
-    const changes = await page.locator('[data-change]').count();
-    await page.waitForTimeout(6_000);
-    expect(await page.locator('[data-change]').count()).toBe(changes);
-    await expect(title(page)).toContainText('Mine');
-
-    await page.getByRole('button', { name: 'Invite' }).click();
-    await expect(status).toContainText('Link copied');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    expect(errors).toEqual([]);
+    await opening(page).getByRole('button', { name: 'Mix this app (1 kept)' }).click();
+    await page.waitForURL(/\/a\/.{22}$/);
+    const mine = page.locator('.your-app');
+    await expect(mine.getByLabel('Colors')).toHaveValue(/.+/);
+    const chosen = await mine.locator('select').evaluateAll(all => all.map(one => (one as HTMLSelectElement).selectedOptions[0]!.text.replace('’s', '')));
+    expect(chosen.filter(name => name === starting)).toHaveLength(1);
+    expect(chosen.filter(name => name === 'Sorrel')).toHaveLength(chosen.length - 1);
+    await page.reload();
+    await expect(mine.getByLabel('Colors')).toHaveValue(/.+/);
   });
 }
+
+test('an idea is sketched, then designed, and opens as my own copy', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/');
+  const ideas = page.getByRole('region', { name: 'What should they design?' });
+  await ideas.getByRole('button', { name: 'A website for a small jazz club' }).click();
+  await expect(ideas.getByLabel('The plan')).toBeVisible();
+  await expect(ideas.getByRole('button', { name: 'Mix The Lantern Room' })).toBeVisible({ timeout: 15_000 });
+  await ideas.getByRole('button', { name: 'Kiko' }).click();
+  await expect(ideas.getByRole('status')).toContainText('Kiko:');
+  await page.waitForTimeout(1_200);
+  await checked(page);
+  await ideas.getByRole('button', { name: 'Mix The Lantern Room' }).click();
+  await page.waitForURL(/\/a\/.{22}$/);
+  await expect(page.getByRole('heading', { name: 'The Lantern Room' })).toBeVisible();
+  await expect(page.locator('.your-app').getByLabel('Colors').locator('option:checked')).toHaveText('Kiko’s');
+});
+
+test('with less motion nothing changes by itself, and choosing a designer is immediate', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await wears(page, 'Odette');
+  await page.waitForTimeout(8_500);
+  await wears(page, 'Odette');
+  await designer(page, 'Vanko').focus();
+  await page.keyboard.press('Enter');
+  await wears(page, 'Vanko');
+  await expect(designer(page, 'Vanko')).toBeFocused();
+  await page.getByRole('button', { name: 'A planner for a vegetable garden' }).click();
+  await expect(page.getByRole('button', { name: 'Mix Plot Week' })).toBeVisible();
+});
+
+test('a copy that can’t be made says so', async ({ page }) => {
+  await page.route('/api/saved/headroom', route => route.abort());
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Mix this app/ }).click();
+  await expect(opening(page).getByRole('status')).toContainText('couldn’t be made');
+  await expect(page.getByRole('button', { name: /^Mix this app/ })).toBeEnabled();
+});
 
 test('a wrong link and a missing public page say so', async ({ page }) => {
   await page.goto(`/p/${'A'.repeat(22)}`);

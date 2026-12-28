@@ -1,0 +1,450 @@
+{
+ "request": "A website for a small jazz club: what is on this week and how to choose a night",
+ "blueprint": {
+  "name": "The Lantern Room",
+  "kind": "site",
+  "about": "A small jazz club's website showing this week's music and helping a visitor choose and plan a night.",
+  "parts": [
+   {
+    "id": "opening",
+    "title": "Welcome",
+    "job": "Read what the club is and jump to a section.",
+    "size": "full",
+    "shows": {
+     "clubName": {
+      "type": "text",
+      "about": "name of the club"
+     },
+     "headline": {
+      "type": "text",
+      "about": "opening headline"
+     },
+     "intro": {
+      "type": "text",
+      "about": "opening paragraph"
+     },
+     "weekLabel": {
+      "type": "text",
+      "about": "which week is listed"
+     },
+     "menu": {
+      "type": "list",
+      "about": "links to parts, id is the part id",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "label": {
+        "type": "text",
+        "about": "link words"
+       }
+      }
+     }
+    },
+    "does": []
+   },
+   {
+    "id": "week",
+    "title": "This Week",
+    "job": "Browse the nights and pick one to look at.",
+    "size": "full",
+    "shows": {
+     "note": {
+      "type": "text",
+      "about": "note on prices and times"
+     },
+     "nights": {
+      "type": "list",
+      "about": "nights matching the current mood and budget",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "day": {
+        "type": "text",
+        "about": "day and date"
+       },
+       "act": {
+        "type": "text",
+        "about": "band name"
+       },
+       "style": {
+        "type": "text",
+        "about": "style of music"
+       },
+       "time": {
+        "type": "text",
+        "about": "example start time"
+       },
+       "price": {
+        "type": "text",
+        "about": "example ticket price"
+       },
+       "isChosen": {
+        "type": "flag",
+        "about": "currently selected"
+       },
+       "isSaved": {
+        "type": "flag",
+        "about": "on the shortlist"
+       }
+      }
+     },
+     "isEmpty": {
+      "type": "flag",
+      "about": "no night matches"
+     },
+     "emptyText": {
+      "type": "text",
+      "about": "message when none match"
+     }
+    },
+    "does": [
+     {
+      "action": "pickNight",
+      "with": "one night's id"
+     },
+     {
+      "action": "toggleSave",
+      "with": "one night's id"
+     }
+    ]
+   },
+   {
+    "id": "chooser",
+    "title": "Find Your Night",
+    "job": "Say what kind of evening you want and narrow the week.",
+    "size": "full",
+    "shows": {
+     "intro": {
+      "type": "text",
+      "about": "how to use this"
+     },
+     "moods": {
+      "type": "list",
+      "about": "mood choices",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "label": {
+        "type": "text",
+        "about": "choice words"
+       },
+       "isOn": {
+        "type": "flag",
+        "about": "selected"
+       }
+      }
+     },
+     "budgets": {
+      "type": "list",
+      "about": "budget choices",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "label": {
+        "type": "text",
+        "about": "choice words"
+       },
+       "isOn": {
+        "type": "flag",
+        "about": "selected"
+       }
+      }
+     },
+     "result": {
+      "type": "text",
+      "about": "how many nights fit and which is suggested"
+     },
+     "isFiltered": {
+      "type": "flag",
+      "about": "any filter is active"
+     }
+    },
+    "does": [
+     {
+      "action": "setMood",
+      "with": "one mood's id"
+     },
+     {
+      "action": "setBudget",
+      "with": "one budget's id"
+     },
+     {
+      "action": "clearChoices",
+      "with": "nothing"
+     }
+    ]
+   },
+   {
+    "id": "spotlight",
+    "title": "Night In Detail",
+    "job": "Read about the chosen night before deciding.",
+    "size": "full",
+    "shows": {
+     "day": {
+      "type": "text",
+      "about": "day and date"
+     },
+     "act": {
+      "type": "text",
+      "about": "band name"
+     },
+     "lineup": {
+      "type": "text",
+      "about": "instruments on stage"
+     },
+     "sound": {
+      "type": "text",
+      "about": "what it sounds like"
+     },
+     "goodFor": {
+      "type": "text",
+      "about": "who it suits"
+     },
+     "doors": {
+      "type": "text",
+      "about": "example door and music times"
+     },
+     "price": {
+      "type": "text",
+      "about": "example ticket price"
+     },
+     "isSaved": {
+      "type": "flag",
+      "about": "on the shortlist"
+     },
+     "saveLabel": {
+      "type": "text",
+      "about": "button words"
+     }
+    },
+    "does": [
+     {
+      "action": "toggleSave",
+      "with": "nothing"
+     }
+    ]
+   },
+   {
+    "id": "compare",
+    "title": "Your Shortlist",
+    "job": "Compare up to three saved nights side by side.",
+    "size": "full",
+    "shows": {
+     "rows": {
+      "type": "list",
+      "about": "saved nights",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "day": {
+        "type": "text",
+        "about": "day"
+       },
+       "act": {
+        "type": "text",
+        "about": "band"
+       },
+       "time": {
+        "type": "text",
+        "about": "example start time"
+       },
+       "price": {
+        "type": "text",
+        "about": "example price"
+       },
+       "energy": {
+        "type": "text",
+        "about": "energy in words"
+       },
+       "percent": {
+        "type": "number",
+        "about": "energy from 0 to 100"
+       }
+      }
+     },
+     "isEmpty": {
+      "type": "flag",
+      "about": "nothing saved"
+     },
+     "message": {
+      "type": "text",
+      "about": "guidance about the shortlist"
+     }
+    },
+    "does": [
+     {
+      "action": "toggleSave",
+      "with": "one night's id"
+     }
+    ]
+   },
+   {
+    "id": "planner",
+    "title": "Plan Your Evening",
+    "job": "Work out an example total for your group.",
+    "size": "full",
+    "shows": {
+     "nightText": {
+      "type": "text",
+      "about": "night being planned"
+     },
+     "guests": {
+      "type": "number",
+      "about": "party size"
+     },
+     "canAdd": {
+      "type": "flag",
+      "about": "can add a guest"
+     },
+     "canRemove": {
+      "type": "flag",
+      "about": "can remove a guest"
+     },
+     "total": {
+      "type": "text",
+      "about": "example ticket total"
+     },
+     "arrive": {
+      "type": "text",
+      "about": "suggested arrival"
+     }
+    },
+    "does": [
+     {
+      "action": "addGuest",
+      "with": "nothing"
+     },
+     {
+      "action": "removeGuest",
+      "with": "nothing"
+     }
+    ]
+   },
+   {
+    "id": "visit",
+    "title": "Good To Know",
+    "job": "Read tips for a first visit.",
+    "size": "full",
+    "shows": {
+     "tips": {
+      "type": "list",
+      "about": "tips",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "heading": {
+        "type": "text",
+        "about": "tip title"
+       },
+       "words": {
+        "type": "text",
+        "about": "tip text"
+       }
+      }
+     },
+     "closing": {
+      "type": "text",
+      "about": "closing line"
+     }
+    },
+    "does": []
+   }
+  ]
+ },
+ "program": "const start = {\nmood: \"any\", budget: \"any\", chosen: \"thu\", saved: [], guests: 2, full: false,\nnights: [\n{id:\"tue\",day:\"Tuesday, December 29\",act:\"The Quiet Hours Trio\",style:\"Piano trio ballads\",mood:\"mellow\",time:\"8:00 pm\",doors:\"Doors 7:00 pm, music 8:00 pm\",arrive:\"7:30 pm\",price:12,energy:25,lineup:\"Piano, double bass, brushed drums\",sound:\"Slow standards and soft, roomy solos.\",goodFor:\"A first date or a long talk between sets.\"},\n{id:\"wed\",day:\"Wednesday, December 30\",act:\"Open Session\",style:\"Jam session\",mood:\"lively\",time:\"8:30 pm\",doors:\"Doors 7:30 pm, music 8:30 pm\",arrive:\"8:00 pm\",price:8,energy:65,lineup:\"House rhythm section with visiting players\",sound:\"Tunes called on the spot, with a new mix of players on each one.\",goodFor:\"Curious listeners and musicians who want to sit in.\"},\n{id:\"thu\",day:\"Thursday, December 31\",act:\"The Midnight Brass\",style:\"New Year's Eve swing\",mood:\"dancing\",time:\"9:00 pm\",doors:\"Doors 8:00 pm, music 9:00 pm\",arrive:\"8:15 pm\",price:35,energy:95,lineup:\"Trumpet, trombone, saxophone, piano, bass, drums\",sound:\"Big, bright swing that carries through to midnight.\",goodFor:\"Groups who want to see the year out on their feet.\"},\n{id:\"sat\",day:\"Saturday, January 2\",act:\"Mara Vale Quartet\",style:\"Vocal jazz\",mood:\"mellow\",time:\"8:00 pm\",doors:\"Doors 7:00 pm, music 8:00 pm\",arrive:\"7:15 pm\",price:20,energy:45,lineup:\"Voice, guitar, bass, drums\",sound:\"Familiar songs sung close and unhurried.\",goodFor:\"Anyone who likes words with their jazz.\"},\n{id:\"sun\",day:\"Sunday, January 3\",act:\"Southside Organ Three\",style:\"Soul jazz\",mood:\"lively\",time:\"6:00 pm\",doors:\"Doors 5:00 pm, music 6:00 pm\",arrive:\"5:30 pm\",price:15,energy:75,lineup:\"Organ, guitar, drums\",sound:\"Warm, bluesy grooves with a steady backbeat.\",goodFor:\"An early night that still has some kick.\"}\n]};\nconst moods = [[\"any\",\"Any mood\"],[\"mellow\",\"Sit and listen\"],[\"lively\",\"Lively\"],[\"dancing\",\"Ready to dance\"]];\nconst budgets = [[\"any\",\"Any price\",Infinity],[\"low\",\"Up to $12\",12],[\"mid\",\"Up to $20\",20]];\nfunction fits(s) {\nconst max = budgets.find(b => b[0] === s.budget)[2];\nreturn s.nights.filter(n => (s.mood === \"any\" || n.mood === s.mood) && n.price <= max);\n}\nfunction energyWord(e) { return e < 40 ? \"Gentle\" : e < 70 ? \"Easy swing\" : \"High energy\"; }\nfunction show(s) {\nconst c = s.nights.find(n => n.id === s.chosen);\nconst list = fits(s);\nconst saved = s.nights.filter(n => s.saved.includes(n.id));\nconst isSaved = s.saved.includes(c.id);\nreturn {\nopening: {clubName:\"The Lantern Room\",headline:\"Find your night of live jazz\",intro:\"A small room, a close stage and a different sound each night. See what's on, then pick the evening that suits you.\",weekLabel:\"December 29 to January 3\",menu:[{id:\"week\",label:\"This week\"},{id:\"chooser\",label:\"Choose a night\"},{id:\"compare\",label:\"Shortlist\"},{id:\"planner\",label:\"Plan\"},{id:\"visit\",label:\"Good to know\"}]},\nweek: {note:\"Times and prices are examples. Please confirm before you visit.\",nights:list.map(n => ({id:n.id,day:n.day,act:n.act,style:n.style,time:n.time,price:\"Example $\" + n.price,isChosen:n.id === s.chosen,isSaved:s.saved.includes(n.id)})),isEmpty:list.length === 0,emptyText:\"No night fits both choices. Try another mood or a wider budget.\"},\nchooser: {intro:\"Pick a mood and a ticket budget. The week narrows to match.\",moods:moods.map(m => ({id:m[0],label:m[1],isOn:s.mood === m[0]})),budgets:budgets.map(b => ({id:b[0],label:b[1],isOn:s.budget === b[0]})),result:list.length === 0 ? \"Nothing matches yet.\" : (list.length === 1 ? \"1 night fits. Try \" : list.length + \" nights fit. Start with \") + list[0].act + \", \" + list[0].day + \".\",isFiltered:s.mood !== \"any\" || s.budget !== \"any\"},\nspotlight: {day:c.day,act:c.act,lineup:c.lineup,sound:c.sound,goodFor:c.goodFor,doors:c.doors,price:\"Example ticket $\" + c.price,isSaved:isSaved,saveLabel:isSaved ? \"Remove from shortlist\" : s.saved.length >= 3 ? \"Shortlist is full\" : \"Add to shortlist\"},\ncompare: {rows:saved.map(n => ({id:n.id,day:n.day,act:n.act,time:n.time,price:\"Example $\" + n.price,energy:energyWord(n.energy),percent:n.energy})),isEmpty:saved.length === 0,message:saved.length === 0 ? \"Save up to three nights to compare them here.\" : saved.length >= 3 ? \"Your shortlist is full. Remove a night to add another.\" : \"You can save \" + (3 - saved.length) + \" more.\"},\nplanner: {nightText:c.act + \", \" + c.day,guests:s.guests,canAdd:s.guests < 8,canRemove:s.guests > 1,total:\"Example total $\" + c.price * s.guests,arrive:\"Aim to arrive around \" + c.arrive + \" to settle in.\"},\nvisit: {tips:[{id:\"seat\",heading:\"Choosing a seat\",words:\"Sit near the stage to watch the players, or farther back if you'd like to chat between sets.\"},{id:\"clap\",heading:\"When to clap\",words:\"Applause after a solo is welcome. If you're unsure, follow the room.\"},{id:\"talk\",heading:\"During the music\",words:\"Keep voices low while the band plays and save the stories for the break.\"},{id:\"wear\",heading:\"What to wear\",words:\"Wear what makes you comfortable. On a dancing night, pick shoes you can move in.\"}],closing:\"See you by the stage.\"}\n};\n}\nfunction toggle(s, id) {\nif (!s.nights.some(n => n.id === id)) return;\nconst i = s.saved.indexOf(id);\nif (i >= 0) s.saved.splice(i, 1);\nelse if (s.saved.length < 3) s.saved.push(id);\n}\nfunction refocus(s) {\nconst list = fits(s);\nif (list.length && !list.some(n => n.id === s.chosen)) s.chosen = list[0].id;\n}\nconst act = {\npickNight(s, v) { if (s.nights.some(n => n.id === v)) s.chosen = v; },\ntoggleSave(s, v) { toggle(s, typeof v === \"string\" && v ? v : s.chosen); },\nsetMood(s, v) { if (moods.some(m => m[0] === v)) { s.mood = v; refocus(s); } },\nsetBudget(s, v) { if (budgets.some(b => b[0] === v)) { s.budget = v; refocus(s); } },\nclearChoices(s) { s.mood = \"any\"; s.budget = \"any\"; },\naddGuest(s) { if (s.guests < 8) s.guests++; },\nremoveGuest(s) { if (s.guests > 1) s.guests--; }\n};",
+ "designs": [
+  {
+   "name": "Odile",
+   "style": "smoky letterpress gig bill",
+   "view": "You believe choosing a night should feel like reading a poster pasted by the door: huge condensed wood type, ink red on coarse cream, each night a stacked block sized by how loud it plays, no cards, no icons.",
+   "look": {
+    "paper": "#f2e8d0",
+    "panel": "#e9dcbb",
+    "ink": "#1d1511",
+    "muted": "#55453a",
+    "line": "#3b2b21",
+    "main": "#a9271a",
+    "onMain": "#fbf2dc",
+    "second": "#e0a526",
+    "onSecond": "#1d1511",
+    "display": "League Gothic",
+    "text": "Libre Franklin",
+    "radius": "0px"
+   },
+   "shell": ".shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:\"opening\" \"week\" \"chooser\" \"spotlight\" \"compare\" \"planner\" \"visit\";gap:0;padding:0;background:var(--paper)}\n.shell>[data-part=opening]{grid-area:opening}\n.shell>[data-part=week]{grid-area:week}\n.shell>[data-part=chooser]{grid-area:chooser}\n.shell>[data-part=spotlight]{grid-area:spotlight}\n.shell>[data-part=compare]{grid-area:compare}\n.shell>[data-part=planner]{grid-area:planner}\n.shell>[data-part=visit]{grid-area:visit}",
+   "parts": {
+    "opening": "<header class=\"r\">\n<p class=\"wk\"><span>{{weekLabel}}</span></p>\n<h1>{{clubName}}</h1>\n<div class=\"low\">\n<h2>{{headline}}</h2>\n<p class=\"in\">{{intro}}</p>\n</div>\n<nav aria-label=\"Sections\"><ul>\n<li data-each=\"m in menu\"><button data-go=\"{{m.id}}\">{{m.label}}</button></li>\n</ul></nav>\n</header>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;background:var(--paper) radial-gradient(color-mix(in srgb,var(--ink) 11%,transparent) 1px,transparent 1.5px) 0 0/5px 5px;color:var(--ink);font-family:var(--text)}\n.wk{margin:0;padding:8px 0;border-top:8px solid var(--ink);border-bottom:2px solid var(--ink);text-align:center;font:400 24px/1.1 var(--display);text-transform:uppercase;letter-spacing:.16em}\nh1{margin:12px 0;padding:.12em 16px .08em;background:var(--main);color:var(--on-main);font:400 clamp(52px,15cqi,200px)/.9 var(--display);text-transform:uppercase;text-align:center;border-radius:var(--radius)}\n.low{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:8px 0 20px}\nh2{margin:0;font:400 clamp(36px,7cqi,92px)/.95 var(--display);text-transform:uppercase}\n.in{margin:0;font-size:17px;line-height:1.55;max-width:44ch}\nul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;border-top:2px solid var(--ink);border-left:2px solid var(--ink)}\nli{flex:1 1 150px;display:flex}\nbutton{flex:1;min-height:56px;padding:10px 12px;background:transparent;color:var(--ink);border:0;border-right:2px solid var(--ink);border-bottom:6px solid var(--ink);font:400 26px/1.05 var(--display);text-transform:uppercase;letter-spacing:.03em;cursor:pointer}\nbutton:hover{background:var(--main);color:var(--on-main)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:-7px}\n@container (min-width:760px){.low{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:40px;align-items:end}}\n@media (prefers-reduced-motion:no-preference){button{transition:background .15s,color .15s}}\n</style>",
+    "week": "<section class=\"r\">\n<div class=\"hd\"><h2>This week</h2><p>{{note}}</p></div>\n<p class=\"empty\" data-if=\"isEmpty\">{{emptyText}}</p>\n<ol>\n<li data-each=\"n in nights\" data-class=\"on: n.isChosen; saved: n.isSaved\">\n<p class=\"day\">{{n.day}}</p>\n<div class=\"mid\">\n<h3>{{n.act}}</h3>\n<p class=\"sty\">{{n.style}}</p>\n</div>\n<p class=\"meta\"><b>{{n.time}}</b><span>{{n.price}}</span></p>\n<div class=\"btns\">\n<button data-do=\"pickNight\" data-with=\"{{n.id}}\"><span data-if=\"!n.isChosen\">Look closer</span><span data-if=\"n.isChosen\">Picked</span></button>\n<button class=\"sv\" data-do=\"toggleSave\" data-with=\"{{n.id}}\"><span data-if=\"!n.isSaved\">+ Shortlist</span><span data-if=\"n.isSaved\">✓ Shortlisted</span></button>\n</div>\n</li>\n</ol>\n</section>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:32px 16px;background:var(--paper) radial-gradient(color-mix(in srgb,var(--ink) 11%,transparent) 1px,transparent 1.5px) 0 0/5px 5px;color:var(--ink);font-family:var(--text)}\n.hd{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;border-bottom:8px solid var(--ink);padding-bottom:12px}\nh2{margin:0;padding-bottom:.08em;font:400 clamp(48px,9cqi,112px)/1.15 var(--display);text-transform:uppercase}\n.hd p{margin:0;font-size:14px;line-height:1.5;color:var(--muted);max-width:36ch}\n.empty{margin:0;padding:32px 0;font:400 34px/1.25 var(--display);text-transform:uppercase}\nol{list-style:none;margin:0;padding:0}\nli{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:20px 12px;border-bottom:2px solid var(--ink)}\nli p,h3{margin:0}\n.day{font:400 26px/1.25 var(--display);text-transform:uppercase;letter-spacing:.05em}\n.mid{display:flex;flex-direction:column;gap:10px}\nh3{padding-block:.04em .12em;font:400 clamp(44px,9cqi,104px)/1.14 var(--display);text-transform:uppercase}\n.sty{font-size:16px;line-height:1.5;font-style:italic}\n.meta{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}\n.meta b{font:400 34px/1.25 var(--display);text-transform:uppercase}\n.meta span{font-size:14px;line-height:1.5}\n.btns{display:flex;flex-wrap:wrap;gap:8px}\nbutton{flex:1 1 130px;min-height:44px;padding:8px 12px;border:2px solid currentColor;border-bottom-width:5px;border-radius:var(--radius);background:transparent;color:inherit;font:700 14px/1.2 var(--text);cursor:pointer}\nbutton:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}\nbutton:focus-visible{outline:3px solid currentColor;outline-offset:3px}\nli.saved .sv{background:var(--second);color:var(--on-second);border-color:var(--on-second)}\nli.on{background:var(--main);color:var(--on-main);padding-top:32px;padding-bottom:32px}\nli.on h3{font-size:clamp(50px,12cqi,148px)}\nli.on button:hover{background:color-mix(in srgb,var(--on-main) 18%,transparent)}\nli.on.saved .sv{background:var(--second);color:var(--on-second)}\n@container (min-width:760px){\nli{grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,170px);column-gap:28px;align-items:start}\n.day{grid-row:span 2}\n.mid{grid-row:span 2}\n.meta{flex-direction:column;align-items:flex-end;text-align:right}\n.btns{grid-column:3;flex-direction:column}\n.btns button{flex:none}\n}\n</style>",
+    "chooser": "<section class=\"r\">\n<h2>Find your night</h2>\n<p class=\"in\">{{intro}}</p>\n<div class=\"set\" role=\"group\" aria-label=\"Mood\">\n<h3>Mood</h3>\n<ul><li data-each=\"m in moods\"><button data-do=\"setMood\" data-with=\"{{m.id}}\" data-class=\"on: m.isOn\" aria-pressed=\"{{m.isOn}}\">{{m.label}}</button></li></ul>\n</div>\n<div class=\"set\" role=\"group\" aria-label=\"Budget\">\n<h3>Budget</h3>\n<ul><li data-each=\"b in budgets\"><button data-do=\"setBudget\" data-with=\"{{b.id}}\" data-class=\"on: b.isOn\" aria-pressed=\"{{b.isOn}}\">{{b.label}}</button></li></ul>\n</div>\n<div class=\"res\">\n<p aria-live=\"polite\">{{result}}</p>\n<button class=\"clr\" data-if=\"isFiltered\" data-do=\"clearChoices\">Clear choices</button>\n</div>\n</section>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:32px 16px;background:var(--panel) radial-gradient(color-mix(in srgb,var(--ink) 11%,transparent) 1px,transparent 1.5px) 0 0/5px 5px;color:var(--ink);font-family:var(--text);border-top:8px solid var(--ink)}\nh2{margin:0;padding-bottom:.08em;font:400 clamp(48px,9cqi,112px)/1.15 var(--display);text-transform:uppercase}\n.in{margin:12px 0 20px;font-size:16px;line-height:1.5}\n.set{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 0;border-top:2px solid var(--ink)}\nh3{margin:0;font:400 28px/1.25 var(--display);text-transform:uppercase;letter-spacing:.1em}\nul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}\nli{flex:1 1 150px;display:flex}\nbutton{min-height:48px;cursor:pointer;border-radius:var(--radius)}\nli button{flex:1;padding:10px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-bottom-width:6px;font:400 clamp(26px,4cqi,44px)/1.2 var(--display);text-transform:uppercase}\nli button:hover{background:color-mix(in srgb,var(--main) 16%,var(--paper))}\nli button.on,li button.on:hover{background:var(--main);color:var(--on-main);box-shadow:inset 0 0 0 3px var(--main),inset 0 0 0 5px var(--on-main)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:3px}\n.res{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border-top:8px solid var(--ink);padding-top:16px}\n.res p{margin:0;flex:1 1 280px;font:400 clamp(30px,4.5cqi,52px)/1.25 var(--display);text-transform:uppercase}\n.clr{padding:8px 18px;background:var(--ink);color:var(--paper);border:0;font:700 14px var(--text)}\n@container (min-width:760px){.set{grid-template-columns:120px minmax(0,1fr);align-items:center}}\n@media (prefers-reduced-motion:no-preference){button{transition:background .15s}}\n</style>",
+    "spotlight": "<article class=\"r\">\n<p class=\"day\">{{day}}</p>\n<h2>{{act}}</h2>\n<p class=\"line\">{{lineup}}</p>\n<div class=\"cols\">\n<div><p class=\"sound\">{{sound}}</p><p class=\"good\">{{goodFor}}</p></div>\n<div class=\"buy\">\n<p class=\"doors\">{{doors}}</p>\n<p class=\"price\">{{price}}</p>\n<button data-do=\"toggleSave\" data-class=\"saved: isSaved\" aria-pressed=\"{{isSaved}}\">{{saveLabel}}</button>\n</div>\n</div>\n</article>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:32px 16px;background:var(--main) radial-gradient(color-mix(in srgb,var(--on-main) 12%,transparent) 1px,transparent 1.5px) 0 0/5px 5px;color:var(--on-main);font-family:var(--text);text-align:center}\np,h2{margin:0}\n.day{font:400 clamp(28px,4cqi,44px)/1.1 var(--display);text-transform:uppercase;letter-spacing:.12em;border-bottom:2px solid;padding-bottom:8px}\nh2{padding:20px 0;font:400 clamp(58px,16cqi,210px)/.9 var(--display);text-transform:uppercase}\n.line{border-top:6px solid;border-bottom:6px solid;padding:12px 0;font:400 clamp(24px,3.2cqi,38px)/1.2 var(--display);text-transform:uppercase;letter-spacing:.05em}\n.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding-top:24px;text-align:left}\n.sound{font:400 clamp(32px,4.5cqi,56px)/1.05 var(--display);text-transform:uppercase}\n.good{margin-top:14px;font-size:17px;line-height:1.55}\n.buy{display:flex;flex-direction:column;gap:10px}\n.doors{font-size:16px;font-weight:700}\n.price{font:400 40px/1.05 var(--display);text-transform:uppercase}\nbutton{min-height:56px;padding:10px 16px;background:var(--on-main);color:var(--main);border:0;border-radius:var(--radius);font:400 28px/1.1 var(--display);text-transform:uppercase;cursor:pointer;box-shadow:0 5px 0 var(--ink)}\nbutton{background:var(--second);color:var(--on-second)}\nbutton:hover{background:color-mix(in srgb,var(--second) 85%,var(--on-main))}\nbutton.saved{background:transparent;color:var(--on-main);border:3px solid var(--on-main)}\nbutton:focus-visible{outline:3px solid var(--on-main);outline-offset:8px}\n@container (min-width:760px){.cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:48px}.buy{border-left:2px solid;padding-left:32px}}\n</style>",
+    "compare": "<section class=\"r\">\n<h2>Your shortlist</h2>\n<p class=\"msg\">{{message}}</p>\n<div class=\"blank\" data-if=\"isEmpty\" aria-hidden=\"true\"><i></i><i></i><i></i></div>\n<ul data-if=\"!isEmpty\">\n<li data-each=\"n in rows\" style=\"--p:{{n.percent}}\">\n<div class=\"meter\" aria-hidden=\"true\"><i></i></div>\n<p class=\"en\">{{n.energy}}</p>\n<h3>{{n.act}}</h3>\n<p class=\"day\">{{n.day}}</p>\n<p class=\"meta\"><b>{{n.time}}</b> <span>{{n.price}}</span></p>\n<button data-do=\"toggleSave\" data-with=\"{{n.id}}\">Remove</button>\n</li>\n</ul>\n</section>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:32px 16px;background:var(--paper) radial-gradient(color-mix(in srgb,var(--ink) 11%,transparent) 1px,transparent 1.5px) 0 0/5px 5px;color:var(--ink);font-family:var(--text)}\nh2{margin:0;padding-bottom:.08em;font:400 clamp(48px,9cqi,112px)/1.15 var(--display);text-transform:uppercase}\n.msg{margin:12px 0 20px;font-size:16px;line-height:1.5}\n.blank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;border-bottom:8px solid var(--ink)}\n.blank i{height:56px;border:2px dashed var(--line);border-bottom:0}\n.blank i:nth-child(2){height:96px}\n.blank i:nth-child(3){height:72px}\nul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}\nli{container-type:inline-size;display:flex;flex-direction:column;gap:10px;min-width:0}\nli p,h3{margin:0}\n.meter{display:flex;align-items:flex-end;height:180px;border-bottom:8px solid var(--ink)}\n.meter i{display:block;width:100%;height:calc(var(--p) * 1%);background:repeating-linear-gradient(0deg,var(--main) 0 9px,transparent 9px 12px)}\n.en{font:400 28px/1.25 var(--display);text-transform:uppercase;letter-spacing:.08em}\nh3{padding-block:.04em .12em;font:400 clamp(34px,calc(9cqi + var(--p) * .06cqi),88px)/1.15 var(--display);text-transform:uppercase}\n.day{font-size:16px;line-height:1.5}\n.meta{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-top:2px solid var(--ink);padding-top:8px}\n.meta b{font:400 32px/1.25 var(--display);text-transform:uppercase}\n.meta span{font-size:14px;line-height:1.5}\nbutton{margin-top:auto;min-height:44px;background:transparent;color:var(--ink);border:2px solid var(--ink);border-bottom-width:5px;border-radius:var(--radius);font:700 14px var(--text);cursor:pointer}\nbutton:hover{background:var(--ink);color:var(--paper)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:3px}\n@container (min-width:640px){ul{grid-template-columns:repeat(3,minmax(0,1fr))}}\n</style>",
+    "planner": "<section class=\"r\">\n<h2>Plan your evening</h2>\n<p class=\"night\">{{nightText}}</p>\n<div class=\"stub\">\n<div class=\"party\">\n<p class=\"lab\">Guests</p>\n<div class=\"step\">\n<button data-if=\"canRemove\" data-do=\"removeGuest\" aria-label=\"Remove a guest\">−</button>\n<output aria-live=\"polite\">{{guests}}</output>\n<button data-if=\"canAdd\" data-do=\"addGuest\" aria-label=\"Add a guest\">+</button>\n</div>\n</div>\n<div class=\"sum\">\n<p class=\"total\" aria-live=\"polite\">{{total}}</p>\n<p class=\"arr\">{{arrive}}</p>\n</div>\n</div>\n</section>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:32px 16px;background:var(--second);color:var(--on-second);font-family:var(--text)}\nh2{margin:0;padding-bottom:.08em;font:400 clamp(48px,9cqi,112px)/1.15 var(--display);text-transform:uppercase}\np{margin:0}\n.night{margin:12px 0 20px;font-size:18px;line-height:1.5;font-weight:700}\n.stub{display:grid;grid-template-columns:minmax(0,1fr);border:4px solid var(--on-second);border-radius:var(--radius)}\n.party,.sum{padding:20px 16px}\n.party{border-bottom:4px dashed var(--on-second)}\n.lab{font:400 28px/1.25 var(--display);text-transform:uppercase;letter-spacing:.1em}\n.step{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:20px}\noutput{display:block;flex:1;min-width:0;text-align:center;padding-block:.06em;font:400 clamp(72px,12cqi,148px)/1.25 var(--display)}\nbutton{width:56px;min-height:56px;flex:none;background:var(--on-second);color:var(--second);border:0;border-radius:var(--radius);font:700 30px/1 var(--text);cursor:pointer}\nbutton[aria-label^=Remove]{order:-1}\nbutton:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--on-second) 35%,transparent)}\nbutton:focus-visible{outline:3px solid var(--on-second);outline-offset:5px}\n.sum{display:flex;flex-direction:column;justify-content:center;gap:16px}\n.total{font:400 clamp(40px,7cqi,88px)/1.2 var(--display);text-transform:uppercase}\n.arr{font-size:17px;line-height:1.5}\n@container (min-width:720px){.stub{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.party{border-bottom:0;border-right:4px dashed var(--on-second)}.sum{padding:24px 36px}}\n</style>",
+    "visit": "<footer class=\"r\">\n<h2>Good to know</h2>\n<ul>\n<li data-each=\"t in tips\"><h3>{{t.heading}}</h3><p>{{t.words}}</p></li>\n</ul>\n<p class=\"end\">{{closing}}</p>\n</footer>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:32px 16px 16px;background:var(--paper) radial-gradient(color-mix(in srgb,var(--ink) 11%,transparent) 1px,transparent 1.5px) 0 0/5px 5px;color:var(--ink);font-family:var(--text)}\nh2{margin:0;padding-bottom:8px;border-bottom:8px solid var(--ink);font:400 clamp(48px,9cqi,112px)/.9 var(--display);text-transform:uppercase}\nul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);column-gap:48px}\nli{padding:20px 0;border-bottom:2px solid var(--ink)}\nh3{margin:0 0 8px;font:400 clamp(34px,4cqi,48px)/1 var(--display);text-transform:uppercase}\nli p{margin:0;font-size:16px;line-height:1.6}\n.end{margin:32px 0 0;padding:.25em 12px;background:var(--ink);color:var(--paper);text-align:center;font:400 clamp(44px,10cqi,132px)/.98 var(--display);text-transform:uppercase}\n@container (min-width:700px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}\n</style>"
+   }
+  },
+  {
+   "name": "Bram",
+   "style": "dim, quiet listening room",
+   "view": "You believe the page should feel like the hush before the first note: near-black, warm amber serif, one night at a time with vast space, and a slim dimmer-like scale from tender to fiery to guide the choice.",
+   "look": {
+    "paper": "#0c0908",
+    "panel": "#15100d",
+    "ink": "#f2e3c6",
+    "muted": "#b5a083",
+    "line": "#3b2e22",
+    "main": "#e9a84c",
+    "onMain": "#1b1006",
+    "second": "#8c3a26",
+    "onSecond": "#fcefdc",
+    "display": "Libre Caslon Display",
+    "text": "Alegreya Sans",
+    "radius": "2px"
+   },
+   "shell": ".shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:\"opening\" \"chooser\" \"week\" \"spotlight\" \"compare\" \"planner\" \"visit\";gap:0;padding:0;background:var(--paper)}\n.shell > [data-part=opening]{grid-area:opening}\n.shell > [data-part=chooser]{grid-area:chooser}\n.shell > [data-part=week]{grid-area:week}\n.shell > [data-part=spotlight]{grid-area:spotlight}\n.shell > [data-part=compare]{grid-area:compare}\n.shell > [data-part=planner]{grid-area:planner}\n.shell > [data-part=visit]{grid-area:visit}",
+   "parts": {
+    "opening": "<div class=\"r\"><header class=\"top\"><p class=\"club\"><svg viewBox=\"0 0 24 32\" width=\"20\" height=\"27\" aria-hidden=\"true\"><path d=\"M8 5a4 4 0 0 1 8 0M6 8h12M5 11h14l-2 16H7zM6 30h12\" fill=\"none\" stroke=\"currentColor\"/><ellipse cx=\"12\" cy=\"20\" rx=\"2.5\" ry=\"4.5\"/></svg><span>{{clubName}}</span></p><nav><ul><li data-each=\"item in menu\"><button type=\"button\" data-go=\"{{item.id}}\">{{item.label}}</button></li></ul></nav></header><div class=\"hero\"><p class=\"week\">{{weekLabel}}</p><h1>{{headline}}</h1><p class=\"intro\">{{intro}}</p><div class=\"dim\" aria-hidden=\"true\"><i></i></div></div></div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:20px 20px 88px;background:radial-gradient(ellipse 60% 55% at 50% 62%,color-mix(in srgb,var(--main) 13%,var(--paper)),var(--paper) 100%);color:var(--ink);font:18px/1.6 var(--text);text-align:center}\n.top{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 24px;border-bottom:1px solid var(--line);padding-bottom:14px}\n.club{display:flex;align-items:center;gap:10px;margin:0;font:24px/1.2 var(--display)}\nsvg{color:var(--muted);flex:none}ellipse{fill:var(--main)}\nul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0;padding:0}\nbutton{min-height:44px;padding:6px 14px;background:none;border:1px solid transparent;border-bottom-color:var(--line);border-radius:var(--radius);color:var(--ink);font:16px var(--text);cursor:pointer}\nbutton:hover{border-color:var(--main)}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:3px}\n.hero{max-width:900px;margin:0 auto;padding-top:clamp(64px,13cqi,150px)}\n.week{margin:0;color:var(--muted);letter-spacing:.14em;font-size:15px}\nh1{font:400 clamp(44px,10cqi,116px)/1.02 var(--display);margin:24px 0 28px;text-wrap:balance}\n.intro{max-width:30em;margin:0 auto;color:var(--muted);font-size:20px}\n.dim{width:min(280px,80%);height:2px;margin:56px auto 0;background:linear-gradient(90deg,var(--line),var(--second),var(--main));position:relative}\n.dim i{position:absolute;left:30%;top:-6px;width:14px;height:14px;border-radius:50%;background:var(--main);box-shadow:0 0 28px 8px color-mix(in srgb,var(--main) 35%,transparent)}\n@container (min-width:900px){.top{justify-content:space-between;padding-inline:28px}}\n</style>",
+    "chooser": "<div class=\"r\"><div class=\"in\"><h2>Find your night</h2><p class=\"intro\">{{intro}}</p><ul class=\"moods\" aria-label=\"Mood\"><li data-each=\"m in moods\"><button type=\"button\" data-do=\"setMood\" data-with=\"{{m.id}}\" aria-pressed=\"{{m.isOn}}\" data-class=\"on: m.isOn\"><i aria-hidden=\"true\"></i><span>{{m.label}}</span></button></li></ul><div class=\"ends\" aria-hidden=\"true\"><span>Tender</span><span>Fiery</span></div><ul class=\"budgets\" aria-label=\"Ticket budget\"><li data-each=\"b in budgets\"><button type=\"button\" data-do=\"setBudget\" data-with=\"{{b.id}}\" aria-pressed=\"{{b.isOn}}\" data-class=\"on: b.isOn\">{{b.label}}</button></li></ul><p class=\"result\" aria-live=\"polite\">{{result}}</p><button type=\"button\" class=\"clear\" data-if=\"isFiltered\" data-do=\"clearChoices\">Clear choices</button></div></div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:88px 20px;background:var(--panel);color:var(--ink);font:18px/1.6 var(--text);text-align:center;border-block:1px solid var(--line)}\n.in{max-width:760px;margin:0 auto}\nh2{font:400 clamp(36px,7cqi,64px)/1.1 var(--display);margin:0 0 12px}\n.intro{color:var(--muted);margin:0 0 40px}\nul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center}\nbutton{min-height:44px;cursor:pointer;color:var(--ink);font:17px/1.3 var(--text);border-radius:var(--radius);background:none;border:1px solid var(--line);padding:8px 18px}\nbutton:hover{border-color:var(--main)}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:3px}\n.moods li{flex:1 1 100%;display:flex;justify-content:center}\n.moods li button{width:100%;display:flex;align-items:center;gap:16px;text-align:left;margin-bottom:8px}\n.moods i{flex:none;width:14px;height:14px;border-radius:50%;border:1px solid var(--main);background:color-mix(in srgb,var(--main) 20%,var(--second))}\n.moods li:first-child i{background:none;border-color:var(--muted)}\n.moods li:nth-child(3) i{background:color-mix(in srgb,var(--main) 60%,var(--second))}\n.moods li:nth-child(4) i{background:var(--main)}\n.moods button.on{border-color:var(--main);background:color-mix(in srgb,var(--main) 14%,var(--panel))}\n.moods .on i{box-shadow:0 0 0 4px var(--panel),0 0 0 5px var(--main),0 0 24px 8px color-mix(in srgb,var(--main) 45%,transparent)}\n.ends{display:flex;justify-content:space-between;color:var(--muted);font:italic 16px var(--text);margin:4px 0 40px}\n.budgets{gap:8px}\n.budgets button.on{background:var(--main);color:var(--on-main);border-color:var(--main)}\n.result{font:clamp(24px,4cqi,32px)/1.35 var(--display);margin:40px 0 16px;text-wrap:balance}\n@container (min-width:600px){\n.moods li{flex:1 1 0;min-width:0}\n.moods li:first-child{flex-basis:100%;margin-bottom:28px}\n.moods li:first-child button{width:auto}\n.moods li:not(:first-child){background:linear-gradient(var(--line),var(--line)) 0 14px/100% 2px no-repeat}\n.moods li:not(:first-child) button{flex-direction:column;text-align:center;border-color:transparent;padding:8px;margin:0 6px}\n.moods li:not(:first-child) button span{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:6px}\n.moods li:not(:first-child) button:hover{border-color:var(--line)}\n.moods li:not(:first-child) button.on{border-color:var(--main)}\n}\n</style>",
+    "week": "<div class=\"r\"><h2>This week</h2><p class=\"empty\" data-if=\"isEmpty\">{{emptyText}}</p><ol><li data-each=\"n in nights\" data-class=\"chosen: n.isChosen\"><p class=\"day\">{{n.day}}</p><h3>{{n.act}}</h3><p class=\"style\">{{n.style}}</p><p class=\"meta\"><span>{{n.time}}</span><span>{{n.price}}</span></p><div class=\"acts\"><button type=\"button\" class=\"pick\" data-do=\"pickNight\" data-with=\"{{n.id}}\" aria-pressed=\"{{n.isChosen}}\"><span data-if=\"!n.isChosen\">Look closer</span><span data-if=\"n.isChosen\">In the light</span></button><button type=\"button\" data-do=\"toggleSave\" data-with=\"{{n.id}}\" aria-pressed=\"{{n.isSaved}}\" data-class=\"saved: n.isSaved\"><span data-if=\"!n.isSaved\">Save</span><span data-if=\"n.isSaved\">Saved ✓</span></button></div></li></ol><p class=\"note\">{{note}}</p></div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:96px 20px 64px;background:var(--paper);color:var(--ink);font:18px/1.6 var(--text);text-align:center}\nh2{font:400 clamp(36px,7cqi,64px)/1.1 var(--display);margin:0 0 24px}\nol{list-style:none;margin:0 auto;padding:0;max-width:900px}\nli{padding:64px 12px;border-bottom:1px solid var(--line)}\nli.chosen{background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--main) 15%,var(--paper)),var(--paper) 72%)}\nli::before{content:\"\";display:block;width:8px;height:8px;margin:0 auto 20px;border-radius:50%;background:var(--line)}\nli.chosen::before{background:var(--main);box-shadow:0 0 24px 8px color-mix(in srgb,var(--main) 45%,transparent)}\np{margin:0}\n.day,.note{color:var(--muted)}\n.day{letter-spacing:.08em;font-size:16px}\nh3{font:400 clamp(34px,7cqi,68px)/1.1 var(--display);margin:10px 0;text-wrap:balance}\n.style{font-style:italic;font-size:21px}\n.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;color:var(--muted);margin-top:6px}\n.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}\nbutton{min-height:44px;min-width:128px;padding:8px 20px;border-radius:var(--radius);border:1px solid var(--line);background:none;color:var(--ink);font:17px var(--text);cursor:pointer}\nbutton:hover{border-color:var(--main)}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:3px}\n.pick{border-color:var(--main)}\n.chosen .pick{background:var(--main);color:var(--on-main)}\n.saved{background:var(--second);border-color:var(--second);color:var(--on-second)}\n.empty{max-width:26em;margin:48px auto;font:28px/1.4 var(--display)}\n.note{margin-top:32px;font-size:15px}\n</style>",
+    "spotlight": "<div class=\"r\"><article><p class=\"day\">{{day}}</p><h2>{{act}}</h2><p class=\"sound\">{{sound}}</p><dl><div><dt>On stage</dt><dd>{{lineup}}</dd></div><div><dt>Good for</dt><dd>{{goodFor}}</dd></div><div><dt>Times</dt><dd>{{doors}}</dd></div><div><dt>Ticket</dt><dd>{{price}}</dd></div></dl><button type=\"button\" data-do=\"toggleSave\" aria-pressed=\"{{isSaved}}\" data-class=\"saved: isSaved\">{{saveLabel}}</button></article></div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:120px 20px;background:radial-gradient(ellipse 70% 50% at 50% 0,color-mix(in srgb,var(--main) 22%,var(--panel)),var(--panel) 100%);color:var(--ink);font:18px/1.6 var(--text);text-align:center}\narticle{max-width:880px;margin:0 auto}\n.day{margin:0;color:var(--ink);letter-spacing:.1em}\nh2{font:400 clamp(44px,10cqi,108px)/1.04 var(--display);margin:20px 0 28px;text-wrap:balance}\n.sound{font:italic clamp(22px,3.4cqi,30px)/1.45 var(--text);max-width:24em;margin:0 auto 56px}\ndl{display:grid;grid-template-columns:minmax(0,1fr);margin:0 0 48px;text-align:left}\ndl div{border-top:1px solid var(--line);padding:18px 0}\ndt{color:var(--muted);font-size:15px}\ndd{margin:2px 0 0;font:23px/1.35 var(--display)}\nbutton{min-height:48px;padding:10px 32px;background:var(--main);color:var(--on-main);border:1px solid var(--main);border-radius:var(--radius);font:700 18px var(--text);cursor:pointer}\nbutton.saved{background:var(--second);border-color:var(--second);color:var(--on-second)}\nbutton:hover{box-shadow:0 0 28px color-mix(in srgb,var(--main) 45%,transparent)}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:4px}\n@container (min-width:640px){dl{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}}\n</style>",
+    "compare": "<div class=\"r\"><h2>Your shortlist</h2><p class=\"msg\">{{message}}</p><div class=\"slots\" data-if=\"isEmpty\" aria-hidden=\"true\"><i></i><i></i><i></i></div><ul data-if=\"!isEmpty\"><li data-each=\"x in rows\"><p class=\"day\">{{x.day}}</p><h3>{{x.act}}</h3><div class=\"level\" style=\"--n:{{x.percent}}\"><p class=\"energy\">{{x.energy}}</p><div class=\"track\" aria-hidden=\"true\"><b></b></div><div class=\"ends\"><span>Tender</span><span>Fiery</span></div></div><p class=\"meta\"><span>{{x.time}}</span><span>{{x.price}}</span></p><button type=\"button\" data-do=\"toggleSave\" data-with=\"{{x.id}}\">Remove</button></li></ul></div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:96px 20px;background:var(--paper);color:var(--ink);font:18px/1.6 var(--text);text-align:center}\nh2{font:400 clamp(36px,7cqi,64px)/1.1 var(--display);margin:0 0 12px}\np{margin:0}.msg{color:var(--muted)}\nul,.slots{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1040px;margin:48px auto 0;padding:0;list-style:none}\nli{display:flex;flex-direction:column;gap:12px;padding:32px 24px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}\n.day,.meta,.ends{color:var(--muted)}\nh3{font:400 32px/1.15 var(--display);margin:0;flex:1}\n.energy{font-style:italic;font-size:21px;margin-bottom:12px}\n.track{height:3px;background:var(--line);margin:0 7px}\n.track b{display:block;height:3px;width:calc(var(--n) * 1%);background:linear-gradient(90deg,var(--second),var(--main));position:relative}\n.track b::after{content:\"\";position:absolute;right:-7px;top:-6px;width:14px;height:14px;border-radius:50%;background:var(--main);box-shadow:0 0 22px 6px color-mix(in srgb,var(--main) 40%,transparent)}\n.ends{display:flex;justify-content:space-between;font-size:14px;margin-top:10px}\n.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;border-top:1px solid var(--line);padding-top:12px}\nbutton{min-height:44px;background:none;border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);font:16px var(--text);cursor:pointer}\nbutton:hover{border-color:var(--main)}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:3px}\n.slots i{height:64px;border:1px dashed var(--line);border-radius:var(--radius);background:linear-gradient(var(--line),var(--line)) center/60% 2px no-repeat}\n@container (min-width:740px){ul,.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.slots i{height:160px}}\n</style>",
+    "planner": "<div class=\"r\"><h2>Plan your evening</h2><p class=\"night\">{{nightText}}</p><div class=\"step\"><button type=\"button\" aria-label=\"Remove a guest\" data-if=\"canRemove\" data-do=\"removeGuest\">−</button><button type=\"button\" aria-label=\"Remove a guest\" data-if=\"!canRemove\" disabled>−</button><p aria-live=\"polite\"><strong>{{guests}}</strong><span>Guests</span></p><button type=\"button\" aria-label=\"Add a guest\" data-if=\"canAdd\" data-do=\"addGuest\">+</button><button type=\"button\" aria-label=\"Add a guest\" data-if=\"!canAdd\" disabled>+</button></div><div class=\"lamps\" style=\"--n:{{guests}}\" aria-hidden=\"true\"></div><p class=\"total\">{{total}}</p><p class=\"arrive\">{{arrive}}</p></div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:96px 20px;background:var(--panel);color:var(--ink);font:18px/1.6 var(--text);text-align:center;border-block:1px solid var(--line)}\nh2{font:400 clamp(36px,7cqi,64px)/1.1 var(--display);margin:0 0 12px}\np{margin:0}.night,.arrive{color:var(--muted)}\n.step{display:flex;justify-content:center;align-items:center;gap:clamp(16px,6cqi,56px);margin:40px 0 20px}\n.step p{min-width:96px}\nstrong{display:block;font:400 96px/1 var(--display)}\nspan{color:var(--muted);font-size:15px}\nbutton{width:56px;height:56px;border-radius:var(--radius);border:1px solid var(--main);background:none;color:var(--ink);font:28px var(--text);cursor:pointer}\nbutton:hover{background:color-mix(in srgb,var(--main) 18%,var(--panel))}\nbutton:disabled{border:1px dashed var(--line);color:var(--muted);cursor:default;background:none}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:3px}\n.lamps{width:calc(var(--n) * 24px);max-width:100%;min-height:24px;margin:0 auto 40px;background:radial-gradient(circle,var(--main) 0 4px,color-mix(in srgb,var(--main) 30%,transparent) 5px,transparent 11px) 0 0/24px 24px}\n.total{font:400 clamp(30px,6cqi,52px)/1.2 var(--display);border-top:1px solid var(--line);max-width:560px;margin:0 auto 8px;padding-top:32px}\n</style>",
+    "visit": "<div class=\"r\"><h2>Good to know</h2><ul><li data-each=\"t in tips\"><h3>{{t.heading}}</h3><p>{{t.words}}</p></li></ul><div class=\"dim\" aria-hidden=\"true\"></div><p class=\"closing\">{{closing}}</p></div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:96px 20px 120px;background:var(--paper);color:var(--ink);font:18px/1.6 var(--text);text-align:center}\nh2{font:400 clamp(36px,7cqi,64px)/1.1 var(--display);margin:0 0 48px}\nul{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:0 64px;max-width:860px;margin:0 auto;padding:0;text-align:left}\nli{border-top:1px solid var(--line);padding:28px 0}\nh3{font:400 27px/1.25 var(--display);margin:0 0 8px}\nli p{margin:0;color:var(--muted)}\n.dim{width:160px;height:2px;margin:72px auto 32px;background:linear-gradient(90deg,transparent,var(--main),transparent);box-shadow:0 0 30px 6px color-mix(in srgb,var(--main) 25%,transparent)}\n.closing{font:400 clamp(34px,7cqi,64px)/1.2 var(--display);margin:0;text-wrap:balance}\n@container (min-width:640px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}\n</style>"
+   }
+  },
+  {
+   "name": "Kiko",
+   "style": "dense transit-style timetable",
+   "view": "You believe picking a night is comparing, so the whole week sits on one bright white grid: days as columns, set times as solid colour bars on a clock axis, tight grotesk type, square edges and nothing hidden behind a tap.",
+   "look": {
+    "paper": "#ffffff",
+    "panel": "#f1f2f4",
+    "ink": "#0e1013",
+    "muted": "#4c515a",
+    "line": "#c5c9d0",
+    "main": "#1a3ccc",
+    "onMain": "#ffffff",
+    "second": "#ffc61a",
+    "onSecond": "#111214",
+    "display": "Libre Franklin",
+    "text": "Barlow",
+    "radius": "0px"
+   },
+   "shell": ".shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:\"opening\" \"chooser\" \"week\" \"spotlight\" \"compare\" \"planner\" \"visit\";gap:0;padding:0;background:var(--paper)}\n.shell>[data-part=opening]{grid-area:opening}\n.shell>[data-part=chooser]{grid-area:chooser}\n.shell>[data-part=week]{grid-area:week}\n.shell>[data-part=spotlight]{grid-area:spotlight}\n.shell>[data-part=compare]{grid-area:compare}\n.shell>[data-part=planner]{grid-area:planner}\n.shell>[data-part=visit]{grid-area:visit}",
+   "parts": {
+    "opening": "<header class=\"r\">\n<div class=\"top\"><b>{{clubName}}</b><span>{{weekLabel}}</span></div>\n<div class=\"hero\"><h1>{{headline}}</h1><p>{{intro}}</p></div>\n<nav aria-label=\"Sections\"><ul><li data-each=\"m in menu\"><button data-go=\"{{m.id}}\"><i></i>{{m.label}}</button></li></ul></nav>\n</header>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;background:var(--paper);color:var(--ink);font-family:var(--text)}\n.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:stretch;gap:8px;border-bottom:3px solid var(--ink);padding-bottom:12px}\n.top b{font:900 22px/1.1 var(--display);letter-spacing:-.03em;align-self:center}\n.top span{background:var(--second);color:var(--on-second);padding:6px 12px;font-weight:700;font-size:16px}\n.hero{display:grid;gap:16px;padding:28px 0}\nh1{margin:0;font:900 clamp(40px,8cqi,88px)/.94 var(--display);letter-spacing:-.045em;text-wrap:balance}\np{margin:0;font-size:18px;line-height:1.45;color:var(--muted);max-width:40ch}\nul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}\nli{display:grid}\nbutton{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:10px;align-content:start;min-height:52px;padding:0 8px 10px 0;font:700 16px/1.2 var(--text)}\ni{display:block;height:14px;background:linear-gradient(var(--main),var(--main)) 0 50%/100% 6px no-repeat;position:relative}\ni:before{content:\"\";position:absolute;left:0;top:0;width:8px;height:8px;background:var(--paper);border:3px solid var(--ink)}\nbutton:hover{background:var(--panel)}\nbutton:hover i:before{background:var(--second)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:2px}\n@container (min-width:800px){.r>.hero{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:end;gap:40px;padding:44px 24px 36px}.r>.top,.r>nav{margin:0 24px}.r>.top{padding-top:4px}}\n</style>",
+    "chooser": "<section class=\"r\">\n<div class=\"head\"><h2>Find your night</h2><p>{{intro}}</p></div>\n<div class=\"set\"><h3>Mood</h3><ul><li data-each=\"m in moods\"><button data-do=\"setMood\" data-with=\"{{m.id}}\" data-class=\"on: m.isOn\" aria-pressed=\"{{m.isOn}}\">{{m.label}}</button></li></ul></div>\n<div class=\"set\"><h3>Budget</h3><ul><li data-each=\"b in budgets\"><button data-do=\"setBudget\" data-with=\"{{b.id}}\" data-class=\"on: b.isOn\" aria-pressed=\"{{b.isOn}}\">{{b.label}}</button></li></ul></div>\n<div class=\"res\"><p role=\"status\">{{result}}</p><button data-if=\"isFiltered\" data-do=\"clearChoices\">Clear choices</button></div>\n</section>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:24px 16px;background:var(--panel);color:var(--ink);font-family:var(--text);display:grid;gap:16px;align-content:start}\nh2{margin:0 0 4px;font:900 28px/1.05 var(--display);letter-spacing:-.035em}\np{margin:0;font-size:16px;line-height:1.4}\n.head p{color:var(--muted)}\n.set{display:grid;gap:6px}\nh3{margin:0;font:700 14px var(--text);color:var(--muted)}\nul{list-style:none;margin:0;padding:2px 0 0 2px;display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}\nli{display:grid;margin:-2px 0 0 -2px}\nbutton{font:700 16px/1.2 var(--text);min-height:46px;padding:8px 12px;border:2px solid var(--ink);border-radius:var(--radius);background:var(--paper);color:var(--ink);cursor:pointer}\nbutton:hover{box-shadow:inset 0 -5px var(--second)}\nbutton.on{background:var(--ink);color:var(--paper);box-shadow:inset 0 -6px var(--second)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:2px;position:relative}\n.res{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-left:10px solid var(--main);background:var(--paper);padding:10px 14px;min-height:64px}\n.res p{font-weight:700;font-size:18px;flex:1 1 220px}\n@container (min-width:800px){.r>*{margin:0 24px}.set{grid-template-columns:90px minmax(0,1fr);align-items:center}}\n</style>",
+    "week": "<section class=\"r\">\n<div class=\"head\"><h2>This week</h2><p>{{note}}</p></div>\n<p class=\"empty\" data-if=\"isEmpty\">{{emptyText}}</p>\n<div class=\"g\" data-if=\"!isEmpty\">\n<div class=\"axis\" aria-hidden=\"true\"><span>6 pm</span><span>7 pm</span><span>8 pm</span><span>9 pm</span><span>10 pm</span><span>11 pm</span></div>\n<ul><li data-each=\"n in nights\" data-class=\"on: n.isChosen; saved: n.isSaved\">\n<h3>{{n.day}}</h3>\n<div class=\"info\"><strong>{{n.act}}</strong><span>{{n.style}}</span><em>{{n.price}}</em></div>\n<div class=\"track\" data-t=\"{{n.time}}\"><div class=\"bar\"><time>{{n.time}}</time></div></div>\n<div class=\"acts\"><button data-do=\"pickNight\" data-with=\"{{n.id}}\" aria-label=\"Details for {{n.act}}\">Details</button><button class=\"sv\" data-do=\"toggleSave\" data-with=\"{{n.id}}\" aria-pressed=\"{{n.isSaved}}\"><span data-if=\"!n.isSaved\">Save</span><span data-if=\"n.isSaved\">Saved</span></button></div>\n</li></ul>\n</div>\n</section>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:32px 16px;background:var(--paper);color:var(--ink);font-family:var(--text)}\n.head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;border-bottom:6px solid var(--ink);padding-bottom:10px}\nh2{margin:0;font:900 clamp(34px,6cqi,56px)/1 var(--display);letter-spacing:-.045em}\np{margin:0;color:var(--muted);font-size:15px}\n.empty{padding:32px 0;font-size:20px;color:var(--ink)}\nul{list-style:none;margin:0;padding:0}\nli{border-bottom:2px solid var(--ink);padding:0 0 14px;display:grid;gap:10px}\nh3{margin:0;padding:8px 10px;font:800 15px/1.2 var(--display);letter-spacing:-.02em;border-bottom:1px solid var(--line)}\n.on h3{background:var(--ink);color:var(--paper)}\n.info{display:grid;gap:4px;align-content:start;padding:0 10px}\nstrong{font:900 21px/1.05 var(--display);letter-spacing:-.035em}\n.info span{color:var(--muted);font-size:15px;line-height:1.25}\nem{font-style:normal;font-weight:700;font-size:16px}\n.track{--r:0;padding-left:min(calc(var(--r) * 100% / 12),100% - 90px);background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100% / 6));display:flex;flex-direction:column}\n.bar{flex:1;background:var(--main);color:var(--on-main);padding:7px 8px;min-height:36px;box-sizing:border-box}\n.on .bar{background:var(--second);color:var(--on-second)}\ntime{font:800 16px/1.2 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}\n[data-t^=\"6:30\"]{--r:1}[data-t^=\"7:00\"]{--r:2}[data-t^=\"7:30\"]{--r:3}[data-t^=\"8:00\"]{--r:4}[data-t^=\"8:30\"]{--r:5}[data-t^=\"9:00\"]{--r:6}[data-t^=\"9:30\"]{--r:7}[data-t^=\"10:00\"]{--r:8}[data-t^=\"10:30\"]{--r:9}[data-t^=\"11:00\"]{--r:10}[data-t^=\"11:30\"]{--r:11}\n.acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px}\nbutton{flex:1 1 66px;min-height:42px;font:700 15px var(--text);border:2px solid var(--ink);border-radius:var(--radius);background:var(--paper);color:var(--ink);cursor:pointer;padding:6px 8px}\nbutton:hover{box-shadow:inset 0 -5px var(--second)}\n.saved .sv{background:var(--ink);color:var(--paper);box-shadow:inset 0 -5px var(--second)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:2px}\n.axis{display:none}\n@container (min-width:860px){\n.r>*{margin-left:24px;margin-right:24px}\n.g{display:grid;grid-template-columns:48px;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;grid-template-rows:auto auto auto auto;row-gap:12px}\nul{display:contents}\nli{grid-row:1/span 4;grid-template-rows:subgrid;border-left:1px solid var(--line);gap:0}\nh3{border-bottom:2px solid var(--ink);padding-top:12px}\n.track{padding:calc(var(--r) * 28px) 4px 0;background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 56px);min-height:336px;box-sizing:border-box}\n.bar{min-height:56px}\n.axis{display:grid;grid-column:1;grid-row:3;grid-template-rows:repeat(6,56px);align-content:start;font:700 13px var(--text);color:var(--muted)}\n.axis span{border-top:1px solid var(--ink);padding-top:2px}\n}\n</style>",
+    "spotlight": "<article class=\"r\">\n<div class=\"head\"><span class=\"day\">{{day}}</span><h2>{{act}}</h2><p>{{sound}}</p></div>\n<dl>\n<div><dt>On stage</dt><dd>{{lineup}}</dd></div>\n<div><dt>Good for</dt><dd>{{goodFor}}</dd></div>\n<div><dt>Times</dt><dd>{{doors}}</dd></div>\n<div><dt>Ticket</dt><dd>{{price}}</dd></div>\n</dl>\n<button data-do=\"toggleSave\" data-class=\"on: isSaved\" aria-pressed=\"{{isSaved}}\">{{saveLabel}}</button>\n</article>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:24px 16px;background:var(--main);color:var(--on-main);font-family:var(--text);display:grid;gap:20px;align-content:start}\n.head{display:grid;gap:10px;justify-items:start;align-content:start}\n.day{background:var(--second);color:var(--on-second);font-weight:700;padding:5px 10px;font-size:16px}\nh2{margin:0;font:900 clamp(36px,7cqi,68px)/.95 var(--display);letter-spacing:-.045em;text-wrap:balance}\np{margin:0;font-size:20px;line-height:1.35}\ndl{margin:0;background:var(--paper);color:var(--ink);padding:0 16px}\ndl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}\ndl div:last-child{border:0}\ndt{color:var(--muted);font-size:14px;font-weight:700;padding-top:2px}\ndd{margin:0;font-size:18px;font-weight:600;line-height:1.3}\nbutton{min-height:52px;font:800 17px var(--display);border:2px solid var(--on-second);border-radius:var(--radius);background:var(--second);color:var(--on-second);cursor:pointer;padding:10px 24px}\nbutton:hover{box-shadow:inset 0 -6px color-mix(in srgb,var(--on-second) 30%,transparent)}\nbutton.on{background:var(--paper);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 -6px var(--second)}\nbutton:focus-visible{outline:3px solid var(--on-main);outline-offset:3px}\n@container (min-width:800px){.r{padding:44px 40px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px}.head{grid-column:1;grid-row:1}dl{grid-column:2;grid-row:1/span 2}button{grid-column:1;justify-self:start;align-self:end}}\n</style>",
+    "compare": "<section class=\"r\">\n<h2>Your shortlist</h2>\n<p>{{message}}</p>\n<div class=\"slots\" data-if=\"isEmpty\" aria-hidden=\"true\"><i>1</i><i>2</i><i>3</i></div>\n<ul data-if=\"!isEmpty\"><li data-each=\"x in rows\">\n<div class=\"who\"><span>{{x.day}}</span><h3>{{x.act}}</h3></div>\n<div><small>Starts, on a 6 pm to midnight scale</small><div class=\"track\" data-t=\"{{x.time}}\"><time>{{x.time}}</time></div></div>\n<div style=\"--n:{{x.percent}}\"><small>Energy</small><b>{{x.energy}}</b><div class=\"meter\"><i></i></div></div>\n<div><small>Ticket</small><b>{{x.price}}</b></div>\n<button data-do=\"toggleSave\" data-with=\"{{x.id}}\" aria-label=\"Remove {{x.act}}\">Remove</button>\n</li></ul>\n</section>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:32px 16px;background:var(--paper);color:var(--ink);font-family:var(--text)}\nh2{margin:0;font:900 clamp(32px,5cqi,48px)/1 var(--display);letter-spacing:-.045em;border-bottom:6px solid var(--ink);padding-bottom:10px}\np{margin:12px 0;font-size:17px;color:var(--muted)}\n.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n.slots i{font:900 32px var(--display);font-style:normal;color:var(--muted);border:2px dashed var(--line);padding:18px 12px}\nul{list-style:none;margin:0;padding:0;display:grid;gap:20px}\nli{display:grid;gap:14px;align-content:start;border-top:3px solid var(--ink);padding-top:10px}\n.who span{font-weight:700;font-size:15px;color:var(--muted)}\nh3{margin:2px 0 0;font:900 24px/1.05 var(--display);letter-spacing:-.035em}\nsmall{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}\nb{font-size:18px}\n.track{--r:0;background:var(--panel);padding-left:min(calc(var(--r) * 100% / 12),100% - 90px)}\ntime{display:block;background:var(--main);color:var(--on-main);font:800 16px/1.2 var(--display);padding:8px}\n[data-t^=\"6:30\"]{--r:1}[data-t^=\"7:00\"]{--r:2}[data-t^=\"7:30\"]{--r:3}[data-t^=\"8:00\"]{--r:4}[data-t^=\"8:30\"]{--r:5}[data-t^=\"9:00\"]{--r:6}[data-t^=\"9:30\"]{--r:7}[data-t^=\"10:00\"]{--r:8}[data-t^=\"10:30\"]{--r:9}[data-t^=\"11:00\"]{--r:10}[data-t^=\"11:30\"]{--r:11}\n.meter{height:16px;background:var(--panel);border:2px solid var(--ink);margin-top:6px}\n.meter i{display:block;height:100%;width:calc(var(--n) * 1%);background:var(--second)}\nbutton{min-height:42px;font:700 15px var(--text);border:2px solid var(--ink);border-radius:var(--radius);background:var(--paper);color:var(--ink);cursor:pointer}\nbutton:hover{background:var(--ink);color:var(--paper)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:2px}\n@container (min-width:720px){.r>*{margin-left:24px;margin-right:24px}ul{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,auto);row-gap:0}li{grid-row:span 5;grid-template-rows:subgrid}}\n</style>",
+    "planner": "<section class=\"r\">\n<div class=\"head\"><h2>Plan your evening</h2><p class=\"night\">{{nightText}}</p><p>{{arrive}}</p></div>\n<div class=\"calc\">\n<div class=\"step\"><button data-do=\"removeGuest\" data-if=\"canRemove\" aria-label=\"Remove a guest\">−</button><span class=\"off\" data-if=\"!canRemove\" aria-hidden=\"true\">−</span><div class=\"n\" aria-live=\"polite\"><b>{{guests}}</b><small>Guests</small></div><button data-do=\"addGuest\" data-if=\"canAdd\" aria-label=\"Add a guest\">+</button><span class=\"off\" data-if=\"!canAdd\" aria-hidden=\"true\">+</span></div>\n<div class=\"seats\" style=\"--n:{{guests}}\" aria-hidden=\"true\"><i></i></div>\n<p class=\"total\">{{total}}</p>\n</div>\n</section>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:32px 16px;background:var(--panel);color:var(--ink);font-family:var(--text);display:grid;gap:20px;align-content:start}\nh2{margin:0 0 12px;font:900 clamp(32px,5cqi,48px)/1 var(--display);letter-spacing:-.045em}\np{margin:6px 0;font-size:18px;line-height:1.35;color:var(--muted)}\n.night{color:var(--ink);font-weight:700;font-size:21px}\n.calc{background:var(--paper);border:2px solid var(--ink);padding:16px;display:grid;gap:16px}\n.step{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center;text-align:center}\nbutton,.off{display:grid;place-items:center;height:56px;width:56px;padding:0;font:700 30px var(--text);border:2px solid var(--ink);border-radius:var(--radius);background:var(--paper);color:var(--ink);box-sizing:border-box}\nbutton{cursor:pointer;box-shadow:inset 0 -5px var(--second)}\nbutton:hover{background:var(--ink);color:var(--paper)}\n.off{border:2px dashed var(--line);color:var(--muted)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:2px}\n.n b{display:block;font:900 56px/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}\nsmall{font-size:14px;color:var(--muted)}\n.seats{height:28px}\n.seats i{display:block;height:100%;max-width:100%;width:calc(var(--n) * 28px);background:repeating-linear-gradient(90deg,var(--main) 0 22px,transparent 22px 28px)}\n.total{margin:0;border-top:6px solid var(--ink);padding-top:10px;color:var(--ink);font:900 clamp(24px,4cqi,36px)/1.1 var(--display);letter-spacing:-.035em}\n@container (min-width:760px){.r{padding:40px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px}}\n</style>",
+    "visit": "<footer class=\"r\">\n<h2>Good to know</h2>\n<ul><li data-each=\"t in tips\"><h3>{{t.heading}}</h3><p>{{t.words}}</p></li></ul>\n<div class=\"end\">{{closing}}</div>\n</footer>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:32px 16px;background:var(--paper);color:var(--ink);font-family:var(--text)}\nh2{margin:0 0 16px;font:900 clamp(32px,5cqi,48px)/1 var(--display);letter-spacing:-.045em}\nul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));row-gap:24px}\nli{border-top:6px solid var(--main);padding:12px 20px 0 0;position:relative}\nli:before{content:\"\";position:absolute;left:0;top:-10px;width:8px;height:8px;border:3px solid var(--ink);background:var(--paper)}\nh3{margin:4px 0 6px;font:800 20px/1.15 var(--display);letter-spacing:-.025em}\np{margin:0;font-size:16px;line-height:1.45;color:var(--muted)}\n.end{margin-top:32px;background:var(--ink);color:var(--paper);padding:24px 16px;font:900 clamp(26px,5cqi,48px)/1.05 var(--display);letter-spacing:-.04em}\n@container (min-width:800px){.r{padding:44px 40px}}\n@container (min-width:1040px){ul{grid-template-columns:repeat(4,minmax(0,1fr))}}\n</style>"
+   }
+  }
+ ]
+}

@@ -10,10 +10,10 @@ const PLANNER: Author = { id: '', name: '', role: 'agent', pigment: 3 };
 const NARROWEST_PAGE = 720, SMALLEST = 0.32, LEAST_ROOM = 260, BELOW = 28;
 
 /** Shrinks the drawing until all of it is on screen, so nobody misses the part being drawn. */
-function fitToScreen(paper: HTMLElement, page: HTMLElement) {
+function fitToScreen(paper: HTMLElement, page: HTMLElement, given?: number) {
   const width = Math.max(paper.clientWidth, NARROWEST_PAGE);
   page.style.width = `${width}px`;
-  const room = Math.max(LEAST_ROOM, window.innerHeight - (paper.getBoundingClientRect().top + window.scrollY) - BELOW);
+  const room = given ?? Math.max(LEAST_ROOM, window.innerHeight - (paper.getBoundingClientRect().top + window.scrollY) - BELOW);
   const scale = Math.min(paper.clientWidth / width, Math.max(SMALLEST, room / Math.max(1, page.offsetHeight)));
   page.style.transform = `translateX(${(paper.clientWidth - width * scale) / 2}px) scale(${scale})`;
   paper.style.height = `${page.offsetHeight * scale}px`;
@@ -27,15 +27,15 @@ function placeOn(page: HTMLElement, mark: HTMLElement) {
 }
 
 /** The app taking shape as it's being planned. Each panel, line and button appears when it's really been written. */
-export function PlanSketch({ writing, isOver }: { writing: string; isOver: boolean }) {
+export function PlanSketch({ writing, isOver, room }: { writing: string; isOver: boolean; /** How tall it may be, when it isn't at the top of its page. */ room?: number }) {
   const sketch = useMemo(() => readSketch(writing), [writing]);
   const paper = useRef<HTMLDivElement>(null), page = useRef<HTMLDivElement>(null), quill = useRef<HTMLDivElement>(null), seen = useRef(new WeakSet<Element>());
   useLayoutEffect(() => {
-    const fit = () => fitToScreen(paper.current!, page.current!);
+    const fit = () => fitToScreen(paper.current!, page.current!, room);
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, [sketch]);
+  }, [sketch, room]);
   useEffect(() => {
     const fresh = [...page.current!.querySelectorAll<HTMLElement>('[data-ink]')].filter(mark => !seen.current.has(mark));
     for (const mark of fresh) seen.current.add(mark);

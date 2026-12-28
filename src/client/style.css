@@ -153,17 +153,6 @@ a.ghost { display: inline-flex; align-items: center; color: inherit; }
 .live { min-height: 100dvh; display: grid; justify-items: center; align-content: start; }
 
 /* The first screen. */
-.first { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); gap: 24px; padding: 0 20px 20px 44px; align-items: center; }
-.hello { display: grid; gap: 18px; }
-.hello h2 { font-size: 46px; line-height: 1.04; text-wrap: balance; }
-.hello p { font-size: 20px; }
-.hello form { display: flex; gap: 8px; }
-.hello input { flex: 1; min-width: 0; max-width: 220px; font: inherit; color: inherit; min-height: 48px; padding: 0 12px; border: 2px solid var(--muted); border-radius: 5px; background: var(--ink2); }
-.hello input::placeholder { color: var(--muted); opacity: 1; }
-.hello .go { min-height: 48px; }
-.sample .stage { height: max(420px, calc(100dvh - 300px)); }
-.sample .now { padding: 0; }
-.sample .now p { min-height: 66px; }
 
 /* The page pulled apart. */
 .stack:focus-visible { outline-offset: -3px; }
@@ -219,11 +208,6 @@ a.ghost { display: inline-flex; align-items: center; color: inherit; }
 @media (max-width: 1000px) { .stage { height: clamp(440px, 64dvh, 620px); } }
 @media (max-width: 700px) { .wide-only { display: none; } .bar-below { gap: 2px; } .bar-below > button { padding: 0 11px; } .track { margin: 0 12px; } .canvas { margin-top: 12px; } .bar { padding: 8px 12px; } .hint, .join { padding-inline: 14px; } }
 @media (max-width: 1000px) {
-  .first { grid-template-columns: minmax(0, 1fr); padding: 0 16px 20px; gap: 6px; }
-  .hello { gap: 9px; }
-  .hello h2 { font-size: 29px; padding-top: 4px; }
-  .hello p { font-size: 17px; }
-  .sample .stage { height: 400px; }
 }
 @media (max-width: 700px) {
   .page-actions { order: 1; } .page-actions .go { padding: 0 13px; } .page-actions .ghost { padding: 0 10px; }
