@@ -24,6 +24,26 @@ export const LIMITS = {
   /** The shortest time between two recorded changes. */
   recordingGapMs: 1_000,
   messageLength: 64_000,
+  /** What one designed app may hold. */
+  app: {
+    parts: 8,
+    actionsPerPart: 12,
+    fieldsPerPart: 40,
+    programLength: 24_000,
+    partLength: 12_000,
+    shellLength: 4_000,
+    /** How deep one part's elements may nest. */
+    depth: 24,
+    /** What the program may hand back, as text. */
+    stateLength: 200_000,
+    listLength: 100,
+    textLength: 4_000,
+    /** Elements drawn in one part, so nested lists can't grow without end. */
+    drawnPerPart: 3_000,
+    /** How long the program gets to start, and then to answer each action, before it's stopped. */
+    startMs: 5_000,
+    answerMs: 1_500,
+  },
 } as const;
 
 const STALL = { name: 18, about: 64 };

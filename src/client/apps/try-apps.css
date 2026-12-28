@@ -1,0 +1,16 @@
+:root { color-scheme: dark; }
+body { margin: 0; background: #111920; color: #f6eedd; font: 17px/1.5 'Alegreya Sans', sans-serif; }
+header, .row, nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+header { gap: 24px; padding: 14px 20px; border-bottom: 1px solid #2d3b45; }
+h1 { margin: 0; font-size: 22px; }
+p { margin: 0 0 8px; }
+[role='status'] { min-height: 1.5em; color: #f0c366; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; padding: 16px 20px; }
+aside { position: sticky; top: 16px; align-self: start; display: grid; gap: 10px; }
+label { display: grid; gap: 4px; }
+button, select { min-height: 42px; padding: 0 14px; border: 1px solid #3b4a54; border-radius: 6px; background: #1c2a34; color: inherit; font: inherit; cursor: pointer; }
+[aria-pressed='true'] { background: #f6eedd; color: #111920; }
+:focus-visible { outline: 3px solid #e8b54a; outline-offset: 2px; }
+.app-frame { overflow: hidden; }
+.app-frame iframe { display: block; border: 0; border-radius: 6px; transform-origin: 0 0; }
+@media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } aside { position: static; order: -1; } }

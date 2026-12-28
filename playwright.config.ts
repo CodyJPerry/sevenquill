@@ -7,5 +7,11 @@ const site = process.env.SITE;
 export default defineConfig({
   testDir: 'tests/browser',
   use: { baseURL: site ?? `http://localhost:${PORT}`, actionTimeout: 5_000 },
+  projects: [
+    { name: 'chromium' },
+    // Each browser seals a frame in its own way, so the escape tests run in all three.
+    { name: 'firefox', testMatch: 'sealed-frame.spec.ts', use: { browserName: 'firefox' } },
+    { name: 'webkit', testMatch: 'sealed-frame.spec.ts', use: { browserName: 'webkit' } },
+  ],
   webServer: site ? undefined : { command: `npm run dev -- --port ${PORT} --strictPort`, port: PORT, timeout: 60_000 },
 });
