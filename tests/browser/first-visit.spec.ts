@@ -51,8 +51,8 @@ for (const viewport of [{ width: 390, height: 780 }, { width: 1360, height: 850 
     await page.setViewportSize(viewport);
     await page.goto('/');
     await opening(page).getByRole('button', { name: 'Pause' }).click();
-    // It may have been changing already, so this settles on someone first.
-    const starting = 'Odette';
+    // It may have been changing already. Odette is in front until that ends, so this waits for someone who can only be there once it has.
+    const starting = 'Mallow';
     await designer(page, starting).click();
     await wears(page, starting);
     await opening(page).getByRole('button', { name: /^Keep / }).first().click();
