@@ -17,7 +17,7 @@ class FakeSocket {
   answer(message: ServerMessage) { this.onmessage!({ data: JSON.stringify(message) }); }
 }
 
-const me = { id: 'ana', name: 'Ana', pigment: 0 };
+const me = { id: 'ana', name: 'Ana', pigment: 0, role: 'person' as const };
 const setTitle = (value: string) => ({ type: 'set', section: 'header', field: 'title', value }) as const;
 
 beforeEach(() => {
@@ -34,7 +34,7 @@ function connect() {
   connection.start();
   const socket = FakeSocket.latest;
   socket.onopen!();
-  socket.answer({ kind: 'welcome', you: me, authors: [me] });
+  socket.answer({ kind: 'welcome', you: me, authors: [me], published: null });
   socket.answer({ kind: 'ready' });
   const sentTitles = () => socket.sent.flatMap(message => (message.kind === 'change' && message.draft.type === 'set' ? [message.draft.value] : []));
   const lastRef = () => (socket.sent.at(-1) as { ref: string }).ref;

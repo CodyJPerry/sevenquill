@@ -5,7 +5,7 @@ import type { ChangeDraft } from '../../src/shared/changes';
 import { MemoryStorage, pause, TestServer, until } from './helpers';
 
 // Three simulated people edit far faster than real ones, so only this file raises the rate limit.
-const server = new TestServer(8791, 100_000);
+const server = new TestServer(8791, { CHANGES_PER_MINUTE: 100_000 });
 beforeAll(() => server.start(), 60_000);
 afterAll(() => server.remove());
 

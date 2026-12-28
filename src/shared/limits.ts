@@ -11,6 +11,14 @@ export const LIMITS = {
   cursorsPerSecond: 10,
   /** What the server passes on. Slightly higher, because network delays can bunch messages together. */
   cursorsPerSecondAccepted: 15,
+  /** After this long without typing, someone with a line open no longer counts as writing. */
+  writingIdleMs: 60_000,
+  /** A page and its public page are deleted after this long without a change. */
+  pageLifetimeMs: 30 * 24 * 60 * 60 * 1000,
+  /** The shortest time between two publishes of one page. */
+  publishGapMs: 2_000,
+  /** The shortest time between two recorded changes. */
+  recordingGapMs: 1_000,
   messageLength: 64_000,
 } as const;
 

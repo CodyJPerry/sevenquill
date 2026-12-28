@@ -1,6 +1,6 @@
 # Sevenquill
 
-A live web page editor where each person's changes stay on their own layer.
+A live web page editor where each person's or AI agent's changes stay on their own sheet. Pull the page apart to see whose work is whose, take anyone's off, replay how it was made, and publish only what you can see.
 
 ## Run it
 
@@ -11,9 +11,21 @@ npm install
 npm run dev
 ```
 
-Open the address it prints, start a page, then open its link in a second browser.
+Open the address it prints and choose **Start writing**. **Invite** copies a link to open in a second browser.
 
-To try the layer switches, run `npm run sample` in a second terminal while the app is running.
+To try a page with every kind of change, run `npm run sample` in a second terminal while the app is running.
+
+## Let Claude Code join a page
+
+Needs Claude Code. With a page open, copy its editing link and run:
+
+```bash
+npm run connect -- <editing link>
+```
+
+Then start a new `claude` session in this folder and ask it to read the page. Its edits appear live on a sheet labeled "AI". There is no AI key here: Claude Code brings its own. To disconnect, run `claude mcp remove --scope local sevenquill`.
+
+Any program with an editing link could join as a person instead, so the label relies on the connector being honest.
 
 ## Check it
 
@@ -29,6 +41,7 @@ npm run check                                  # types, unit, sync and browser t
 | `src/shared/` | The page, the change format, limits and layer rules. No React or network code. |
 | `src/server/` | The Worker and the page room (a Cloudflare Durable Object) |
 | `src/client/` | The browser app. `sync.ts` handles the connection and knows nothing about React. |
-| `tests/` | Unit, sync and two-browser tests |
+| `connector/` | Lets Claude Code join a page, through the same connection code as a browser |
+| `tests/` | Unit, sync and browser tests |
 
-See `docs/layer-rules.md` for how layers behave, and `docs/keep-or-rewrite.md` for what came from the prototype and why.
+See `docs/release-notes.md` for limits, costs and what hasn't been tested, `docs/layer-rules.md` for how layers behave, and `docs/keep-or-rewrite.md` for what came from the prototype and why.

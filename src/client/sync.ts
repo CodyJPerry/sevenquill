@@ -1,11 +1,13 @@
 import type { Author, Change, ChangeDraft, UnsentChange } from '../shared/changes';
 import { checkDraft, originalKinds } from '../shared/check-change';
 import { LIMITS } from '../shared/limits';
-import { CLOSE_CODES, PING, PONG, type ClientMessage, type CursorSpot, type ServerMessage } from '../shared/messages';
+import { CLOSE_CODES, PING, PONG, type ClientMessage, type CursorSpot, type LineSpot, type NextRecorded, type Published, type ServerMessage } from '../shared/messages';
 import { loadToken, loadUnsent, removeUnsent, saveToken, saveUnsent, type BrowserStorage, type SavedChange } from './saved-work';
 
 export type Status = 'connecting' | 'live' | 'offline' | 'busy' | 'missing';
 export type Notice = { id: string; reason: string; text: string | null };
+
+export type Publishing = { state: 'idle' | 'done' } | { state: 'sending'; seqs: number[] } | { state: 'failed'; reason: string };
 
 export type PageState = {
   status: Status;
@@ -18,6 +20,14 @@ export type PageState = {
   /** My own changes that aren't confirmed yet, oldest first. */
   unsent: UnsentChange[];
   cursors: Record<string, CursorSpot>;
+  /** The line each other person has open, by author. */
+  writing: Record<string, LineSpot>;
+  /** What's on the public page, if anything has been published. */
+  published: Published | null;
+  /** How my last request to publish is going. */
+  publishing: Publishing;
+  /** What the recorded people do next. Null on a page without them, or once they've finished. */
+  nextRecorded: NextRecorded | null;
   joinProblem: string | null;
   notices: Notice[];
 };
@@ -38,7 +48,7 @@ const CURSOR_GAP_MS = 1000 / LIMITS.cursorsPerSecond;
  * I made them, even when the rate limit asks one of them to wait.
  */
 export class PageConnection {
-  private state: PageState = { status: 'connecting', loaded: false, me: null, authors: [], stored: [], unsent: [], cursors: {}, joinProblem: null, notices: [] };
+  private state: PageState = { status: 'connecting', loaded: false, me: null, authors: [], stored: [], unsent: [], cursors: {}, writing: {}, published: null, publishing: { state: 'idle' }, nextRecorded: null, joinProblem: null, notices: [] };
   private readonly listeners = new Set<() => void>();
   private readonly storedBySeq = new Map<number, Change>();
   private saved: SavedChange[];
@@ -47,6 +57,7 @@ export class PageConnection {
   private ready = false;
   private awaiting: string | null = null;
   private wantedName: string | null = null;
+  private joinsAsAgent = false;
   private failures = 0;
   private lastHeard = 0;
   private retryTimer?: ReturnType<typeof setTimeout>;
@@ -55,6 +66,8 @@ export class PageConnection {
   private cursorTimer?: ReturnType<typeof setTimeout>;
   private nextSpot: CursorSpot | null = null;
   private lastCursorAt = 0;
+  private myLine: LineSpot | null = null;
+  private idleTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private readonly options: Options) {
     this.saved = loadUnsent(options.storage, options.pageId);
@@ -76,8 +89,9 @@ export class PageConnection {
   stop() {
     this.running = false;
     clearTimeout(this.retryTimer);
+    clearTimeout(this.idleTimer);
     this.dropSocket();
-    if (this.state.status !== 'missing') this.update({ status: 'offline', cursors: {} });
+    if (this.state.status !== 'missing') this.update({ status: 'offline', cursors: {}, writing: {} });
   }
 
   /** Skips the wait before the next try, for when the network comes back. */
@@ -85,10 +99,11 @@ export class PageConnection {
     if (this.running && !this.socket && this.state.status !== 'missing') this.connect();
   }
 
-  join(name: string) {
+  join(name: string, isAgent = false) {
     this.wantedName = name;
+    this.joinsAsAgent = isAgent;
     this.update({ joinProblem: null });
-    if (this.ready) this.send({ kind: 'join', name });
+    if (this.ready) this.sendJoin();
   }
 
   /** Shows a finished change at once, saves it in this browser and sends it when possible. */
@@ -111,6 +126,35 @@ export class PageConnection {
       this.lastCursorAt = Date.now();
       if (this.ready && this.state.me) this.send({ kind: 'cursor', spot: this.nextSpot });
     }, wait);
+  }
+
+  /** Tells others which line I have open. Called again with each letter, so stepping away for a minute clears it. */
+  setWriting(line: LineSpot | null) {
+    clearTimeout(this.idleTimer);
+    if (line) this.idleTimer = setTimeout(() => this.setWriting(null), LIMITS.writingIdleMs);
+    if (line?.section === this.myLine?.section && line?.field === this.myLine?.field) return;
+    this.myLine = line;
+    this.sendWriting();
+  }
+
+  /** Puts exactly these stored changes on the public page. */
+  publish(seqs: number[]) {
+    if (!this.ready || this.state.publishing.state === 'sending') return;
+    this.update({ publishing: { state: 'sending', seqs } });
+    this.send({ kind: 'publish', seqs });
+  }
+
+  /** Asks the recorded people for their next change. */
+  playNext() {
+    if (this.ready) this.send({ kind: 'play' });
+  }
+
+  private sendJoin() {
+    this.send({ kind: 'join', name: this.wantedName!, ...(this.joinsAsAgent && { agent: true }) });
+  }
+
+  private sendWriting() {
+    if (this.ready && this.state.me) this.send({ kind: 'writing', line: this.myLine });
   }
 
   dismissNotice(id: string) {
@@ -147,7 +191,7 @@ export class PageConnection {
     this.dropSocket();
     if (code === CLOSE_CODES.pageMissing) return this.update({ status: 'missing' });
     const busy = code === CLOSE_CODES.pageBusy;
-    this.update({ status: busy ? 'busy' : 'offline', cursors: {}, loaded: this.state.loaded || busy });
+    this.update({ status: busy ? 'busy' : 'offline', cursors: {}, writing: {}, loaded: this.state.loaded || busy });
     if (!this.running) return;
     const backoff = Math.min(FIRST_RETRY_MS * 2 ** this.failures++, LONGEST_RETRY_MS);
     const wait = busy ? BUSY_RETRY_MS : backoff * (0.75 + Math.random() / 2);
@@ -169,14 +213,15 @@ export class PageConnection {
   private receive(message: ServerMessage) {
     switch (message.kind) {
       case 'welcome':
-        return this.update({ me: message.you, authors: message.authors });
+        return this.update({ me: message.you, authors: message.authors, published: message.published, publishing: this.publishingAfterReconnect(message.published) });
       case 'changes':
         return this.receiveChanges(message.changes);
       case 'ready':
         this.ready = true;
         this.failures = 0;
         this.update({ status: 'live', loaded: true });
-        if (!this.state.me && this.wantedName) this.send({ kind: 'join', name: this.wantedName });
+        if (!this.state.me && this.wantedName) this.sendJoin();
+        if (this.myLine) this.sendWriting();
         return this.sendNext();
       case 'joined':
         saveToken(this.options.storage, this.options.pageId, message.token);
@@ -190,11 +235,30 @@ export class PageConnection {
         return this.update({ authors: [...this.state.authors, message.author] });
       case 'refused':
         return this.receiveRefusal(message.ref, message.reason, message.retryAfterMs);
+      case 'published':
+        return this.update({ published: message.published, publishing: message.published.author === this.state.me?.id && this.state.publishing.state === 'sending' ? { state: 'done' } : this.state.publishing });
+      case 'publish-refused':
+        return this.update({ publishing: { state: 'failed', reason: message.reason } });
+      case 'recording':
+        return this.update({ nextRecorded: message.next });
       case 'cursor': {
         const { [message.author]: _old, ...others } = this.state.cursors;
         return this.update({ cursors: message.spot ? { ...others, [message.author]: message.spot } : others });
       }
+      case 'writing': {
+        const { [message.author]: _old, ...others } = this.state.writing;
+        return this.update({ writing: message.line ? { ...others, [message.author]: message.line } : others });
+      }
     }
+  }
+
+  /** If the connection dropped before the answer came, what's live now is the answer. */
+  private publishingAfterReconnect(published: Published | null): Publishing {
+    const { publishing } = this.state;
+    if (publishing.state !== 'sending') return publishing;
+    const wanted = [...publishing.seqs].sort((a, b) => a - b).join();
+    if (published && published.seqs.join() === wanted) return { state: 'done' };
+    return { state: 'failed', reason: 'The connection dropped, so the live page hasn’t changed. Try again.' };
   }
 
   private receiveChanges(changes: Change[]) {

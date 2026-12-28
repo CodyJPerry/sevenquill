@@ -1,6 +1,8 @@
 # How layers work
 
-The page is never saved as a finished thing. It is rebuilt each time from three inputs: the original page, the list of changes in order, and your switches. That is why any layer can come out at any time.
+The app calls each person's layer a **sheet**.
+
+The page is never saved as a finished thing. It is rebuilt each time from three inputs: the original page, the list of changes in order, and your switches. That is why any sheet can come out at any time.
 
 ## What happens to a change
 
@@ -10,7 +12,7 @@ Every switched-on change is exactly one of these:
 | --- | --- | --- |
 | **Showing** | You can see its effect | The latest edit to the title |
 | **Covered** | A later change took its place | An earlier edit to the title, or an edit to a section someone then removed |
-| **Waiting** | Its section isn't on the page | An edit to Ana's note while Ana's layer is off |
+| **Waiting** | Its section isn't on the page | An edit to Ana's note while Ana's sheet is off |
 
 Covered and waiting changes always name the change responsible.
 
@@ -26,7 +28,11 @@ Covered and waiting changes always name the change responsible.
 
 - **A covered move can still matter.** If someone placed a note under a section before that section moved again, the note stays where it was put. Changes apply in order, as they happened.
 - **Two people remove the same section.** The first removal shows and the second waits for it. Switch the first off and the second takes over.
-- **Editing while your own layer is off** switches your layer back on. Otherwise your text would vanish as you finished typing.
+- **Editing while your own sheet is off** switches your sheet back on. Otherwise your text would vanish as you finished typing.
+
+## Publishing
+
+Publishing saves the list of changes that were showing when the dialog opened, plus the ones they cover. Everything else stays in the draft with its reason. The list is fixed while the dialog is open, so a change that arrives meanwhile can't slip in.
 
 ## What this design costs
 

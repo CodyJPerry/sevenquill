@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { BrowserStorage } from '../../src/client/saved-work';
 import { PageConnection } from '../../src/client/sync';
-import type { ServerMessage } from '../../src/shared/messages';
+import type { PublicContent, ServerMessage } from '../../src/shared/messages';
 
 export const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -21,11 +21,11 @@ export class TestServer {
   private process?: ChildProcess;
   private readonly storage = mkdtempSync(join(tmpdir(), 'sevenquill-sync-'));
 
-  constructor(private readonly port: number, private readonly changesPerMinute?: number) {}
+  constructor(private readonly port: number, private readonly settings: Record<string, number> = {}) {}
 
   async start() {
     const args = ['wrangler', 'dev', '--config', 'tests/sync/wrangler.jsonc', '--port', String(this.port), '--inspector-port', String(this.port + 100), '--persist-to', this.storage];
-    if (this.changesPerMinute) args.push('--var', `CHANGES_PER_MINUTE:${this.changesPerMinute}`);
+    for (const [name, value] of Object.entries(this.settings)) args.push('--var', `${name}:${value}`);
     let output = '';
     this.process = spawn('npx', args, { detached: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
     this.process.stdout!.on('data', data => (output += data));
@@ -57,8 +57,14 @@ export class TestServer {
     rmSync(this.storage, { recursive: true, force: true });
   }
 
-  async createPage(): Promise<string> {
-    const response = await fetch(`http://localhost:${this.port}/api/pages`, { method: 'POST' });
+  /** The public page's content, or null when nothing is published there. */
+  async livePage(publicId: string): Promise<PublicContent | null> {
+    const response = await fetch(`http://localhost:${this.port}/api/live/${publicId}`);
+    return response.ok ? ((await response.json()) as PublicContent) : null;
+  }
+
+  async createPage(withRecording = false): Promise<string> {
+    const response = await fetch(`http://localhost:${this.port}/api/pages${withRecording ? '?recorded' : ''}`, { method: 'POST' });
     return ((await response.json()) as { pageId: string }).pageId;
   }
 

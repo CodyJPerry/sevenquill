@@ -1,4 +1,4 @@
-// Makes a page with three people's changes of every kind, for trying the layer switches.
+// Makes a page with three people's changes of every kind, for trying the switches.
 // Start the app with `npm run dev`, then run `npm run sample`, or add another address after `--`.
 import { runnerImport } from 'vite';
 

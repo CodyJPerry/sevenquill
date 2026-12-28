@@ -135,3 +135,26 @@ test('cursors reach others, are not stored, and disappear when someone leaves', 
   ana.socket.close();
   expect((await ben.socket.next('cursor')).spot).toBeNull();
 });
+
+test('everyone learns who has a line open, even someone who arrives later', async () => {
+  const pageId = await server.createPage();
+  const ana = await openAs(pageId, 'Ana');
+  const ben = await openAs(pageId, 'Ben');
+  const line = { section: 'header', field: 'title' };
+  await ana.socket.send({ kind: 'writing', line: { ...line, text: 'half a wo' } });
+  expect(await ben.socket.next('writing')).toEqual({ kind: 'writing', author: ana.you.id, line });
+  const late = await open(pageId);
+  expect(await late.socket.next('writing')).toEqual({ kind: 'writing', author: ana.you.id, line });
+  ana.socket.close();
+  expect((await ben.socket.next('writing')).line).toBeNull();
+});
+
+test('two people with the same name can be told apart', async () => {
+  const pageId = await server.createPage();
+  const names = [];
+  for (const name of ['Ana', 'ana', 'Ana']) names.push((await openAs(pageId, name)).you.name);
+  expect(names).toEqual(['Ana', 'ana 2', 'Ana 3']);
+  const long = 'x'.repeat(LIMITS.nameLength);
+  await openAs(pageId, long);
+  expect((await openAs(pageId, long)).you.name.length).toBeLessThanOrEqual(LIMITS.nameLength);
+});
