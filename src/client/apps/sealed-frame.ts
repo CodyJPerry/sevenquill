@@ -20,8 +20,10 @@ export class SealedFrame {
   }
 
   wear(mix: Mix) { this.mix = mix; if (this.isReady) this.sendMix(mix); }
-  setState(state: AppState) { this.state = state; if (this.isReady) this.send({ type: 'state', state }); }
-  reset() { this.state = null; if (this.isReady) this.send({ type: 'reset' }); }
+  /** Moves the app to where it is somewhere else. */
+  setState(state: AppState) { if (state === this.state) return; this.state = state; if (this.isReady) this.send({ type: 'state', state }); }
+  /** False if the frame isn't ready to start over yet. */
+  reset(): boolean { if (!this.isReady) return false; this.state = null; this.send({ type: 'reset' }); return true; }
   /** Only the latest matters, so nothing is kept for a frame that isn't ready. */
   show(doing: Doing) { if (this.isReady) this.send({ type: 'doing', part: doing.part, step: doing.step, text: doing.text }); }
   close() { removeEventListener('message', this.listen); }

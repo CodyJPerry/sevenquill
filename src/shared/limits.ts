@@ -37,8 +37,8 @@ export const LIMITS = {
     depth: 24,
     /** What the program may hand back, as text. */
     stateLength: 200_000,
-    /** The end of what a designer is writing, shown while they write it. */
-    doingLength: 600,
+    /** What someone has written of one thing so far. It has to fit a whole plan, so everyone can watch it take shape. */
+    doingLength: 60_000,
     listLength: 100,
     textLength: 4_000,
     /** Elements drawn in one part, so nested lists can't grow without end. */

@@ -51,16 +51,17 @@ test('a team is met, swapped and designs one working app, and one failing stops 
   const guest = await (await browser.newContext()).newPage();
   await guest.goto(await build(page));
   await expect(guest.getByRole('heading', { name: 'Clay Days' })).toBeVisible();
-  await expect(guest.getByRole('status')).toHaveText('2 of 3 designers finished. 1 stopped early.', { timeout: 40_000 });
+  await expect(guest.getByRole('banner').getByRole('status')).toHaveText('2 of 3 designers finished. 1 stopped early.', { timeout: 40_000 });
   await expect(page.getByText('Faye lost the thread.')).toBeVisible();
   // Ada's heading was cut off, so it was sent back. Cleo's first try named whoever is signed in.
   await expect(appOf(guest, 'Ada').getByRole('heading')).toHaveText('Ada fixed it');
   await expect(appOf(guest, 'Cleo').getByRole('heading')).toHaveText('Cleo says hello');
-  await expect(designOf(guest, 'Ada')).toContainText('Finished');
+  await expect(designOf(guest, 'Ada').locator('.app-progress')).toHaveCount(0);
   await noViolations(guest);
   await noViolations(page);
 
   await guest.getByRole('button', { name: 'Open Ada’s design' }).click();
+  await guest.getByRole('button', { name: 'Use it', exact: true }).click();
   await appOf(guest, 'Ada').getByRole('button', { name: 'Center it' }).click();
   await expect(appOf(guest, 'Ada').getByText('1 left')).toBeVisible();
   await guest.getByRole('button', { name: 'Start over' }).click();
@@ -86,16 +87,17 @@ test('a guest watches the plan and each part being written, and Stop stops every
   const watched: string[] = [];
   guest.on('websocket', socket => socket.on('framereceived', ({ payload }) => watched.push(String(payload))));
   await guest.goto(await build(page));
-  await expect(guest.locator('.app-planning pre')).toContainText('"Clay Days"');
+  await expect(guest.getByLabel('The plan')).toContainText('To do');
+  // A button turns gold once its code is written.
+  await expect(guest.getByText('2 of 2 buttons have their code.')).toBeVisible();
   const ada = designOf(guest, 'Ada');
-  // The part's place shows the real writing until the part itself arrives.
-  await expect(appOf(guest, 'Ada').locator('[data-part="top"] pre')).toContainText('class="box"', { timeout: 15_000 });
+  await expect(ada.getByLabel('0 of 2 parts made')).toBeVisible({ timeout: 15_000 });
   await expect(ada).toContainText('Designing Today');
   await expect(ada.getByLabel('1 of 2 parts made')).toBeVisible();
   await expect(appOf(guest, 'Ada').getByText('Saturday')).toBeVisible();
   expect(await guest.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.getByRole('button', { name: 'Stop everyone' }).click();
-  await expect(guest.getByRole('status')).toHaveText('0 of 3 designers finished. 3 stopped early.');
+  await expect(guest.getByRole('banner').getByRole('status')).toHaveText('0 of 3 designers finished. 3 stopped early.');
   await expect(page.getByRole('button', { name: 'New app' })).toBeVisible();
   expect(watched.join()).not.toMatch(/quimby/i);
 });

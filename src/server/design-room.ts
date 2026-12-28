@@ -8,7 +8,7 @@ const readAs = (role: 'agent' | 'person', draft: MixDraft | null, reason: string
 
 /** One room per web page made of blocks. Designers fill their own sheets, and everyone else builds one shared page from them. */
 export class DesignRoom extends TeamRoom<MixDraft> {
-  protected override readonly cannotJoin = 'This page was made before mixing worked. Build a new one to mix it.';
+  protected override readonly cannotJoin: string = 'This page was made before mixing worked. Build a new one to mix it.';
 
   protected override checkTeamDraft(raw: unknown) {
     return readAs('agent', checkAgentDraft(raw), 'Designers can only add complete blocks and looks from the catalog.');

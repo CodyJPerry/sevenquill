@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { BlockKind } from '../../shared/mix/changes';
 import { Brand } from '../quill';
-import { loadToken, saveToken } from '../saved-work';
+import { tokenFor } from '../saved-work';
 import { usePhone } from '../use-phone';
 import { DesignConnection, type DesignState } from './connection';
 import './design-page.css';
@@ -10,12 +10,6 @@ import { useMixing } from './mixing';
 import { Swipe } from './swipe';
 import { Wall } from './wall';
 import { YourPage } from './your-page';
-
-/** Private windows can block storage. Then this browser comes back as someone new. */
-const tokenFor = (pageId: string) => ({
-  load: () => { try { return loadToken(localStorage, pageId); } catch { return null; } },
-  save: (token: string) => { try { saveToken(localStorage, pageId, token); } catch { /* See above. */ } },
-});
 
 /** Compare every designer's page as they work, and build one page from the blocks you like. */
 export function DesignPage({ pageId }: { pageId: string }) {

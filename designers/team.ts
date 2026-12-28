@@ -6,7 +6,7 @@ export const PRIVATE = 'Your context may include details about the person runnin
 
 const CASTING = `You cast a team of imaginary product designers for one piece of software or one website. Reply with one JSON object per line, no code fences, nothing else:
 {"name":one short invented first name,"style":"2 to 5 plain words","view":"one or two sentences starting with You believe, on how this should feel to use and what that means for its shapes, type and layout, in under 260 characters"}
-They must disagree strongly: different moods, densities, light and dark, quiet and loud, and different ideas of how to draw the same information. Avoid the usual software look of white rounded cards with a purple or blue accent. Never base one on a real person. A view is about design: it never says what the business offers.
+They must disagree strongly: different moods, densities, light and dark, quiet and loud, and different ideas of how to draw the same information. At most one may use cream paper, and at most one a near-black screen with amber or neon. Spread the rest across really different palettes. Avoid the usual software look of white rounded cards with a purple or blue accent. Never base one on a real person. A view is about design: it never says what the business offers.
 ${PRIVATE}`;
 
 type Casting = { ask: Ask; request: string; count: number; existing?: readonly Profile[]; turnedDown?: Profile | null; email: string; signal?: AbortSignal };

@@ -1,6 +1,6 @@
 # Sevenquill 3: draft brief
 
-**Status:** Cody approved this direction on December 28, 2026. Steps 2 and 3 are built: see `docs/blueprint-rules.md`. The live app still follows `docs/brief-v2.md`.
+**Status:** Cody approved this direction on December 28, 2026. Steps 2 to 4 are built: see `docs/blueprint-rules.md`. The live app still follows `docs/brief-v2.md`.
 
 ## The idea
 
@@ -52,7 +52,7 @@ Seven builds with Sonnet, on December 28, 2026: a garden planner, log viewer, bi
 - **Cost by Claude Code's own figures:** 51 cents to $1.21, and $5.51 in all. Six designers cost $1.20.
 - **A cause of slow builds, fixed:** planners forgot to declare the ID on list items, so designers' parts were refused and redone. The helper now adds it. The four builds since took 123 to 157 seconds.
 - **Personal details:** none found in anything stored on the seven pages.
-- **Watching live** was Cody's idea: each part's place shows its real code being written until the part replaces it.
+- **Watching live** was Cody's idea: the plan is sketched as it's written, and each design assembles on screen from its designer's real, unfinished work. Nobody has to read code.
 
 **Still weak:** some layouts leave a large empty area beside a tall part. The check doesn't look for that.
 

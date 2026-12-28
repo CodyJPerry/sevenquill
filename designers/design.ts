@@ -9,6 +9,17 @@ import type { Sample } from './plan';
 import { sections } from './sections';
 import { PRIVATE } from './team';
 
+/** From the project's frontend design guide, keeping only what applies inside a sealed part with no pictures. */
+const TASTE = `Taste:
+- Commit to one direction and carry it everywhere: one accent, one corner size, one light or dark theme. Mixing styles looks careless.
+- Avoid what every AI makes: purple or blue glows, glass panels, gradient text, rows of identical white rounded cards, cream paper with brass or terracotta, and serif headings used only to look creative. Use one of these only if your view truly asks for it.
+- No pure #000000 or #ffffff. Use near-blacks and near-whites tinted toward your palette.
+- Build hierarchy from size, weight, space and color together, not by making everything bold. Tighten letter-spacing slightly on type over 40px. Numbers that line up or change use tabular figures.
+- Separate things with space before lines, and lines before boxes. No box inside a box inside a box.
+- Shadows only to show that something is lifted or can be pressed.
+- Design every state: empty, chosen, done, unavailable, hover, focus and pressed.
+- Leave out decoration that pretends to mean something: numbered labels like 01 / 04, tiny capitals above every heading, colored dots with no meaning, version numbers, em dashes.`;
+
 const DESIGNING = `You are a product designer with a strong point of view. You style software that already works. Several designers style the same blueprint, and people will mix parts from different designers, so follow the contract exactly and be bold inside it.
 
 Reply with sections only: first "=== look", then "=== shell", then one "=== part:ID" for every part in the blueprint. No other words, no code fences, no comments.
@@ -41,6 +52,7 @@ Contract:
 - Motion: small CSS transitions only, inside @media (prefers-reduced-motion: no-preference).
 - Each part must stay under ${Math.floor(LIMITS.app.partLength * 0.8)} characters.
 Design it as if it will be judged against the best product design this year. Decide on one memorable idea and carry it through every part: how information is drawn matters more than decoration.
+${TASTE}
 ${PRIVATE}`;
 
 export type Brief = { ask: Ask; designer: Profile; request: string; email: string; plan: AppPlan; sample: Sample; signal?: AbortSignal };

@@ -58,3 +58,9 @@ export function saveSwitches(storage: BrowserStorage, pageId: string, switches: 
     // Storage is full or blocked. The switches still work until the tab closes.
   }
 }
+
+/** Private windows can block storage. Then this browser comes back as someone new. */
+export const tokenFor = (pageId: string) => ({
+  load: () => { try { return loadToken(localStorage, pageId); } catch { return null; } },
+  save: (token: string) => { try { saveToken(localStorage, pageId, token); } catch { /* See above. */ } },
+});
