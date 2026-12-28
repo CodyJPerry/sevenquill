@@ -1,14 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage } from 'node:http';
 import { extname, join } from 'node:path';
-import { LIMITS } from '../src/shared/limits';
-import { REQUEST_LENGTH, tidy } from '../src/shared/mix/designers';
+import { checkProfile, REQUEST_LENGTH, tidy } from '../src/shared/mix/designers';
 import { askClaude, signedInEmail } from './claude';
+import { Measurer } from './measure';
 import { Problem, Studio } from './studio';
-import { readCandidate, spreadLooks } from './team';
 
 const PORT = Number(process.env.PORT ?? 5220);
-const TEAM_SIZES = [3, 6, 12];
+const TEAM_SIZES = [3, 6];
 const LONGEST_BODY = 60_000;
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 const HEADERS = {
@@ -29,7 +28,7 @@ if (!site) {
 }
 const email = signedInEmail();
 if (!email) console.warn('Claude Code didn’t say who is signed in, so pages can’t be checked for your name.');
-const studio = new Studio(site, askClaude, email);
+const studio = new Studio(site, askClaude, email, new Measurer(site));
 
 /** Plain http is only for this computer, because the team key travels over this connection. */
 function readSite(address: string): string | null {
@@ -49,23 +48,22 @@ async function readBody(request: IncomingMessage): Promise<Record<string, unknow
 }
 
 function readRequest(raw: unknown): string {
-  if (typeof raw !== 'string' || !raw.trim() || raw.length > REQUEST_LENGTH) throw new Problem(`Describe your page in up to ${REQUEST_LENGTH} characters.`);
+  if (typeof raw !== 'string' || !raw.trim() || raw.length > REQUEST_LENGTH) throw new Problem(`Describe it in up to ${REQUEST_LENGTH} characters.`);
   return tidy(raw, REQUEST_LENGTH);
 }
 
 async function act(path: string, body: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
-  const team = (Array.isArray(body.team) ? body.team : []).slice(0, LIMITS.designersPerPage).map(readCandidate).filter(designer => designer !== null);
+  const team = (Array.isArray(body.team) ? body.team : []).slice(0, Math.max(...TEAM_SIZES)).map(checkProfile).filter(designer => designer !== null);
   if (path === '/team') {
     const count = team.length ? 1 : Number(body.count);
-    if (!team.length && !TEAM_SIZES.includes(count)) throw new Problem('Choose 3, 6 or 12 designers.');
-    return { team: await studio.cast(readRequest(body.request), count, team, readCandidate(body.turnedDown), signal) };
+    if (!team.length && !TEAM_SIZES.includes(count)) throw new Problem('Choose 3 or 6 designers.');
+    return { team: await studio.cast(readRequest(body.request), count, team, checkProfile(body.turnedDown), signal) };
   }
   if (path === '/build') {
     if (!team.length) throw new Problem('There is no team yet.');
-    return { link: await studio.build(readRequest(body.request), spreadLooks(team)) };
+    return { link: await studio.build(readRequest(body.request), team) };
   }
-  if (path === '/change') studio.change(String(body.designer), readRequest(body.wish));
-  else studio.stop();
+  studio.stop();
   return studio.state();
 }
 
@@ -76,7 +74,7 @@ const server = createServer(async (request, response) => {
   const { pathname } = new URL(request.url ?? '/', 'http://localhost');
   if (request.method === 'POST') {
     if (request.headers.origin !== `http://${request.headers.host}`) return json({ problem: 'Not allowed.' }, 403);
-    if (!['/team', '/build', '/change', '/stop'].includes(pathname)) return json(null, 404);
+    if (!['/team', '/build', '/stop'].includes(pathname)) return json(null, 404);
     const left = new AbortController();
     response.on('close', () => left.abort());
     try {
@@ -98,4 +96,4 @@ server.on('error', (error: NodeJS.ErrnoException) => {
   process.exit(1);
 });
 server.listen(PORT, '127.0.0.1', () => console.log(`Open http://localhost:${PORT} to choose your designers.\nTheir pages go to ${site}`));
-for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => { studio.close(); process.exit(0); });
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => void studio.close().finally(() => process.exit(0)));

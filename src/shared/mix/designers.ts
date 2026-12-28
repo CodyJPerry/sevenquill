@@ -2,8 +2,14 @@
 export type Profile = { name: string; style: string; view: string };
 export type Designer = Profile & { id: string };
 
-/** How a designer's work is going. `stopped` covers both failing and being cut off. */
-export type Progress = 'waiting' | 'working' | 'done' | 'stopped';
+/**
+ * How a designer's work is going. `stopped` covers both failing and being cut off.
+ * Only apps are measured: `flawed` means some parts didn't pass even after a repair, and `unchecked` that nobody could measure them.
+ */
+export type Progress = 'waiting' | 'working' | 'checking' | 'done' | 'flawed' | 'unchecked' | 'stopped';
+const PROGRESS: readonly unknown[] = ['waiting', 'working', 'checking', 'done', 'flawed', 'unchecked', 'stopped'] satisfies Progress[];
+export const isProgress = (value: unknown): value is Progress => PROGRESS.includes(value);
+export const isUnfinished = (progress: Progress) => progress === 'waiting' || progress === 'working' || progress === 'checking';
 
 export const PROFILE_LENGTHS = { name: 16, style: 60, view: 320 } as const;
 export const REQUEST_LENGTH = 600;

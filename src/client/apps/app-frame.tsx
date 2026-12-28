@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Doing } from '../../shared/blueprint/changes';
 import type { FromFrame, Mix } from '../../shared/blueprint/frame-messages';
 import { type App, SealedFrame } from './sealed-frame';
 
 const FIRST_HEIGHT = 800;
 
 /** A working app in its sealed frame, drawn at one width and shrunk to fit. */
-export function AppFrame({ app, mix, width, title, resets, onMessage }: { app: App; mix: Mix; width: number; title: string; /** Counts up each time the app should start over. */ resets: number; onMessage: (message: FromFrame) => void }) {
+export function AppFrame({ app, mix, width, title, resets, doing, onMessage }: { app: App; mix: Mix; width: number; title: string; /** Counts up each time the app should start over. */ resets: number; /** What its designer is doing, while they're still at it. */ doing?: Doing; onMessage: (message: FromFrame) => void }) {
   const box = useRef<HTMLDivElement>(null), element = useRef<HTMLIFrameElement>(null), sealed = useRef<SealedFrame | null>(null);
   const [height, setHeight] = useState(FIRST_HEIGHT), [room, setRoom] = useState(width);
   const scale = Math.min(1, room / width);
@@ -21,6 +22,7 @@ export function AppFrame({ app, mix, width, title, resets, onMessage }: { app: A
     return () => frame.close();
   }, [app]);
   useEffect(() => sealed.current?.wear(mix), [app, mix]);
+  useEffect(() => { if (doing) sealed.current?.show(doing); }, [doing]);
   useEffect(() => { if (resets) sealed.current?.reset(); }, [resets]);
   useEffect(() => {
     const watch = new ResizeObserver(([entry]) => setRoom(entry!.contentRect.width));

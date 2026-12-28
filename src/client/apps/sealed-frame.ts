@@ -1,5 +1,6 @@
 import type { Blueprint } from '../../shared/blueprint/blueprint';
 import type { FontName } from '../../shared/blueprint/design';
+import type { Doing } from '../../shared/blueprint/changes';
 import { type AppState, type FromFrame, type Mix, readFromFrame, type ToFrame } from '../../shared/blueprint/frame-messages';
 import { fontFiles } from './app-fonts';
 
@@ -21,6 +22,8 @@ export class SealedFrame {
   wear(mix: Mix) { this.mix = mix; if (this.isReady) this.sendMix(mix); }
   setState(state: AppState) { this.state = state; if (this.isReady) this.send({ type: 'state', state }); }
   reset() { this.state = null; if (this.isReady) this.send({ type: 'reset' }); }
+  /** Only the latest matters, so nothing is kept for a frame that isn't ready. */
+  show(doing: Doing) { if (this.isReady) this.send({ type: 'doing', part: doing.part, step: doing.step, text: doing.text }); }
   close() { removeEventListener('message', this.listen); }
 
   /** The frame has no address of its own to name, so this goes to whatever is in it. Nothing private is ever sent. */

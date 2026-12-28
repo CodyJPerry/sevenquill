@@ -3,38 +3,29 @@ import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-export type Ask = (question: { system: string; input: string; onLine: (line: unknown) => void; signal?: AbortSignal }) => Promise<{ cost: number }>;
+export type Question = { system: string; input: string; /** Gets everything written so far, each time there's more. */ onText?: (text: string) => void; signal?: AbortSignal };
+export type Ask = (question: Question) => Promise<{ text: string; cost: number }>;
 
-const LONGEST_MS = 120_000;
+const MODEL = 'sonnet';
+const LONGEST_MS = 300_000;
 
-/**
- * Asks headless Claude Code, on the plan of whoever is signed in here. It gets no tools, settings, plugins or saved session,
- * so all it can do is write. Calls onLine with each JSON line as soon as it's complete, or null for one that can't be read.
- */
-export const askClaude: Ask = ({ system, input, onLine, signal }) => {
+/** Asks headless Claude Code, on the plan of whoever is signed in here. It gets no tools, settings, plugins or saved session, so all it can do is write. */
+export const askClaude: Ask = ({ system, input, onText, signal }) => {
   // An empty folder, so it finds no project files or instructions.
   const cwd = join(tmpdir(), 'sevenquill-designers');
   mkdirSync(cwd, { recursive: true });
-  const args = ['-p', '--model', 'haiku', '--effort', 'low', '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence', '--system-prompt', system, '--output-format', 'stream-json', '--include-partial-messages', '--verbose'];
+  const args = ['-p', '--model', MODEL, '--effort', 'low', '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence', '--system-prompt', system, '--output-format', 'stream-json', '--include-partial-messages', '--verbose'];
   const timeUp = AbortSignal.timeout(LONGEST_MS);
   return new Promise((resolve, reject) => {
     const child = spawn('claude', args, { cwd, stdio: ['pipe', 'pipe', 'pipe'], signal: signal ? AbortSignal.any([signal, timeUp]) : timeUp });
-    let events = '', text = '', errors = '', cost = 0, heardAnything = false;
+    let events = '', text = '', errors = '', cost = 0;
     let failure: string | null = null;
-    const take = (line: string) => {
-      if (!line.trim().startsWith('{')) return;
-      heardAnything = true;
-      let parsed: unknown = null;
-      try { parsed = JSON.parse(line); } catch { /* A broken line counts as an unusable one. */ }
-      onLine(parsed);
-    };
     const readEvent = (raw: string) => {
       let event;
       try { event = JSON.parse(raw); } catch { return; }
       if (event.type === 'stream_event' && event.event?.delta?.type === 'text_delta') {
-        const lines = (text + event.event.delta.text).split('\n');
-        text = lines.pop()!;
-        lines.forEach(take);
+        text += event.event.delta.text;
+        onText?.(text);
       }
       if (event.type === 'result') {
         cost = Number(event.total_cost_usd ?? 0);
@@ -50,13 +41,12 @@ export const askClaude: Ask = ({ system, input, onLine, signal }) => {
     child.stdin.on('error', () => {});
     child.on('error', (error: NodeJS.ErrnoException) => {
       if (error.code === 'ENOENT') return reject(new Error('Claude Code wasn’t found on this computer.'));
-      reject(timeUp.aborted ? new Error('Claude Code took too long.') : error);
+      reject(timeUp.aborted ? new Error('Claude Code took too long.') : signal?.aborted ? new Error('Stopped.') : error);
     });
     child.on('close', () => {
       readEvent(events);
-      take(text);
-      if (failure || !heardAnything) reject(new Error(failure ?? (errors.trim().slice(0, 300) || 'Nothing usable came back.')));
-      else resolve({ cost });
+      if (failure || !text.trim()) reject(new Error(failure ?? (errors.trim().slice(0, 300) || 'Nothing usable came back.')));
+      else resolve({ text, cost });
     });
     child.stdin.end(input);
   });

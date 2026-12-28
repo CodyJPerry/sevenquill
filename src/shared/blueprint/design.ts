@@ -4,7 +4,9 @@ import { type Element, type Markup, type Node, readMarkup, Refused, type Text } 
 import { shellProblems, styleProblems } from './styles';
 
 /** The typefaces we carry ourselves, so a design never loads one from elsewhere. */
-export const FONTS = ['Alegreya Sans', 'Bagel Fat One', 'Barlow', 'Dela Gothic One', 'Familjen Grotesk', 'Figtree', 'Gloock', 'Grenze', 'Grenze Gotisch', 'IBM Plex Sans', 'Karla', 'League Gothic', 'Libre Caslon Display', 'Libre Franklin', 'Nunito Sans', 'Young Serif'] as const;
+export const FONTS = ['Alegreya Sans', 'Bagel Fat One', 'Barlow', 'Dela Gothic One', 'DM Mono', 'Familjen Grotesk', 'Figtree', 'Gloock', 'Grenze', 'Grenze Gotisch', 'IBM Plex Sans', 'JetBrains Mono', 'Karla', 'League Gothic', 'Libre Caslon Display', 'Libre Franklin', 'Nunito Sans', 'Space Mono', 'Young Serif'] as const;
+/** Where each typeface's package keeps its files. */
+export const fontFolder = (name: FontName): string => name.toLowerCase().replaceAll(' ', '-');
 export type FontName = (typeof FONTS)[number];
 const COLORS = ['paper', 'panel', 'ink', 'muted', 'line', 'main', 'onMain', 'second', 'onSecond'] as const;
 /** One designer's colors and type. Every part takes its own from these names, so any part can wear any look. */

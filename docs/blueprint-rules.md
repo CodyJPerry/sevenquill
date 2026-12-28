@@ -47,3 +47,16 @@ The page fetches fonts and hands them to the frame, because the frame can't load
 - Very heavy styles could make a page slow. Sizes are limited, but drawing time isn't.
 - The rules can't tell whether a design is readable or cut off. That's a separate check, in the next step.
 - The page room doesn't use these rules yet. It starts when teams build from a blueprint.
+
+## What a page made by a team accepts
+
+- **One plan, once.** The blueprint and program can't be replaced after they're stored.
+- **The room checks everything again,** even from the team's own helper: the plan, and every look, arrangement and part.
+- **Only the team key can design.** The room decides which designer a change belongs to, and refuses one that isn't on that team.
+- **A repair is a newer version.** The first version stays stored.
+- **Half-written code is only passed along.** It's shown as plain text, never run and never stored.
+- **The room never runs the program.** The helper tries it first in a hidden browser, inside the same sealed frame visitors use.
+
+## How a design is measured
+
+The helper opens each part alone in the sealed frame, at every width it could be given, before and after each action, in every teammate's look. It looks for text or controls that are cut off, overlapping, split mid-word, hard to read, or that make the page scroll sideways. A part with problems goes back once, and the version with fewer problems is kept. The page says when a design still has problems or couldn't be checked.

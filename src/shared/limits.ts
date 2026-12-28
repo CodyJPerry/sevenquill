@@ -29,6 +29,7 @@ export const LIMITS = {
     parts: 8,
     actionsPerPart: 12,
     fieldsPerPart: 40,
+    blueprintLength: 24_000,
     programLength: 24_000,
     partLength: 12_000,
     shellLength: 4_000,
@@ -36,6 +37,8 @@ export const LIMITS = {
     depth: 24,
     /** What the program may hand back, as text. */
     stateLength: 200_000,
+    /** The end of what a designer is writing, shown while they write it. */
+    doingLength: 600,
     listLength: 100,
     textLength: 4_000,
     /** Elements drawn in one part, so nested lists can't grow without end. */

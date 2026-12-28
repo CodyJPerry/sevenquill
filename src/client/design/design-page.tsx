@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { BlockKind } from '../../shared/mix/changes';
 import { Brand } from '../quill';
 import { loadToken, saveToken } from '../saved-work';
+import { usePhone } from '../use-phone';
 import { DesignConnection, type DesignState } from './connection';
 import './design-page.css';
 import { LineUp } from './line-up';
@@ -9,13 +10,6 @@ import { useMixing } from './mixing';
 import { Swipe } from './swipe';
 import { Wall } from './wall';
 import { YourPage } from './your-page';
-
-const PHONE = '(max-width: 700px)';
-const usePhone = () => useSyncExternalStore(changed => {
-  const query = matchMedia(PHONE);
-  query.addEventListener('change', changed);
-  return () => query.removeEventListener('change', changed);
-}, () => matchMedia(PHONE).matches);
 
 /** Private windows can block storage. Then this browser comes back as someone new. */
 const tokenFor = (pageId: string) => ({

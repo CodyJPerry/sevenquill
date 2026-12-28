@@ -72,7 +72,9 @@ export function readBlueprint(raw: unknown): Checked<Blueprint> {
     return [{ id, title: title as string, job: job as string, size: size as PartSize, shows: readFields(part.shows, id, reasons), does }];
   });
   if (kind === 'screen' && parts.filter(({ size }) => size === 'bar').length !== 1) reasons.push('A screen needs exactly one bar');
-  return reasons.length ? { ok: false, reasons } : { ok: true, value: { name, kind, about, parts } as Blueprint };
+  const blueprint = { name, kind, about, parts } as Blueprint;
+  if (!reasons.length && JSON.stringify(blueprint).length > LIMITS.app.blueprintLength) reasons.push('The blueprint is too long');
+  return reasons.length ? { ok: false, reasons } : { ok: true, value: blueprint };
 }
 
 /** The server never runs a program, so size is all it can check. The sealed frame does the rest. */

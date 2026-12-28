@@ -1,6 +1,6 @@
 # Sevenquill 3: draft brief
 
-**Status:** Cody approved this direction on December 28, 2026. Step 2 is built: see `docs/blueprint-rules.md`. The live app still follows `docs/brief-v2.md`.
+**Status:** Cody approved this direction on December 28, 2026. Steps 2 and 3 are built: see `docs/blueprint-rules.md`. The live app still follows `docs/brief-v2.md`.
 
 ## The idea
 
@@ -43,6 +43,19 @@ Cody saw parts being cut off. The cause was squeezing every app into one fixed s
 
 **Weak spots:** the check can't see a drawing that covers text, or judge text on top of a picture or gradient. A short part beside a tall one leaves empty space.
 
+### Third test: the real app
+
+Seven builds with Sonnet, on December 28, 2026: a garden planner, log viewer, bike shop site, lighthouse game, recipe tool, jazz club site, and a budget tool with six designers.
+
+- **All 24 designs finished** and passed the check, some after one repair.
+- **Time:** 123 to 243 seconds. Six designers took 154.
+- **Cost by Claude Code's own figures:** 51 cents to $1.21, and $5.51 in all. Six designers cost $1.20.
+- **A cause of slow builds, fixed:** planners forgot to declare the ID on list items, so designers' parts were refused and redone. The helper now adds it. The four builds since took 123 to 157 seconds.
+- **Personal details:** none found in anything stored on the seven pages.
+- **Watching live** was Cody's idea: each part's place shows its real code being written until the part replaces it.
+
+**Still weak:** some layouts leave a large empty area beside a tall part. The check doesn't look for that.
+
 ## Rules
 
 Version 2's rules for picks stay: one stored order, nothing altered or deleted, picks remember their exact version, and the server decides who made what. These are new:
@@ -82,7 +95,7 @@ Each step ends with something Cody can try.
 
 ## Biggest risks
 
-1. **Slow and costly.** Twelve designers would cost over a dollar a build. Start with three, with six as an option.
+1. **Slow and costly.** Twelve designers would cost over a dollar a build. Three designers are the default, with six as an option.
 2. **Uneven quality.** Some parts will be confusing or plain. The automatic check catches broken layouts, not weak ideas.
 3. **Running code AI wrote.** The frame has to hold, so its escape tests run on every change.
 4. **Too broad.** Small, single-screen apps come first. No accounts, databases or outside services inside the apps people make.

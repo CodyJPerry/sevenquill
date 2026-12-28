@@ -15,7 +15,7 @@ Open the address it prints and choose **Start writing**. **Invite** copies a lin
 
 To try a page with every kind of change, run `npm run sample` in a second terminal while the app is running.
 
-## Have a team of AI designers build a page
+## Have a team of AI designers build an app
 
 Needs Claude Code, signed in. With the app running, start this in a second terminal:
 
@@ -23,7 +23,7 @@ Needs Claude Code, signed in. With the app running, start this in a second termi
 npm run designers
 ```
 
-Open the address it prints, describe a page and choose 3, 6 or 12 designers. Each builds a whole page on their own sheet, live for anyone with the link.
+Open the address it prints, describe an app, website, tool or small game, and choose 3 or 6 designers. One plan is written first, then everyone designs the same working app in their own way. Anyone with the link can watch the code being written and use every version.
 
 Every designer has a poster on the wall. Click one to unfold their whole page, then click a block to put it on your page, and again to put it back. Use the arrow keys for the next designer and Escape for the wall, or line up every header, price list or story to compare them. Everyone with the link builds the same page. On a phone, swipe between pages and tap to take a block.
 
