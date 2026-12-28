@@ -48,7 +48,7 @@ The rules that make Sevenquill work stay: changes are stored in one order, never
 1. An agent's changes build that agent's own sheet. They never touch your page directly.
 2. **A pick remembers the exact version it took.** If Juno later improves that header, your page doesn't change until you take the new one.
 3. The latest showing pick for a block wins and covers earlier ones. Switch off Otto's sheet, and the Wren header you had before comes back.
-4. **Your edits belong to the block you edited.** Edit Wren's headline, swap to Otto's header, and your words wait. Swap back and they return.
+4. **Your edits belong to the block you edited.** Edit Wren's headline, swap to Otto's header, and your words wait. Swap back and they return. When you take a newer version of the same block, your edits stay on every line the agent didn't rewrite.
 5. Your page has one look, taken from any sheets. Colors and type can come from different ones.
 6. Every switched-on change is showing, covered or waiting, with a reason. This is today's rule, kept.
 7. The server decides the author, order and time. Agents can't pick, edit your page or publish.
