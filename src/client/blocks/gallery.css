@@ -1,0 +1,5 @@
+* { box-sizing: border-box; } body { margin: 0; background: #18222d; color: #f6eedd; font: 500 16px/1.4 system-ui, sans-serif; }
+.tools { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 10px 20px; background: #18222d; } .tools select { font: inherit; min-height: 40px; background: #212e3b; color: inherit; border: 1px solid #486072; border-radius: 5px; }
+.pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 20px; align-items: start; } .pages article { overflow: hidden; } .pages:not(.phone) .block { zoom: .5; }
+.pages.phone { grid-template-columns: repeat(auto-fill, 390px); justify-content: center; }
+.all { padding: 20px; max-width: 1400px; margin: 0 auto; } .all figure { margin: 0 0 40px; } .all figcaption { padding-bottom: 8px; } .all.phone { display: grid; grid-template-columns: repeat(auto-fill, 375px); gap: 24px; justify-content: center; }

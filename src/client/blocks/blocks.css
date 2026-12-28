@@ -1,0 +1,39 @@
+/* Sizes follow the block's own width (cqi), so a block looks the same on a page, in the stack or on a phone. */
+.block { container-type: inline-size; background: var(--paper); color: var(--ink); font: 400 18px/1.55 var(--body), sans-serif; }
+.block > div { position: relative; --edge: clamp(22px, 5.5cqi, 80px); --gap: clamp(44px, 8cqi, 116px); }
+.block :is(h1, h2, h3, p, ul, li) { margin: 0; padding: 0; list-style: none; }
+.block .title { font: 400 calc(clamp(58px, 12.4cqi, 168px) * var(--size) * var(--fit)) / var(--leading) var(--head), serif; letter-spacing: var(--tracking); text-wrap: balance; overflow-wrap: break-word; }
+.block h3 { font: 700 clamp(18px, 1.75cqi, 23px)/1.25 var(--body), sans-serif; }
+.block .name { font: 400 clamp(20px, 2.1cqi, 28px)/1.1 var(--head), serif; }
+.block .lead { font-size: clamp(18px, 1.75cqi, 23px); line-height: 1.45; max-width: 32em; text-wrap: pretty; }
+.block .long { text-wrap: pretty; }
+.block .price { font: 400 1em/1 var(--head), serif; font-variant-numeric: lining-nums; }
+.block .action { display: inline-block; padding: .85em 1.5em; border-radius: var(--corner); background: var(--main); color: var(--on-main); font-weight: 700; line-height: 1.2; }
+.block .art { overflow: hidden; } .block .art svg { display: block; width: 100%; height: 100%; }
+
+/* Header */
+.header.cover { padding: clamp(150px, 27cqi, 390px) var(--edge) var(--edge); } .header.cover .art { position: absolute; inset: 0; }
+.header.cover .card { position: relative; width: min(100%, 780px); padding: clamp(24px, 4cqi, 54px); background: var(--paper); border-radius: var(--corner); } .header.cover .title { --shrink: .72; font-size: calc(clamp(58px, 12.4cqi, 168px) * var(--size) * var(--fit) * .72); margin: .3em 0 .28em; } .header.cover .action { margin-top: 1.5em; }
+.header.window { display: grid; grid-template-columns: 1.25fr 1fr; min-height: clamp(560px, 62cqi, 840px); } .header.window .side { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: var(--edge); } .header.window .title { font-size: calc(clamp(58px, 12.4cqi, 168px) * var(--size) * var(--fit) * .82); } .header.window .foot { display: grid; gap: 26px; justify-items: start; }
+.header.window .art { margin: var(--edge) var(--edge) var(--edge) 0; border-radius: 50cqi 50cqi var(--corner) var(--corner); }
+.header.masthead { padding: calc(var(--edge) * .6) var(--edge) var(--gap); background: var(--main); color: var(--on-main); } .header.masthead .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: calc(var(--edge) * .5); border-bottom: 3px solid currentColor; } .header.masthead .action { background: var(--on-main); color: var(--main); }
+.header.masthead .title { font-size: calc(clamp(58px, 15.5cqi, 214px) * var(--size) * var(--fit)); margin: .22em 0 .3em; } .header.masthead .art { height: clamp(220px, 32cqi, 440px); margin-inline: calc(var(--edge) * -1); } .header.masthead .lead { margin-top: calc(var(--edge) * .6); margin-left: auto; }
+
+/* Story */
+.story.letter { padding: var(--gap) var(--edge); background: var(--soft); } .story.letter .page { max-width: 760px; margin: 0 auto; } .story.letter .title { font-size: calc(clamp(40px, 5.6cqi, 76px) * var(--size) * max(var(--fit), .8)); margin-bottom: .55em; } .story.letter .long { font-size: clamp(19px, 1.9cqi, 25px); }
+.story.letter .long::first-letter { float: left; font: 400 calc(4.1em * var(--size))/.78 var(--head), serif; padding: .07em .1em 0 0; color: var(--link); }
+.story.spread { display: grid; grid-template-columns: 1fr 1fr; background: var(--deep); color: var(--on-deep); } .story.spread .art { min-height: clamp(260px, 46cqi, 640px); } .story.spread .side { padding: var(--gap) var(--edge); align-self: end; } .story.spread .title { font-size: calc(clamp(40px, 6.4cqi, 88px) * var(--size) * max(var(--fit), .72)); margin-bottom: .5em; } .story.spread .long { font-size: clamp(18px, 1.7cqi, 22px); }
+.story.statement { padding: var(--gap) var(--edge); } .story.statement .title { font: 700 clamp(18px, 1.75cqi, 23px)/1.25 var(--body), sans-serif; letter-spacing: 0; color: var(--link); padding-bottom: 1.1em; } .story.statement .long { font: 400 calc(clamp(27px, 4.1cqi, 56px) * var(--size))/1.18 var(--head), serif; letter-spacing: calc(var(--tracking) * .5); }
+
+/* Prices */
+.prices { padding: var(--gap) var(--edge); } .prices .title { font-size: calc(clamp(44px, 7.4cqi, 100px) * var(--size) * max(var(--fit), .72)); margin-bottom: .6em; } .prices p { color: var(--muted); max-width: 34em; }
+.prices.menu { display: grid; grid-template-columns: 1fr 1.7fr; gap: 24px var(--edge); } .prices.menu ul { display: grid; gap: clamp(26px, 3cqi, 40px); align-self: end; } .prices.menu .row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; } .prices.menu i { flex: 1; min-width: 20px; border-bottom: 3px dotted var(--link); } .prices.menu .price { font-size: calc(clamp(26px, 3cqi, 40px) * var(--size)); color: var(--link); } .prices.menu h3 { font-size: clamp(20px, 2.1cqi, 28px); }
+.prices.tickets { background: var(--soft); } .prices.tickets ul { display: grid; gap: 16px; } .prices.tickets li { display: grid; grid-template-columns: minmax(130px, 27%) 1fr; align-items: center; background: var(--paper); border-radius: var(--corner); -webkit-mask: radial-gradient(circle 13px at 27% 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at 27% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; mask: radial-gradient(circle 13px at 27% 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at 27% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.prices.tickets .price { align-self: stretch; display: grid; place-content: center; padding: 28px 12px; border-radius: var(--corner) 0 0 var(--corner); background: var(--main); color: var(--on-main); font-size: calc(clamp(32px, 4.8cqi, 64px) * var(--size)); text-align: center; } .prices.tickets li:nth-child(even) .price { background: var(--deep); color: var(--on-deep); } .prices.tickets li > div { padding: 22px clamp(18px, 3cqi, 40px); }
+.prices.board ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); border-top: 4px solid var(--ink); } .prices.board li { padding: 24px 24px 0 0; } .prices.board li + li { padding-left: 24px; border-left: 1px solid var(--ink); } .prices.board .price { display: block; font-size: calc(clamp(60px, 9.4cqi, 128px) * var(--size) * var(--price-fit)); letter-spacing: var(--tracking); color: var(--link); margin-bottom: .34em; }
+
+@container (max-width: 700px) {
+  .header.window, .story.spread, .prices.menu { grid-template-columns: minmax(0, 1fr); } .header.window { min-height: 0; } .header.window .art { margin: 0 var(--edge) var(--edge); height: 330px; border-radius: 200px 200px var(--corner) var(--corner); } .prices.menu { gap: 0; }
+  .prices.tickets li { grid-template-columns: 1fr; -webkit-mask: none; mask: none; } .prices.tickets .price { border-radius: var(--corner) var(--corner) 0 0; padding: 18px; }
+  .prices.board ul { --price-fit: 1 !important; grid-template-columns: 1fr; } .prices.board li, .prices.board li + li { padding: 22px 0; border-left: 0; } .prices.board li + li { border-top: 1px solid var(--ink); }
+}
