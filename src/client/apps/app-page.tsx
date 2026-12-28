@@ -81,7 +81,7 @@ export function AppPage({ pageId }: { pageId: string }) {
                 </li>
               ))}
             </ul>
-            <p className="quiet app-note">These designers are AI. They were invented for this page. Everyone here shares one app. What you do while using it is only for you.</p>
+            <p className="quiet app-note">These designers are AI. They were invented for this app. Everyone here shares one app. What you do while using it is only for you.</p>
           </main>
           {/* While nothing is ready to take, the designs get all the room. */}
           {plan && mixing && (!isDrawing || view !== 'wall' || Object.keys(mixing.mix.picked).length > 0) && <YourApp {...{ plan, mixing, use, landing, isFull }} width={isPhone ? PHONE : COMPUTER} onFull={setFull} />}

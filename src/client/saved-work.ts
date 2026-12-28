@@ -9,19 +9,7 @@ const switchesKey = (pageId: string) => `sevenquill:${pageId}:switches`;
 // One entry per change, so two tabs on the same page can't overwrite each other's unsent work.
 const unsentPrefix = (pageId: string) => `sevenquill:${pageId}:unsent:`;
 
-const firstNameKey = (pageId: string) => `sevenquill:${pageId}:first-name`;
-
 let lastSavedAt = 0;
-
-/** Carries the name typed on the first screen over to the new page, once. */
-export function saveFirstName(pageId: string, name: string) {
-  try {
-    sessionStorage.setItem(firstNameKey(pageId), name);
-  } catch {
-    // Storage is blocked. The new page asks for a name instead.
-  }
-}
-export const loadFirstName = (pageId: string) => sessionStorage.getItem(firstNameKey(pageId));
 
 export const loadToken = (storage: BrowserStorage, pageId: string) => storage.getItem(tokenKey(pageId));
 export const saveToken = (storage: BrowserStorage, pageId: string, token: string) => storage.setItem(tokenKey(pageId), token);

@@ -9,9 +9,9 @@ export default defineConfig({
   use: { baseURL: site ?? `http://localhost:${PORT}`, actionTimeout: 5_000 },
   projects: [
     { name: 'chromium' },
-    // Each browser seals a frame in its own way, so the escape tests run in all three.
-    { name: 'firefox', testMatch: 'sealed-frame.spec.ts', use: { browserName: 'firefox' } },
-    { name: 'webkit', testMatch: 'sealed-frame.spec.ts', use: { browserName: 'webkit' } },
+    // Each browser seals and draws a frame in its own way, so the escape tests and the first screen run in all three.
+    { name: 'firefox', testMatch: /(sealed-frame|first-visit)\.spec\.ts/, use: { browserName: 'firefox' } },
+    { name: 'webkit', testMatch: /(sealed-frame|first-visit)\.spec\.ts/, use: { browserName: 'webkit' } },
   ],
   webServer: site ? undefined : { command: `npm run dev -- --port ${PORT} --strictPort`, port: PORT, timeout: 60_000 },
 });

@@ -1,3 +1,4 @@
+import { sketchWords } from '../../designers/screens/sketch-words';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import type { Blueprint } from '../../src/shared/blueprint/blueprint';
@@ -63,4 +64,12 @@ test('the newest style says where to look', () => {
   expect(newestSelector('@container (min-width:1px){.c{gap:1px}}')).toBe('.c');
   expect(newestSelector('@keyframes x{from{opacity:0}}')).toBeNull();
   expect(newestSelector('')).toBeNull();
+});
+
+test('words being typed become panels, without filler, and finishing a word keeps its panel', () => {
+  const panels = (words: string) => sketchWords(words).parts.map(({ id, title }) => `${id} ${title}`);
+  expect(panels('')).toEqual([]);
+  expect(panels('A planner for a fami')).toEqual(['0 Planner', '1 Fami']);
+  expect(panels('A planner for a family, with a planner')).toEqual(['0 Planner', '1 Family']);
+  expect(panels('alpha bravo charlie delta echo foxtrot golf')).toHaveLength(6);
 });

@@ -1,6 +1,8 @@
 import { type AppChange, type AppPick, readAppPick } from '../shared/blueprint/app-mix';
 import type { Checked } from '../shared/blueprint/blueprint';
 import { type AppDraft, type AppPlan, readAppDraft, readDoing, readPlan } from '../shared/blueprint/changes';
+import { loadSaved, readStart } from '../shared/saved-builds';
+import { hashToken, randomId } from './secrets';
 import { send, TeamRoom } from './team-room';
 
 /**
@@ -17,6 +19,43 @@ export class AppRoom extends TeamRoom<AppDraft | AppPick> {
   protected override plan(): AppPlan | null {
     const row = this.sql.exec<{ blueprint: string; program: string }>('SELECT blueprint, program FROM plan').toArray()[0];
     return row ? { blueprint: JSON.parse(row.blueprint) as AppPlan['blueprint'], program: row.program } : null;
+  }
+
+  /**
+   * Fills a new page with a build made earlier, and makes the visitor's first pick for them. Returns the visitor's own token.
+   * Only the name of the build comes from outside. The designs are this server's own copy, and nobody ever gets the team key.
+   */
+  async copy(name: string, rawStart: unknown): Promise<string | null> {
+    const build = await loadSaved(name), start = build && readStart(build, rawStart);
+    if (!build || !start) return null;
+    const token = randomId(32), tokenHash = await hashToken(token);
+    await this.create();
+    this.ctx.storage.transactionSync(() => {
+      const now = Date.now(), you = randomId(9);
+      let seq = 0;
+      const store = (author: string, draft: AppDraft | AppPick) => {
+        const ref = crypto.randomUUID();
+        this.sql.exec('INSERT INTO changes (seq, ref, author, at, draft) VALUES (?, ?, ?, ?, ?)', ++seq, ref, author, now, JSON.stringify(draft));
+        return ref;
+      };
+      this.sql.exec('UPDATE page SET request = ?', build.request);
+      this.sql.exec('INSERT INTO plan (blueprint, program) VALUES (?, ?)', JSON.stringify(build.blueprint), build.program);
+      const picked: string[] = [];
+      for (const { name: designer, style, view, look, shell, parts } of build.designs) {
+        const id = randomId(9);
+        this.sql.exec("INSERT INTO designers (id, name, style, view, progress) VALUES (?, ?, ?, ?, 'done')", id, designer, style, view);
+        const isBase = designer === start.base;
+        const made = [store(id, { type: 'look', look }), store(id, { type: 'shell', css: shell })];
+        if (isBase) picked.push(...made);
+        for (const [part, html] of Object.entries(parts)) {
+          const ref = store(id, { type: 'part', part, html });
+          if ((start.parts[part] ?? start.base) === designer) picked.push(ref);
+        }
+      }
+      this.sql.exec('INSERT INTO people (id, token_hash, joined_at) VALUES (?, ?, ?)', you, tokenHash, now);
+      store(you, { type: 'pick', versions: picked });
+    });
+    return token;
   }
 
   protected override checkTeamDraft(raw: unknown): Checked<AppDraft> {

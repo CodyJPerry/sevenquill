@@ -1,0 +1,373 @@
+{
+ "request": "A planner for a small vegetable garden: what to sow, water and harvest this week",
+ "blueprint": {
+  "name": "Plot Week",
+  "kind": "screen",
+  "about": "A week-by-week planner for a six-bed vegetable garden that shows what to sow, water and harvest.",
+  "parts": [
+   {
+    "id": "week",
+    "title": "This week",
+    "job": "See the week and its weather, then move on when you are finished.",
+    "size": "bar",
+    "shows": {
+     "label": {
+      "type": "text",
+      "about": "the week's starting date"
+     },
+     "weather": {
+      "type": "text",
+      "about": "example rain forecast for the week"
+     },
+     "summary": {
+      "type": "text",
+      "about": "how many garden jobs are waiting"
+     },
+     "waterCount": {
+      "type": "number",
+      "about": "beds needing water"
+     },
+     "sowCount": {
+      "type": "number",
+      "about": "empty beds that could be sown"
+     },
+     "harvestCount": {
+      "type": "number",
+      "about": "beds ready to harvest"
+     },
+     "isLastWeek": {
+      "type": "flag",
+      "about": "true when the season has no further weeks"
+     }
+    },
+    "does": [
+     {
+      "action": "finishWeek",
+      "with": "nothing"
+     }
+    ]
+   },
+   {
+    "id": "jobs",
+    "title": "To do",
+    "job": "Tick off this week's jobs and add your own.",
+    "size": "wide",
+    "shows": {
+     "items": {
+      "type": "list",
+      "about": "waiting jobs",
+      "item": {
+       "kind": {
+        "type": "text",
+        "about": "Water, Harvest, Sow or Other"
+       },
+       "label": {
+        "type": "text",
+        "about": "what to do"
+       },
+       "detail": {
+        "type": "text",
+        "about": "why or where"
+       }
+      }
+     },
+     "isEmpty": {
+      "type": "flag",
+      "about": "true when nothing is waiting"
+     }
+    },
+    "does": [
+     {
+      "action": "doJob",
+      "with": "one job's id; a sow job chooses that bed for sowing"
+     },
+     {
+      "action": "addJob",
+      "with": "form fields: title"
+     }
+    ]
+   },
+   {
+    "id": "beds",
+    "title": "Garden beds",
+    "job": "Check each bed, water it, choose it for sowing or clear it.",
+    "size": "wide",
+    "shows": {
+     "items": {
+      "type": "list",
+      "about": "the six beds",
+      "item": {
+       "name": {
+        "type": "text",
+        "about": "bed name"
+       },
+       "crop": {
+        "type": "text",
+        "about": "what is growing, or Empty"
+       },
+       "status": {
+        "type": "text",
+        "about": "growth stage"
+       },
+       "percent": {
+        "type": "number",
+        "about": "growth towards harvest, 0 to 100"
+       },
+       "moisture": {
+        "type": "number",
+        "about": "soil moisture, 0 to 100"
+       },
+       "isEmpty": {
+        "type": "flag",
+        "about": "nothing growing"
+       },
+       "isThirsty": {
+        "type": "flag",
+        "about": "needs water"
+       },
+       "isReady": {
+        "type": "flag",
+        "about": "ready to harvest"
+       },
+       "isChosen": {
+        "type": "flag",
+        "about": "chosen for sowing"
+       }
+      }
+     }
+    },
+    "does": [
+     {
+      "action": "waterBed",
+      "with": "one bed's id"
+     },
+     {
+      "action": "chooseBed",
+      "with": "one empty bed's id"
+     },
+     {
+      "action": "clearBed",
+      "with": "one bed's id"
+     }
+    ]
+   },
+   {
+    "id": "seeds",
+    "title": "Sow now",
+    "job": "Pick a seed to sow in the chosen empty bed.",
+    "size": "narrow",
+    "shows": {
+     "target": {
+      "type": "text",
+      "about": "which bed will be sown"
+     },
+     "canSow": {
+      "type": "flag",
+      "about": "true when an empty bed is chosen"
+     },
+     "items": {
+      "type": "list",
+      "about": "seeds in season this week",
+      "item": {
+       "name": {
+        "type": "text",
+        "about": "crop"
+       },
+       "timing": {
+        "type": "text",
+        "about": "rough weeks until harvest"
+       }
+      }
+     },
+     "isEmpty": {
+      "type": "flag",
+      "about": "nothing is in season"
+     }
+    },
+    "does": [
+     {
+      "action": "sow",
+      "with": "one seed's id"
+     }
+    ]
+   },
+   {
+    "id": "harvest",
+    "title": "Harvest basket",
+    "job": "Gather ripe crops and see what you have picked so far.",
+    "size": "narrow",
+    "shows": {
+     "ready": {
+      "type": "list",
+      "about": "beds ready to pick",
+      "item": {
+       "name": {
+        "type": "text",
+        "about": "crop"
+       },
+       "bed": {
+        "type": "text",
+        "about": "bed name"
+       }
+      }
+     },
+     "noneReady": {
+      "type": "flag",
+      "about": "nothing is ripe"
+     },
+     "picked": {
+      "type": "list",
+      "about": "season totals by crop",
+      "item": {
+       "name": {
+        "type": "text",
+        "about": "crop"
+       },
+       "times": {
+        "type": "number",
+        "about": "number of pickings"
+       },
+       "percent": {
+        "type": "number",
+        "about": "share of all pickings"
+       }
+      }
+     },
+     "nonePicked": {
+      "type": "flag",
+      "about": "nothing picked yet"
+     }
+    },
+    "does": [
+     {
+      "action": "pick",
+      "with": "one bed's id"
+     }
+    ]
+   },
+   {
+    "id": "notes",
+    "title": "Garden notes",
+    "job": "Jot down things to remember, dated to the week.",
+    "size": "narrow",
+    "shows": {
+     "items": {
+      "type": "list",
+      "about": "latest notes, newest first",
+      "item": {
+       "text": {
+        "type": "text",
+        "about": "the note"
+       },
+       "date": {
+        "type": "text",
+        "about": "week written"
+       }
+      }
+     },
+     "isEmpty": {
+      "type": "flag",
+      "about": "no notes"
+     }
+    },
+    "does": [
+     {
+      "action": "addNote",
+      "with": "form fields: note"
+     },
+     {
+      "action": "removeNote",
+      "with": "one note's id"
+     }
+    ]
+   }
+  ]
+ },
+ "program": "const start = {\n  week: 0,\n  chosen: \"e\",\n  next: 1,\n  weeks: [\"12 April\",\"19 April\",\"26 April\",\"3 May\",\"10 May\",\"17 May\",\"24 May\",\"31 May\",\"7 June\",\"14 June\",\"21 June\",\"28 June\",\"5 July\",\"12 July\",\"19 July\",\"26 July\",\"2 August\",\"9 August\",\"16 August\",\"23 August\"],\n  rain: [5,30,0,10,40,0,15,0,30,0,0,10,0,35,0,0,20,0,40,10],\n  seeds: [\n    {id:\"radish\",name:\"Radish\",from:0,to:19,grow:4,picks:1},\n    {id:\"lettuce\",name:\"Lettuce\",from:0,to:16,grow:7,picks:3},\n    {id:\"spinach\",name:\"Spinach\",from:0,to:4,grow:6,picks:3},\n    {id:\"peas\",name:\"Peas\",from:0,to:7,grow:11,picks:3},\n    {id:\"carrot\",name:\"Carrots\",from:0,to:12,grow:12,picks:1},\n    {id:\"beet\",name:\"Beetroot\",from:1,to:13,grow:10,picks:1},\n    {id:\"beans\",name:\"French beans\",from:5,to:12,grow:9,picks:4}\n  ],\n  beds: [\n    {id:\"a\",name:\"Bed 1\",crop:\"radish\",age:4,wait:0,left:1,moisture:30},\n    {id:\"b\",name:\"Bed 2\",crop:\"lettuce\",age:3,wait:0,left:3,moisture:65},\n    {id:\"c\",name:\"Bed 3\",crop:\"peas\",age:2,wait:0,left:3,moisture:40},\n    {id:\"d\",name:\"Bed 4\",crop:\"spinach\",age:6,wait:0,left:2,moisture:55},\n    {id:\"e\",name:\"Bed 5\",crop:\"\",age:0,wait:0,left:0,moisture:45},\n    {id:\"f\",name:\"Bed 6\",crop:\"\",age:0,wait:0,left:0,moisture:45}\n  ],\n  own: [{id:\"own0\",title:\"Check the netting over the peas\"}],\n  picked: {},\n  notes: [{id:\"n0\",text:\"Slugs about near Bed 2.\",date:\"12 April\"}]\n};\n\nconst seedOf = (s, id) => s.seeds.find(x => x.id === id);\nconst bedOf = (s, id) => s.beds.find(x => x.id === id);\nconst inSeason = s => s.seeds.filter(x => s.week >= x.from && s.week <= x.to);\nconst ready = (s, b) => !!b.crop && b.age >= seedOf(s, b.crop).grow && b.wait === 0;\nconst thirsty = b => !!b.crop && b.moisture < 50;\nconst plural = (n, w) => n + \" \" + w + (n === 1 ? \"\" : \"s\");\nconst firstEmpty = s => { const b = s.beds.find(x => !x.crop); return b ? b.id : \"\"; };\n\nfunction empty(b) { b.crop = \"\"; b.age = 0; b.wait = 0; b.left = 0; }\nfunction water(s, id) {\n  const b = bedOf(s, id);\n  if (b && thirsty(b)) b.moisture = 90;\n}\nfunction harvest(s, id) {\n  const b = bedOf(s, id);\n  if (!b || !ready(s, b)) return;\n  s.picked[b.crop] = (s.picked[b.crop] || 0) + 1;\n  b.left -= 1;\n  if (b.left > 0) b.wait = 1;\n  else {\n    empty(b);\n    if (!bedOf(s, s.chosen) || bedOf(s, s.chosen).crop) s.chosen = b.id;\n  }\n}\n\nfunction jobList(s) {\n  const out = [];\n  s.beds.forEach(b => {\n    if (ready(s, b)) out.push({id:\"harvest-\" + b.id, kind:\"Harvest\", label:\"Pick \" + seedOf(s, b.crop).name.toLowerCase(), detail:b.name});\n    if (thirsty(b)) out.push({id:\"water-\" + b.id, kind:\"Water\", label:\"Water \" + seedOf(s, b.crop).name.toLowerCase(), detail:b.name + \", soil is drying\"});\n  });\n  if (inSeason(s).length) s.beds.filter(b => !b.crop).forEach(b => out.push({id:\"sow-\" + b.id, kind:\"Sow\", label:\"Sow \" + b.name, detail:\"Empty and waiting for seed\"}));\n  s.own.forEach(j => out.push({id:j.id, kind:\"Other\", label:j.title, detail:\"Your own job\"}));\n  return out;\n}\n\nfunction show(s) {\n  const jobs = jobList(s);\n  const count = k => jobs.filter(j => j.kind === k).length;\n  const date = s.weeks[s.week];\n  const rain = s.rain[s.week];\n  const chosen = bedOf(s, s.chosen);\n  const can = !!chosen && !chosen.crop;\n  const seeds = inSeason(s);\n  const ripe = s.beds.filter(b => ready(s, b));\n  const total = Object.values(s.picked).reduce((a, n) => a + n, 0);\n  const picked = s.seeds.filter(x => s.picked[x.id]).map(x => ({id:x.id, name:x.name, times:s.picked[x.id], percent:Math.round(100 * s.picked[x.id] / total)}));\n  return {\n    week: {\n      label: \"Week of \" + date,\n      weather: rain >= 30 ? \"Example forecast: wet week\" : rain >= 10 ? \"Example forecast: light showers\" : \"Example forecast: mostly dry\",\n      summary: jobs.length ? plural(jobs.length, \"job\") + \" waiting\" : \"All done for this week\",\n      waterCount: count(\"Water\"), sowCount: count(\"Sow\"), harvestCount: count(\"Harvest\"),\n      isLastWeek: s.week === s.weeks.length - 1\n    },\n    jobs: {items: jobs, isEmpty: jobs.length === 0},\n    beds: {items: s.beds.map(b => {\n      const seed = b.crop ? seedOf(s, b.crop) : null;\n      let status = \"Ready for seed\";\n      if (seed) status = ready(s, b) ? \"Ready to pick\" : b.wait ? \"Regrowing\" : b.age === 0 ? \"Just sown\" : plural(seed.grow - b.age, \"week\") + \" to go\";\n      return {id:b.id, name:b.name, crop:seed ? seed.name : \"Empty\", status, percent:seed ? Math.min(100, Math.round(100 * b.age / seed.grow)) : 0, moisture:b.moisture, isEmpty:!seed, isThirsty:thirsty(b), isReady:ready(s, b), isChosen:can && b.id === s.chosen};\n    })},\n    seeds: {\n      target: can ? \"Sowing into \" + chosen.name : firstEmpty(s) ? \"Choose an empty bed\" : \"All beds are in use\",\n      canSow: can,\n      items: seeds.map(x => ({id:x.id, name:x.name, timing:\"About \" + x.grow + \" weeks to harvest\"})),\n      isEmpty: seeds.length === 0\n    },\n    harvest: {\n      ready: ripe.map(b => ({id:b.id, name:seedOf(s, b.crop).name, bed:b.name})),\n      noneReady: ripe.length === 0,\n      picked, nonePicked: picked.length === 0\n    },\n    notes: {items: s.notes.slice(0, 5).map(n => ({id:n.id, text:n.text, date:n.date})), isEmpty: s.notes.length === 0}\n  };\n}\n\nconst act = {\n  finishWeek(s) {\n    if (s.week >= s.weeks.length - 1) return;\n    const rain = s.rain[s.week];\n    s.week += 1;\n    s.beds.forEach(b => {\n      b.moisture = Math.max(0, Math.min(100, b.moisture - 35 + rain));\n      if (!b.crop) return;\n      b.age += 1;\n      if (b.wait) b.wait -= 1;\n    });\n  },\n  doJob(s, id) {\n    if (!jobList(s).some(j => j.id === id)) return;\n    const [kind, bed] = id.split(\"-\");\n    if (kind === \"water\") water(s, bed);\n    else if (kind === \"harvest\") harvest(s, bed);\n    else if (kind === \"sow\") s.chosen = bed;\n    else s.own = s.own.filter(j => j.id !== id);\n  },\n  addJob(s, v) {\n    const title = String((v && v.title) || \"\").trim().slice(0, 60);\n    if (!title || s.own.length >= 4) return;\n    s.own.push({id:\"own\" + s.next++, title});\n  },\n  waterBed(s, id) { water(s, id); },\n  chooseBed(s, id) {\n    const b = bedOf(s, id);\n    if (b && !b.crop) s.chosen = id;\n  },\n  clearBed(s, id) {\n    const b = bedOf(s, id);\n    if (!b || !b.crop) return;\n    empty(b);\n    s.chosen = id;\n  },\n  sow(s, id) {\n    const seed = inSeason(s).find(x => x.id === id);\n    const b = bedOf(s, s.chosen);\n    if (!seed || !b || b.crop) return;\n    b.crop = id; b.age = 0; b.wait = 0; b.left = seed.picks; b.moisture = 80;\n    s.chosen = firstEmpty(s);\n  },\n  pick(s, id) { harvest(s, id); },\n  addNote(s, v) {\n    const text = String((v && v.note) || \"\").trim().slice(0, 120);\n    if (!text) return;\n    s.notes.unshift({id:\"n\" + s.next++, text, date:s.weeks[s.week]});\n    s.notes = s.notes.slice(0, 5);\n  },\n  removeNote(s, id) { s.notes = s.notes.filter(n => n.id !== id); }\n};",
+ "designs": [
+  {
+   "name": "Odile",
+   "style": "seed-packet letterpress, warm, dense",
+   "view": "You believe a garden week should feel like sorting a drawer of seed packets: cream stock, heavy condensed serif crop names, inked borders and tomato-red stamps, with sow, water and harvest packed tightly as tall tickets you can scan and tick off.",
+   "look": {
+    "paper": "#eee2c4",
+    "panel": "#fbf5e3",
+    "ink": "#231f17",
+    "muted": "#575040",
+    "line": "#3b3326",
+    "main": "#b32d1b",
+    "onMain": "#fff8e6",
+    "second": "#2e5a38",
+    "onSecond": "#fbf5e3",
+    "display": "Grenze",
+    "text": "Alegreya Sans",
+    "radius": "3px"
+   },
+   "shell": ".shell{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:\"week week\" \"jobs seeds\" \"beds harvest\" \"beds notes\";gap:20px;padding:24px;background:var(--paper)}\n.shell>[data-part=week]{grid-area:week}\n.shell>[data-part=jobs]{grid-area:jobs}\n.shell>[data-part=beds]{grid-area:beds}\n.shell>[data-part=seeds]{grid-area:seeds}\n.shell>[data-part=harvest]{grid-area:harvest}\n.shell>[data-part=notes]{grid-area:notes}",
+   "parts": {
+    "week": "<div class=\"r\"><div class=\"in\">\n<header><h1>{{label}}</h1><p class=\"w\">{{weather}}</p><p class=\"s\">{{summary}}</p></header>\n<ul><li><b>{{waterCount}}</b><span>to water</span></li><li><b>{{sowCount}}</b><span>to sow</span></li><li><b>{{harvestCount}}</b><span>to harvest</span></li></ul>\n<div class=\"go\"><button data-do=\"finishWeek\" data-if=\"!isLastWeek\">Finish week →</button><p data-if=\"isLastWeek\">Last week of the season</p></div>\n</div></div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;background:var(--panel);color:var(--ink);font-family:var(--text);border:2px solid var(--line);border-radius:var(--radius);box-shadow:inset 0 0 0 4px var(--panel),inset 0 0 0 5px var(--line)}\n.in{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:8px}\nheader{display:flex;flex-direction:column;gap:8px;min-width:0}\nh1{margin:0;padding-bottom:4px;font:900 clamp(32px,7cqi,60px)/1.15 var(--display)}\np{margin:0;font-size:16px;line-height:1.4}\n.w{color:var(--muted);font-style:italic}\n.s{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:14px}\nul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}\nli{border:2px dashed var(--line);padding:6px 4px 8px;text-align:center;background:var(--paper);border-radius:var(--radius)}\nli b{display:block;font:900 46px/1.15 var(--display)}\nli span{display:block;font-size:13px;line-height:1.3;font-weight:700;border-top:4px solid var(--main);margin:2px 6px 0;padding-top:3px}\nli:first-child span{border-color:var(--second)}\nli:nth-child(2) span{border-top-style:dotted;border-color:var(--line)}\nbutton{width:100%;min-height:56px;padding:10px 16px;background:var(--main);color:var(--on-main);border:2px solid var(--line);border-radius:var(--radius);box-shadow:4px 4px 0 var(--line);font:800 20px/1.25 var(--display);text-transform:uppercase;letter-spacing:.03em;cursor:pointer}\nbutton:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:3px}\n.go p{font-weight:800;text-align:center;border:3px double var(--line);padding:12px}\n@container (min-width:760px){.in{grid-template-columns:minmax(0,1fr) 280px 190px;align-items:center;gap:24px}}\n@media (prefers-reduced-motion:no-preference){button{transition:transform .1s,box-shadow .1s}}\n</style>",
+    "jobs": "<div class=\"r\">\n<h2>To do</h2>\n<p class=\"none\" data-if=\"isEmpty\">All ticked off. The drawer is tidy.</p>\n<ul><li data-each=\"item in items\" data-kind=\"{{item.kind}}\">\n<div class=\"top\">{{item.kind}}</div>\n<div class=\"art\">\n<svg class=\"a-w\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M24 4C18 15 11 22 11 30a13 13 0 0 0 26 0C37 22 30 15 24 4z\"/></svg>\n<svg class=\"a-h\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M6 22h36l-5 21H11zM13 22C14 2 34 2 35 22h-4C30 8 18 8 17 22z\"/></svg>\n<svg class=\"a-s\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M22 44V26C10 27 5 20 5 11c11 0 18 4 19 13C25 12 32 6 43 6c0 12-7 19-17 19v19z\"/></svg>\n<svg class=\"a-o\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M24 3l6 14 15 1-12 10 4 15-13-8-13 8 4-15L3 18l15-1z\"/></svg>\n</div>\n<h3>{{item.label}}</h3><p>{{item.detail}}</p>\n<button data-do=\"doJob\" data-with=\"{{item.label}}\"><i aria-hidden=\"true\"></i><span class=\"d\">Done</span><span class=\"c\">Choose bed</span></button>\n</li></ul>\n<form data-do=\"addJob\"><input name=\"title\" aria-label=\"New job\" placeholder=\"Add a job of your own\" required><button>Add job</button></form>\n</div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:18px;background:var(--panel);color:var(--ink);font-family:var(--text);border:2px solid var(--line);border-radius:var(--radius)}\nh2{margin:0 0 14px;font:900 36px/1 var(--display);text-transform:uppercase;border-bottom:6px double var(--line);padding-bottom:8px}\nul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr));gap:10px;margin:0;padding:0;list-style:none}\nli{display:flex;flex-direction:column;border:2px solid var(--line);border-radius:var(--radius);background:var(--paper);padding:4px;text-align:center;min-width:0}\n.top{background:var(--ink);color:var(--panel);font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;padding:4px 2px}\n[data-kind=Water] .top{background:var(--second);color:var(--on-second)}\n[data-kind=Harvest] .top{background:var(--main);color:var(--on-main)}\n.art{padding:10px 0 4px}\nsvg{display:none;width:40px;height:40px;margin:auto;fill:var(--ink)}\n[data-kind=Water] .a-w{display:block;fill:var(--second)}\n[data-kind=Harvest] .a-h{display:block;fill:var(--main)}\n[data-kind=Sow] .a-s{display:block}\n[data-kind=Other] .a-o{display:block}\nh3{margin:0;padding:0 4px;font:800 23px/1.02 var(--display)}\np{margin:5px 4px 10px;font-size:14px;line-height:1.25;color:var(--muted)}\nbutton{min-height:42px;border:2px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);font:800 15px var(--text);cursor:pointer;box-shadow:0 2px 0 var(--line);padding:6px 10px}\nli button{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:7px}\ni{width:14px;height:14px;border:2px solid var(--line);flex:none}\n.c{display:none}\n[data-kind=Sow] .c{display:inline}\n[data-kind=Sow] .d,[data-kind=Sow] i{display:none}\nbutton:hover{background:var(--ink);color:var(--panel)}\nbutton:hover i{border-color:var(--panel);background:var(--panel)}\nbutton:focus-visible,input:focus-visible{outline:3px solid var(--main);outline-offset:2px}\nform{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;border-top:2px dashed var(--line);padding-top:14px}\ninput{flex:1 1 200px;min-width:0;min-height:44px;box-sizing:border-box;padding:8px 12px;border:2px solid var(--line);border-radius:var(--radius);background:var(--paper);color:var(--ink);font:16px var(--text)}\nform button{flex:0 1 auto;min-height:44px}\n.none{font:italic 700 22px var(--display);text-align:center;margin:16px}\n@media (prefers-reduced-motion:no-preference){button{transition:background .12s}}\n</style>",
+    "beds": "<div class=\"r\">\n<h2>Garden beds</h2>\n<ul><li data-each=\"item in items\" data-class=\"chosen: item.isChosen; empty: item.isEmpty\">\n<div class=\"head\"><span>{{item.name}}</span><em data-if=\"item.isReady\">Ripe</em><em class=\"dry\" data-if=\"item.isThirsty\">Thirsty</em><em data-if=\"item.isChosen\">Chosen</em></div>\n<h3>{{item.crop}}</h3><p>{{item.status}}</p>\n<div class=\"plot\" style=\"--p:{{item.percent}};--m:{{item.moisture}}\" aria-hidden=\"true\"><div class=\"sky\"><div class=\"stem\" data-if=\"!item.isEmpty\"></div></div><div class=\"soil\"></div></div>\n<dl><div><dt>Grown</dt><dd>{{item.percent}}%</dd></div><div><dt>Soil water</dt><dd>{{item.moisture}}%</dd></div></dl>\n<div class=\"acts\">\n<button class=\"water\" data-do=\"waterBed\" data-with=\"{{item.name}}\" data-if=\"!item.isEmpty\">Water</button>\n<button data-do=\"clearBed\" data-with=\"{{item.name}}\" data-if=\"!item.isEmpty\">Clear</button>\n<button class=\"pickbed\" data-do=\"chooseBed\" data-with=\"{{item.name}}\" data-if=\"item.isEmpty\">Choose to sow</button>\n</div>\n</li></ul>\n</div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:18px;background:var(--panel);color:var(--ink);font-family:var(--text);border:2px solid var(--line);border-radius:var(--radius)}\nh2{margin:0 0 14px;font:900 36px/1 var(--display);text-transform:uppercase;border-bottom:6px double var(--line);padding-bottom:8px}\nul{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:0;list-style:none}\n@container (min-width:460px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@container (min-width:620px){ul{grid-template-columns:repeat(3,minmax(0,1fr))}}\nli{display:flex;flex-direction:column;border:2px solid var(--line);border-radius:var(--radius);background:var(--paper);padding:0 10px 10px;text-align:center;box-shadow:3px 3px 0 color-mix(in srgb,var(--line) 30%,transparent)}\nli:before{content:\"\";height:8px;margin:0 -10px 8px;background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 6px);border-bottom:2px solid var(--line)}\n.chosen{outline:4px solid var(--main);outline-offset:1px}\n.head{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;min-height:28px}\n.head span{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-right:auto}\nem{font:900 14px var(--display);font-style:normal;text-transform:uppercase;letter-spacing:.08em;background:var(--main);color:var(--on-main);padding:2px 7px;border-radius:var(--radius);transform:rotate(-5deg);outline:1px dashed var(--on-main);outline-offset:-3px}\n.dry{background:var(--second);color:var(--on-second);outline-color:var(--on-second);transform:rotate(4deg)}\nh3{margin:8px 0 0;font:900 clamp(30px,11cqi,38px)/1 var(--display);text-transform:uppercase}\n.empty h3{color:var(--muted)}\np{margin:4px 0 8px;font-size:15px;font-style:italic;color:var(--muted)}\n.plot{margin-top:auto;border:2px solid var(--line);background:var(--panel)}\n.sky{height:88px;position:relative;border-bottom:3px solid var(--line)}\n.stem{position:absolute;bottom:0;left:calc(50% - 2px);width:4px;height:calc(8px + var(--p) * .58px);background:var(--second)}\n.stem:before,.stem:after{content:\"\";position:absolute;top:-4px;width:calc(10px + var(--p) * .18px);height:calc(7px + var(--p) * .1px);background:var(--second);border:1px solid var(--line)}\n.stem:before{right:2px;border-radius:100% 0 100% 0}\n.stem:after{left:2px;border-radius:0 100% 0 100%}\n.soil{height:18px;background:linear-gradient(90deg,color-mix(in srgb,var(--second) 65%,var(--ink)) calc(var(--m) * 1%),transparent 0),radial-gradient(var(--line) 1px,transparent 1.5px) 0 0/7px 6px}\ndl{display:grid;grid-template-columns:1fr 1fr;margin:8px 0;gap:4px}\ndt{font-size:13px;color:var(--muted)}\ndd{margin:0;font:900 24px/1 var(--display)}\n.acts{display:flex;flex-wrap:wrap;gap:6px}\nbutton{flex:1 1 70px;min-height:42px;border:2px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);font:800 15px var(--text);cursor:pointer;box-shadow:0 2px 0 var(--line)}\n.water,.pickbed{background:var(--second);color:var(--on-second)}\n.chosen .pickbed{background:var(--main);color:var(--on-main)}\nbutton:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--line)}\nbutton:focus-visible{outline:3px solid var(--main);outline-offset:2px}\n@media (prefers-reduced-motion:no-preference){button{transition:transform .1s}}\n</style>",
+    "seeds": "<div class=\"r\">\n<h2>Sow now</h2>\n<p class=\"target\">{{target}}</p>\n<p class=\"hint\" data-if=\"!canSow\">Choose an empty bed to sow.</p>\n<p class=\"hint\" data-if=\"isEmpty\">Nothing is in season this week.</p>\n<ul><li data-each=\"item in items\">\n<div class=\"txt\"><h3>{{item.name}}</h3><p>{{item.timing}}</p></div>\n<button data-do=\"sow\" data-with=\"{{item.name}}\" data-if=\"canSow\">Sow</button>\n</li></ul>\n</div>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:18px;background:var(--second);color:var(--on-second);font-family:var(--text);border:2px solid var(--line);border-radius:var(--radius)}\nh2{margin:0;font:900 36px/1 var(--display);text-transform:uppercase}\n.target{margin:6px 0 12px;padding:6px 0;border-block:2px solid var(--on-second);font-weight:800;font-size:16px}\n.hint{margin:0 0 12px;font-style:italic;font-size:15px}\nul{margin:0;padding:0;list-style:none;display:grid;gap:8px}\nli{display:flex;align-items:center;gap:8px;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:var(--radius);padding:8px 8px 8px 12px;box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px var(--line)}\n.txt{flex:1;min-width:0;padding:2px 0}\nh3{margin:0;font:900 27px/1 var(--display);text-transform:uppercase}\nli p{margin:3px 0 0;font-size:14px;line-height:1.2;color:var(--muted)}\nbutton{flex:none;width:52px;height:52px;border-radius:50%;background:var(--main);color:var(--on-main);border:2px solid var(--line);outline:1px dashed var(--on-main);outline-offset:-6px;font:900 18px var(--display);text-transform:uppercase;cursor:pointer;transform:rotate(-8deg)}\nbutton:hover{transform:rotate(0) scale(1.06)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:2px}\n@media (prefers-reduced-motion:no-preference){button{transition:transform .15s}}\n</style>",
+    "harvest": "<div class=\"r\">\n<h2>Harvest basket</h2>\n<p class=\"none\" data-if=\"noneReady\">Nothing is ripe yet.</p>\n<ul class=\"ready\"><li data-each=\"item in ready\"><div><h3>{{item.name}}</h3><span>{{item.bed}}</span></div><button data-do=\"pick\" data-with=\"{{item.bed}}\">Pick</button></li></ul>\n<h4>Picked this season</h4>\n<p class=\"none\" data-if=\"nonePicked\">The basket is still empty.</p>\n<ul class=\"tally\"><li data-each=\"item in picked\"><div class=\"row\"><b>{{item.name}}</b><span>×{{item.times}} · {{item.percent}}%</span></div><div class=\"bar\" style=\"--w:{{item.percent}}\"><i></i></div></li></ul>\n</div>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:18px;background:var(--panel);color:var(--ink);font-family:var(--text);border:2px solid var(--line);border-radius:var(--radius)}\nh2{margin:0 0 12px;font:900 32px/1 var(--display);text-transform:uppercase;border-bottom:6px double var(--line);padding-bottom:8px}\nul{margin:0;padding:0;list-style:none;display:grid;gap:8px}\n.ready li{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-left:10px solid var(--main);border-radius:var(--radius);padding:8px;background:var(--paper)}\n.ready div{flex:1;min-width:0}\nh3{margin:0;font:900 26px/1 var(--display);text-transform:uppercase}\n.ready span{font-size:14px;color:var(--muted)}\nbutton{min-height:44px;min-width:66px;background:var(--main);color:var(--on-main);border:2px solid var(--line);border-radius:var(--radius);box-shadow:3px 3px 0 var(--line);font:900 18px var(--display);text-transform:uppercase;cursor:pointer}\nbutton:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:3px}\nh4{margin:18px 0 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;border-bottom:2px dashed var(--line);padding-bottom:5px}\n.none{margin:6px 0;font-style:italic;color:var(--muted)}\n.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:15px}\n.row b{font:800 19px var(--display)}\n.bar{height:12px;border:2px solid var(--line);background:var(--paper)}\ni{display:block;height:100%;width:calc(var(--w) * 1%);background:var(--second)}\n</style>",
+    "notes": "<div class=\"r\">\n<h2>Garden notes</h2>\n<form data-do=\"addNote\"><textarea name=\"note\" rows=\"2\" aria-label=\"New note\" placeholder=\"Something to remember\" required></textarea><button>Add note</button></form>\n<p class=\"none\" data-if=\"isEmpty\">No notes yet.</p>\n<ul><li data-each=\"item in items\"><div><span>{{item.date}}</span><p>{{item.text}}</p></div><button data-do=\"removeNote\" data-with=\"{{item.text}}\" aria-label=\"Remove note\">✕</button></li></ul>\n</div>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:18px;background:var(--panel);color:var(--ink);font-family:var(--text);border:2px solid var(--line);border-radius:var(--radius)}\nh2{margin:0 0 12px;font:900 32px/1 var(--display);text-transform:uppercase;border-bottom:6px double var(--line);padding-bottom:8px}\nform{display:grid;gap:8px}\ntextarea{width:100%;box-sizing:border-box;resize:vertical;padding:8px 10px;border:2px solid var(--line);border-radius:var(--radius);background:var(--paper);color:var(--ink);font:16px/1.4 var(--text)}\nbutton{min-height:42px;border:2px solid var(--line);border-radius:var(--radius);background:var(--ink);color:var(--panel);font:800 15px var(--text);cursor:pointer}\nbutton:focus-visible,textarea:focus-visible{outline:3px solid var(--main);outline-offset:2px}\nul{list-style:none;margin:12px 0 0;padding:0}\nli{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-top:2px dashed var(--line)}\nli div{flex:1;min-width:0}\nspan{display:inline-block;border:2px solid var(--main);padding:0 6px;font:800 14px var(--display);text-transform:uppercase;letter-spacing:.08em;transform:rotate(-3deg)}\nli p{margin:6px 0 0;font-size:17px;line-height:1.3;overflow-wrap:anywhere}\nli button{width:40px;flex:none;background:var(--panel);color:var(--ink)}\n.none{font-style:italic;color:var(--muted)}\n</style>"
+   }
+  },
+  {
+   "name": "Kasimir",
+   "style": "night almanac, stark timeline",
+   "view": "You believe planning should feel like reading a tide chart at dusk: a near-black field, thin monospace type and one continuous seven-day grid where each bed is a horizontal band and sowing, watering and harvest are distinct line marks, with no boxes and no decoration.",
+   "look": {
+    "paper": "#0a0e13",
+    "panel": "#111821",
+    "ink": "#dce6e8",
+    "muted": "#8fa0aa",
+    "line": "#26333e",
+    "main": "#f0a35e",
+    "onMain": "#140c05",
+    "second": "#6cc4d8",
+    "onSecond": "#06141a",
+    "display": "DM Mono",
+    "text": "DM Mono",
+    "radius": "0px"
+   },
+   "shell": ".shell{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:\"week week\" \"beds seeds\" \"beds harvest\" \"jobs notes\";column-gap:40px;row-gap:28px;padding:24px 32px 40px;background:var(--paper);align-items:start}\n.shell>[data-part=week]{grid-area:week}\n.shell>[data-part=beds]{grid-area:beds}\n.shell>[data-part=jobs]{grid-area:jobs}\n.shell>[data-part=seeds]{grid-area:seeds}\n.shell>[data-part=harvest]{grid-area:harvest}\n.shell>[data-part=notes]{grid-area:notes}",
+   "parts": {
+    "week": "<div class=\"r\">\n<div class=\"top\">\n<div><h1>{{label}}</h1><p class=\"w\">{{weather}}</p></div>\n<div class=\"act\"><p>{{summary}}</p>\n<button data-do=\"finishWeek\" data-if=\"!isLastWeek\">Finish week →</button>\n<p data-if=\"isLastWeek\" class=\"end\">Last week of the season</p></div>\n</div>\n<div class=\"days\" aria-hidden=\"true\"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i></div>\n<ul class=\"key\">\n<li><span class=\"m water\"></span><b>{{waterCount}}</b> to water</li>\n<li><span class=\"m sow\"></span><b>{{sowCount}}</b> to sow</li>\n<li><span class=\"m harv\"></span><b>{{harvestCount}}</b> to harvest</li>\n</ul>\n</div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;font-family:var(--text);font-weight:300;color:var(--ink);border-bottom:1px solid var(--line)}\nh1,p,ul{margin:0;padding:0}\n.top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}\nh1{font-family:var(--display);font-weight:300;font-size:clamp(24px,5cqi,52px);line-height:1.1;letter-spacing:-.03em}\n.w{color:var(--muted);font-size:14px;margin-top:8px}\n.act{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:14px}\nbutton{min-height:44px;padding:8px 20px;font:inherit;background:var(--main);color:var(--on-main);border:1px solid var(--main);border-radius:var(--radius);cursor:pointer;font-weight:400}\nbutton:hover{background:color-mix(in srgb,var(--main) 85%,var(--ink))}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:3px}\n.end{color:var(--muted)}\n.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:20px;border-bottom:1px solid var(--muted)}\n.days i{font-style:normal;font-size:13px;color:var(--muted);border-left:1px solid var(--line);padding:4px 6px 10px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 25%) bottom/100% 6px no-repeat}\n.key{list-style:none;display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:16px;font-size:14px;color:var(--muted)}\n.key li{display:flex;align-items:center;gap:10px}\n.key b{font-weight:300;font-size:30px;color:var(--ink);line-height:1}\n.m{width:36px;height:3px}\n.water{background:repeating-linear-gradient(90deg,var(--second) 0 7px,transparent 7px 10px)}\n.sow{background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 9px)}\n.harv{background:var(--main);box-shadow:none;border-right:3px solid var(--main);height:3px;outline:0}\n</style>",
+    "jobs": "<div class=\"r\">\n<h2>To do</h2>\n<p data-if=\"isEmpty\" class=\"none\">Nothing waiting.</p>\n<ul>\n<li data-each=\"item in items\" data-kind=\"{{item.kind}}\">\n<span class=\"k\"><span>{{item.kind}}</span><i aria-hidden=\"true\"></i></span>\n<span class=\"t\"><strong>{{item.label}}</strong><small>{{item.detail}}</small></span>\n<button data-do=\"doJob\" data-with=\"{{item.label}}\"><span class=\"d\">Done</span><span class=\"c\">Choose</span></button>\n</li>\n</ul>\n<form data-do=\"addJob\"><input name=\"title\" aria-label=\"New job\" placeholder=\"Add your own job\" required><button>Add job</button></form>\n</div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;font-family:var(--text);font-weight:300;color:var(--ink)}\nh2{margin:0 0 12px;font-family:var(--display);font-weight:300;font-size:22px}\nul{list-style:none;margin:0;padding:0;border-top:1px solid var(--muted)}\nli{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}\n.k{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}\n.k span{min-width:7ch}\n.k i{display:block;width:44px;height:1px;background:var(--muted)}\n[data-kind=Water] i{height:3px;background:repeating-linear-gradient(90deg,var(--second) 0 7px,transparent 7px 10px)}\n[data-kind=Sow] i{height:3px;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 9px)}\n[data-kind=Harvest] i{height:3px;background:var(--main);position:relative}\n[data-kind=Harvest] i:after{content:\"\";position:absolute;right:0;top:-5px;width:3px;height:13px;background:var(--main)}\nstrong{display:block;font-weight:400;font-size:15px}\nsmall{display:block;font-size:13px;color:var(--muted)}\n.c,[data-kind=Sow] .d{display:none}\n[data-kind=Sow] .c{display:inline}\nbutton{min-height:40px;min-width:84px;padding:6px 14px;font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--muted);border-radius:var(--radius);cursor:pointer}\nbutton:hover{background:var(--panel);border-color:var(--ink)}\nbutton:focus-visible,input:focus-visible{outline:2px solid var(--main);outline-offset:2px}\nform{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}\ninput{flex:1 1 180px;min-width:0;min-height:40px;font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--muted);border-radius:0}\ninput::placeholder{color:var(--muted)}\n.none{color:var(--muted)}\n@container (min-width:560px){li{grid-template-columns:150px minmax(0,1fr) auto}.k{grid-column:auto}}\n</style>",
+    "beds": "<div class=\"r\">\n<h2>Garden beds</h2>\n<div class=\"leg\"><span><i class=\"g\"></i>growth</span><span><i class=\"h\"></i>ready</span><span><i class=\"w\"></i>soil moisture</span><span><i class=\"s\"></i>empty</span></div>\n<div class=\"axis\" aria-hidden=\"true\"><div><span>sown</span><span>halfway</span><span>harvest</span></div></div>\n<ul>\n<li data-each=\"item in items\" data-class=\"chosen: item.isChosen; ready: item.isReady; empty: item.isEmpty; dry: item.isThirsty\">\n<div class=\"id\"><small>{{item.name}}</small><strong>{{item.crop}}</strong><small>{{item.status}}</small></div>\n<div class=\"chart\" style=\"--p:{{item.percent}};--m:{{item.moisture}}\">\n<div class=\"grow\" role=\"img\" aria-label=\"Growth {{item.percent}} percent\"><i></i></div>\n<div class=\"wet\"><i></i></div>\n<small>moisture {{item.moisture}}<b data-if=\"item.isThirsty\"> · needs water</b></small>\n</div>\n<div class=\"acts\">\n<button class=\"wb\" data-do=\"waterBed\" data-with=\"{{item.name}}\">Water</button>\n<button data-if=\"item.isEmpty\" class=\"ch\" data-do=\"chooseBed\" data-with=\"{{item.name}}\"><span data-if=\"!item.isChosen\">Choose</span><span data-if=\"item.isChosen\">✓ Chosen</span></button>\n<button data-if=\"!item.isEmpty\" data-do=\"clearBed\" data-with=\"{{item.name}}\">Clear</button>\n</div>\n</li>\n</ul>\n</div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;font-family:var(--text);font-weight:300;color:var(--ink)}\nh2{margin:0 0 8px;font-family:var(--display);font-weight:300;font-size:22px}\n.leg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--muted);margin-bottom:14px}\n.leg span{display:flex;align-items:center;gap:8px}\n.leg i{width:24px;height:3px}\n.g{background:var(--ink)}.h{background:var(--main)}\n.w,.wet i{background:repeating-linear-gradient(90deg,var(--second) 0 7px,transparent 7px 10px)}\n.s{background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 9px)}\nul{list-style:none;margin:0;padding:0;border-top:1px solid var(--muted)}\nli{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 8px;border-bottom:1px solid var(--line)}\nli.chosen{background:var(--panel)}\n.id strong{display:block;font-weight:300;font-size:21px;line-height:1.3}\nsmall{display:block;font-size:13px;color:var(--muted)}\nb{font-weight:400;color:var(--ink)}\n.chart{align-self:stretch;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:4px 0;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(25% - .25px))}\n.grow{position:relative;height:18px}\n.grow:before{content:\"\";position:absolute;left:0;right:0;top:9px;height:1px;background:var(--line)}\n.grow i{position:absolute;left:0;top:8px;height:3px;width:calc(var(--p)*1%);background:var(--ink)}\n.grow i:after{content:\"\";position:absolute;right:0;top:-7px;width:2px;height:17px;background:var(--ink)}\n.ready .grow i,.ready .grow i:after{background:var(--main)}\n.ready .grow i:after{width:5px}\n.empty .grow i{width:100%;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 9px)}\n.empty .grow i:after{display:none}\n.wet{height:3px}\n.wet i{display:block;height:3px;width:calc(var(--m)*1%)}\n.acts{display:flex;flex-wrap:wrap;gap:8px}\nbutton{min-height:40px;min-width:72px;padding:6px 10px;font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:var(--radius);cursor:pointer;border-bottom-color:var(--muted)}\nbutton:hover{border-color:var(--ink)}\n.dry .wb{background:var(--second);color:var(--on-second);border-color:var(--second);font-weight:400}\n.chosen .ch{background:var(--main);color:var(--on-main);border-color:var(--main);font-weight:400}\nbutton:focus-visible{outline:2px solid var(--main);outline-offset:2px}\n.axis{display:none}\n.axis div{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding-bottom:4px}\n@container (min-width:600px){\nli,.axis{grid-template-columns:140px minmax(0,1fr) 168px;column-gap:20px}\n.axis{display:grid;padding:0 8px}.axis div{grid-column:2}\n.acts{align-content:center;justify-content:flex-end}\n}\n</style>",
+    "seeds": "<div class=\"r\">\n<h2>Sow now</h2>\n<p class=\"t\">{{target}}</p>\n<p data-if=\"!canSow\" class=\"hint\">Choose an empty bed to sow.</p>\n<p data-if=\"isEmpty\" class=\"hint\">Nothing is in season.</p>\n<ul data-if=\"canSow\">\n<li data-each=\"item in items\"><button data-do=\"sow\" data-with=\"{{item.name}}\"><span><strong>{{item.name}}</strong><small>{{item.timing}}</small></span><em>Sow</em></button></li>\n</ul>\n<ul data-if=\"!canSow\">\n<li data-each=\"item in items\" class=\"off\"><strong>{{item.name}}</strong><small>{{item.timing}}</small></li>\n</ul>\n</div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;font-family:var(--text);font-weight:300;color:var(--ink)}\nh2{margin:0;font-family:var(--display);font-weight:300;font-size:22px}\np{margin:6px 0 10px;font-size:14px}\n.hint{color:var(--muted)}\n.t{border-bottom:3px dotted var(--ink);padding-bottom:10px}\nul{list-style:none;margin:0;padding:0}\nli{border-bottom:1px solid var(--line)}\n.off{padding:10px 0}\nbutton{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:8px 4px;font:inherit;text-align:left;color:var(--ink);background:transparent;border:0;border-radius:var(--radius);cursor:pointer}\nbutton:hover{background:var(--panel)}\nbutton:focus-visible{outline:2px solid var(--main);outline-offset:-2px}\nstrong{display:block;font-weight:400;font-size:16px}\nsmall{display:block;font-size:13px;color:var(--muted)}\nem{font-style:normal;font-size:14px;padding:7px 12px;border:1px solid var(--muted);border-radius:var(--radius);flex:none}\n</style>",
+    "harvest": "<div class=\"r\">\n<h2>Harvest basket</h2>\n<p data-if=\"noneReady\" class=\"none\">Nothing is ripe yet.</p>\n<ul>\n<li data-each=\"item in ready\" class=\"ready\"><span><strong>{{item.name}}</strong><small>{{item.bed}}</small></span><button data-do=\"pick\" data-with=\"{{item.bed}}\">Pick</button></li>\n</ul>\n<h3>Picked this season</h3>\n<p data-if=\"nonePicked\" class=\"none\">Nothing picked yet.</p>\n<ul>\n<li data-each=\"item in picked\" class=\"tot\"><span>{{item.name}}</span><span>×{{item.times}}</span><i style=\"--p:{{item.percent}}\" role=\"img\" aria-label=\"{{item.percent}} percent of pickings\"></i></li>\n</ul>\n</div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;font-family:var(--text);font-weight:300;color:var(--ink)}\nh2{margin:0 0 10px;font-family:var(--display);font-weight:300;font-size:22px}\nh3{margin:20px 0 6px;font-size:13px;font-weight:400;color:var(--muted)}\nul{list-style:none;margin:0;padding:0}\n.ready{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:3px solid var(--main)}\nstrong{display:block;font-weight:400;font-size:16px}\nsmall{display:block;font-size:13px;color:var(--muted)}\nbutton{min-height:40px;min-width:72px;font:inherit;font-size:14px;font-weight:400;color:var(--on-main);background:var(--main);border:1px solid var(--main);border-radius:var(--radius);cursor:pointer}\nbutton:hover{background:color-mix(in srgb,var(--main) 85%,var(--ink))}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:3px}\n.tot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:8px 0;font-size:14px}\n.tot i{grid-column:1/-1;height:3px;background:linear-gradient(var(--main),var(--main)) left/calc(var(--p)*1%) 100% no-repeat var(--line)}\n.none{margin:0;font-size:14px;color:var(--muted)}\n</style>",
+    "notes": "<div class=\"r\">\n<h2>Garden notes</h2>\n<form data-do=\"addNote\"><input name=\"note\" aria-label=\"New note\" placeholder=\"Something to remember\" required><button>Save</button></form>\n<p data-if=\"isEmpty\" class=\"none\">No notes yet.</p>\n<ul>\n<li data-each=\"item in items\"><small>{{item.date}}</small><p>{{item.text}}</p><button data-do=\"removeNote\" data-with=\"{{item.text}}\">Remove</button></li>\n</ul>\n</div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;font-family:var(--text);font-weight:300;color:var(--ink)}\nh2{margin:0 0 10px;font-family:var(--display);font-weight:300;font-size:22px}\nform{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}\ninput{flex:1 1 150px;min-width:0;min-height:40px;font:inherit;font-size:14px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--muted);border-radius:0}\ninput::placeholder{color:var(--muted)}\nbutton{min-height:40px;padding:6px 14px;font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--muted);border-radius:var(--radius);cursor:pointer}\nbutton:hover{background:var(--panel);border-color:var(--ink)}\nbutton:focus-visible,input:focus-visible{outline:2px solid var(--main);outline-offset:2px}\nul{list-style:none;margin:0;padding:0}\nli{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}\nsmall{grid-column:1/-1;font-size:13px;color:var(--muted)}\nli p{margin:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}\n.none{font-size:14px;color:var(--muted)}\n</style>"
+   }
+  },
+  {
+   "name": "Pim",
+   "style": "loud, huge, top-down map",
+   "view": "You believe it should feel like shouting over the fence: the garden drawn from above as big flat blocks of saturated soil, leaf and sky colour, enormous rounded sans numerals and only today's jobs shown large, so a muddy thumb can hit them without reading much.",
+   "look": {
+    "paper": "#A8E0FF",
+    "panel": "#FFF6DC",
+    "ink": "#1F1208",
+    "muted": "#4A3626",
+    "line": "#1F1208",
+    "main": "#7A3414",
+    "onMain": "#FFF3D6",
+    "second": "#93DF35",
+    "onSecond": "#142100",
+    "display": "Bagel Fat One",
+    "text": "Figtree",
+    "radius": "22px"
+   },
+   "shell": ".shell{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:\"week week\" \"jobs seeds\" \"beds harvest\" \"beds notes\";gap:20px;padding:20px;background:var(--paper);align-items:start}\n.shell>[data-part=week]{grid-area:week}\n.shell>[data-part=jobs]{grid-area:jobs;align-self:stretch}\n.shell>[data-part=seeds]{grid-area:seeds;align-self:stretch}\n.shell>[data-part=beds]{grid-area:beds;align-self:stretch}\n.shell>[data-part=harvest]{grid-area:harvest;align-self:stretch}\n.shell>[data-part=notes]{grid-area:notes;align-self:stretch}",
+   "parts": {
+    "week": "<div class=\"r\"><div class=\"w\">\n<header><h1>{{label}}</h1><p class=\"wx\"><svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"20\" r=\"9\"/><path d=\"M20 2v6M20 32v6M2 20h6M32 20h6M7 7l5 5M28 28l5 5M7 33l5-5M28 12l5-5\"/></svg><span>{{weather}}</span></p><p class=\"sum\">{{summary}}</p></header>\n<ul><li class=\"wa\"><b>{{waterCount}}</b><span>to water</span></li><li class=\"so\"><b>{{sowCount}}</b><span>to sow</span></li><li class=\"ha\"><b>{{harvestCount}}</b><span>to pick</span></li></ul>\n<div class=\"go\"><button data-if=\"!isLastWeek\" data-do=\"finishWeek\">Done, next week <i aria-hidden=\"true\">→</i></button><p data-if=\"isLastWeek\">Season finished</p></div>\n</div></div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;background:var(--panel);color:var(--ink);font-family:var(--text);border:4px solid var(--line);border-radius:var(--radius)}\n.w{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center}\nh1{font:400 clamp(30px,4cqi,48px)/1.25 var(--display);margin:0 0 8px}\np{margin:0}\n.wx{display:flex;gap:8px;align-items:center;font-size:17px;line-height:1.4;font-weight:600}\n.wx svg{width:28px;height:28px;flex:none;fill:var(--second);stroke:var(--ink);stroke-width:3;stroke-linecap:round}\n.sum{margin-top:6px;color:var(--muted);font-size:16px;line-height:1.4;font-weight:700}\nul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\nli{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:4px 4px 10px;border-radius:var(--radius);border:3px solid var(--line)}\nli b{display:block;font:400 clamp(52px,9cqi,100px)/1.55 var(--display)}\nli span{display:block;font-size:14px;line-height:1.4;font-weight:800}\n.wa{background:var(--paper)}\n.so{background:var(--main);color:var(--on-main)}\n.ha{background:var(--second);color:var(--on-second)}\nbutton{width:100%;min-height:64px;padding:12px 16px;font:400 22px/1.3 var(--display);background:var(--second);color:var(--on-second);border:4px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 0 var(--ink);cursor:pointer;margin-bottom:6px}\nbutton i{font-style:normal}\nbutton:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}\nbutton:focus-visible{outline:4px solid var(--ink);outline-offset:4px}\n.go p{font:400 24px/1.35 var(--display);text-align:center}\n@container (min-width:880px){.w{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) 200px;gap:24px}button{min-height:110px}}\n@media (prefers-reduced-motion:no-preference){button{transition:transform .1s,box-shadow .1s}}\n</style>",
+    "jobs": "<div class=\"r\"><div class=\"c\">\n<h2>To do</h2>\n<ul data-if=\"!isEmpty\"><li data-each=\"item in items\" data-kind=\"{{item.kind}}\"><button class=\"job\" data-do=\"doJob\" data-with=\"{{item.label}}\"><span class=\"ic\" aria-hidden=\"true\"><i></i></span><span class=\"tx\"><small>{{item.kind}}</small><strong>{{item.label}}</strong><em>{{item.detail}}</em></span><span class=\"tick\" aria-hidden=\"true\"></span></button></li></ul>\n<p class=\"none\" data-if=\"isEmpty\">All done. Put your boots up!</p>\n<form data-do=\"addJob\"><input name=\"title\" aria-label=\"New job\" placeholder=\"Add a job\" required><button>Add</button></form>\n</div></div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:18px;background:var(--panel);color:var(--ink);font-family:var(--text);border:4px solid var(--line);border-radius:var(--radius)}\nh2{font:400 40px/1 var(--display);margin:0 0 16px}\nul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}\nli{display:grid;--bg:var(--panel);--fg:var(--ink)}\nli[data-kind=Water]{--bg:var(--paper);--fg:var(--ink)}\nli[data-kind=Harvest]{--bg:var(--second);--fg:var(--on-second)}\nli[data-kind=Sow]{--bg:var(--main);--fg:var(--on-main)}\n.job{display:grid;grid-template-columns:44px minmax(0,1fr) 36px;gap:10px;align-items:center;text-align:left;width:100%;min-height:104px;padding:12px;background:var(--bg);color:var(--fg);border:4px solid var(--line);border-radius:var(--radius);box-shadow:0 5px 0 var(--ink);font-family:var(--text);cursor:pointer}\n.tx{display:grid;gap:3px}\nsmall{font-size:13px;font-weight:800}\nstrong{font:400 22px/1.12 var(--display)}\nem{font-style:normal;font-size:14px;font-weight:600}\n.ic{width:44px;height:44px;display:grid;place-items:center}\n.ic i{display:block;width:26px;height:26px;background:currentColor;border-radius:50%}\n[data-kind=Water] .ic i{border-radius:0 50% 50% 50%;transform:rotate(45deg)}\n[data-kind=Harvest] .ic i{width:36px;height:22px;border-radius:3px 3px 18px 18px;border-top:6px double var(--second)}\n[data-kind=Sow] .ic i{width:18px;height:30px;transform:rotate(35deg)}\n[data-kind=Other] .ic i{border-radius:5px;transform:rotate(45deg)}\n.tick{width:30px;height:30px;border-radius:50%;background:var(--panel);border:3px solid var(--line);display:grid;place-items:center}\n.tick:after{content:\"\";width:7px;height:14px;border:solid var(--ink);border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg);opacity:.2}\n.job:hover .tick:after{opacity:1}\n.job:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}\n.none{font:400 30px/1.2 var(--display);padding:28px;text-align:center;background:var(--second);color:var(--on-second);border-radius:var(--radius);margin:0}\nform{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}\ninput{flex:1 1 180px;min-width:0;min-height:52px;box-sizing:border-box;padding:0 16px;font:600 17px var(--text);color:var(--ink);background:var(--panel);border:3px solid var(--line);border-radius:var(--radius)}\ninput::placeholder{color:var(--muted)}\nform button{flex:0 0 auto;min-height:52px;padding:0 26px;font:400 20px var(--display);background:var(--main);color:var(--on-main);border:3px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 0 var(--ink);cursor:pointer}\nbutton:focus-visible,input:focus-visible{outline:4px solid var(--ink);outline-offset:4px}\n@container (min-width:580px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media (prefers-reduced-motion:no-preference){button{transition:transform .1s,box-shadow .1s}}\n</style>",
+    "beds": "<div class=\"r\"><div class=\"c\">\n<h2>Garden beds</h2>\n<ul><li data-each=\"item in items\" data-class=\"ready: item.isReady; chosen: item.isChosen; empty: item.isEmpty; dry: item.isThirsty\" style=\"--p:{{item.percent}};--m:{{item.moisture}}\"><div class=\"bed\">\n<div class=\"top\"><span class=\"nm\">{{item.name}}</span><span class=\"flag\" data-if=\"item.isReady\">Pick me!</span><span class=\"flag sky\" data-if=\"item.isThirsty\">Thirsty</span><span class=\"flag\" data-if=\"item.isChosen\">Chosen</span></div>\n<div class=\"plot\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>\n<h3>{{item.crop}}</h3>\n<p>{{item.status}}</p>\n<div class=\"meter\" data-if=\"!item.isEmpty\"><span>Grown <b>{{item.percent}}%</b></span><u><s class=\"g\"></s></u></div>\n<div class=\"meter\"><span>Soil water <b>{{item.moisture}}%</b></span><u><s class=\"m\"></s></u></div>\n<div class=\"act\">\n<button class=\"water\" data-if=\"!item.isEmpty\" data-do=\"waterBed\" data-with=\"{{item.name}}\">Water</button>\n<button class=\"choose\" data-if=\"item.isEmpty\" data-do=\"chooseBed\" data-with=\"{{item.name}}\">Sow here</button>\n<button class=\"clear\" data-if=\"!item.isEmpty\" data-do=\"clearBed\" data-with=\"{{item.name}}\">Clear</button>\n</div>\n</div></li></ul>\n</div></div>\n<style>\n.r{container-type:inline-size;min-height:100%;box-sizing:border-box;padding:16px;background:color-mix(in srgb,var(--second) 55%,var(--panel));color:var(--ink);font-family:var(--text);border:4px solid var(--line);border-radius:var(--radius)}\nh2{font:400 40px/1 var(--display);margin:0 0 16px}\nul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}\nli{display:grid}\n.bed{container-type:inline-size;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--main);color:var(--on-main);border:4px solid var(--line);border-radius:var(--radius)}\n.top{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;min-height:28px}\n.nm{font-weight:800;font-size:16px;margin-right:auto}\n.flag{background:var(--second);color:var(--on-second);border:2px solid var(--line);border-radius:var(--radius);padding:2px 9px;font-size:13px;font-weight:800}\n.sky{background:var(--paper);color:var(--ink)}\n.plot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px;border-radius:var(--radius);background:repeating-linear-gradient(0deg,transparent 0 12px,color-mix(in srgb,var(--ink) 40%,transparent) 12px 22px)}\n.plot i{aspect-ratio:1;width:100%;max-width:52px;justify-self:center;border-radius:50% 0;background:var(--second);transform:rotate(12deg) scale(calc(.3 + var(--p) * .007))}\n.plot i:nth-child(even){transform:rotate(68deg) scale(calc(.3 + var(--p) * .007))}\n.empty .plot i{background:none;border:2px dashed var(--on-main);border-radius:50%;box-sizing:border-box;transform:scale(.5)}\nh3{font:400 clamp(30px,15cqi,46px)/1 var(--display);margin:0}\np{margin:-4px 0 0;font-size:16px;font-weight:700}\n.meter{display:grid;gap:4px;font-size:13px;font-weight:700}\n.meter span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}\nu{display:block;text-decoration:none;height:14px;background:var(--panel);border:2px solid var(--line);border-radius:var(--radius)}\ns{display:block;height:100%;text-decoration:none;border-radius:var(--radius)}\n.g{width:calc(var(--p) * 1%);background:var(--second)}\n.m{width:calc(var(--m) * 1%);background:var(--paper);box-shadow:inset 0 0 0 9px color-mix(in srgb,var(--paper) 75%,var(--ink))}\n.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-bottom:4px}\nbutton{flex:1 1 70px;min-height:50px;padding:6px 12px;font:400 19px/1.1 var(--display);border:3px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer}\n.water{flex-grow:3}\n.dry .water{background:var(--paper);min-height:60px;font-size:24px}\n.clear{font:800 14px var(--text)}\n.choose{background:var(--second);color:var(--on-second)}\nbutton:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}\nbutton:focus-visible{outline:4px solid var(--on-main);outline-offset:3px}\n.ready .bed{box-shadow:inset 0 0 0 7px var(--second)}\n.chosen .bed{outline:5px dashed var(--ink);outline-offset:2px}\n@container (min-width:520px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@container (min-width:780px){ul{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@media (prefers-reduced-motion:no-preference){button{transition:transform .1s}s,.plot i{transition:width .3s,transform .3s}}\n</style>",
+    "seeds": "<div class=\"r\">\n<h2>Sow now</h2>\n<p class=\"t\" data-class=\"on: canSow\">{{target}}</p>\n<ul data-if=\"canSow\"><li data-each=\"item in items\"><button class=\"s\" data-do=\"sow\" data-with=\"{{item.name}}\"><i aria-hidden=\"true\"></i><span><strong>{{item.name}}</strong><small>{{item.timing}}</small></span></button></li></ul>\n<ul data-if=\"!canSow\"><li data-each=\"item in items\"><div class=\"s off\"><i aria-hidden=\"true\"></i><span><strong>{{item.name}}</strong><small>{{item.timing}}</small></span></div></li></ul>\n<p class=\"t\" data-if=\"isEmpty\">Nothing is in season this week.</p>\n</div>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:16px;background:var(--main);color:var(--on-main);font-family:var(--text);border:4px solid var(--line);border-radius:var(--radius)}\nh2{font:400 38px/1 var(--display);margin:0 0 10px}\n.t{margin:0 0 14px;font-size:17px;font-weight:700}\n.on{background:var(--second);color:var(--on-second);padding:8px 14px;border-radius:var(--radius)}\nul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}\nli{display:grid}\n.s{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center;width:100%;box-sizing:border-box;text-align:left;min-height:76px;padding:10px 12px;background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:var(--radius);font-family:var(--text)}\nbutton.s{box-shadow:0 5px 0 var(--ink);cursor:pointer}\nbutton.s:hover{background:var(--second);color:var(--on-second)}\nbutton.s:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}\nbutton:focus-visible{outline:4px solid var(--on-main);outline-offset:3px}\n.off{border-style:dashed}\ni{width:42px;height:50px;border:3px solid var(--line);border-radius:8px;box-sizing:border-box;background:radial-gradient(circle at 50% 62%,var(--main) 0 8px,transparent 9px),linear-gradient(var(--second) 0 30%,var(--panel) 30%)}\nspan{display:grid;gap:2px}\nstrong{font:400 24px/1.1 var(--display)}\nsmall{font-size:13px;font-weight:700}\n@media (prefers-reduced-motion:no-preference){button{transition:transform .1s}}\n</style>",
+    "harvest": "<div class=\"r\">\n<h2>Harvest basket</h2>\n<ul class=\"ready\" data-if=\"!noneReady\"><li data-each=\"item in ready\"><button data-do=\"pick\" data-with=\"{{item.bed}}\"><span><strong>{{item.name}}</strong><small>{{item.bed}}</small></span><b>Pick</b></button></li></ul>\n<p data-if=\"noneReady\">Nothing ripe yet.</p>\n<h3>Picked this season</h3>\n<ul data-if=\"!nonePicked\"><li class=\"tot\" data-each=\"item in picked\" style=\"--n:{{item.percent}}\"><b>{{item.times}}</b><span><strong>{{item.name}}</strong><small>pickings · {{item.percent}}%</small><u><s></s></u></span></li></ul>\n<div class=\"basket\" data-if=\"nonePicked\"><svg viewBox=\"0 0 80 56\" aria-hidden=\"true\"><path d=\"M20 24C22 0 58 0 60 24\" fill=\"none\"/><path d=\"M6 24h68L64 52H16z\"/><path d=\"M26 30v16M40 30v16M54 30v16\" fill=\"none\"/></svg><p>Basket is empty</p></div>\n</div>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:16px;background:var(--second);color:var(--on-second);font-family:var(--text);border:4px solid var(--line);border-radius:var(--radius)}\nh2{font:400 34px/1.05 var(--display);margin:0 0 14px}\nh3{font-size:16px;font-weight:800;margin:20px 0 10px}\np{margin:0;font-weight:700}\nul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}\nli{display:grid}\nbutton{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;min-height:76px;width:100%;padding:10px 12px 10px 16px;text-align:left;background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:var(--radius);box-shadow:0 5px 0 var(--ink);font-family:var(--text);cursor:pointer}\nbutton span,.tot span{display:grid;gap:2px}\nstrong{font:400 24px/1.1 var(--display)}\nsmall{font-size:13px;font-weight:700}\nbutton b{font:400 20px var(--display);background:var(--main);color:var(--on-main);padding:12px 14px;border-radius:var(--radius)}\nbutton:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}\nbutton:focus-visible{outline:4px solid var(--ink);outline-offset:4px}\n.tot{grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--panel);color:var(--ink);padding:10px 14px;border-radius:var(--radius)}\n.tot>b{font:400 56px/1 var(--display)}\nu{display:block;text-decoration:none;height:12px;margin-top:4px;border:2px solid var(--line);border-radius:var(--radius)}\ns{display:block;height:100%;width:calc(var(--n) * 1%);background:var(--main);text-decoration:none;border-radius:var(--radius)}\n.basket{display:grid;justify-items:center;gap:8px;padding:16px;border:3px dashed var(--line);border-radius:var(--radius)}\nsvg{width:100px;fill:var(--panel);stroke:var(--ink);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}\n@media (prefers-reduced-motion:no-preference){button{transition:transform .1s}}\n</style>",
+    "notes": "<div class=\"r\">\n<h2>Garden notes</h2>\n<form data-do=\"addNote\"><input name=\"note\" aria-label=\"New note\" placeholder=\"Seen something?\" required><button>Save</button></form>\n<ul data-if=\"!isEmpty\"><li data-each=\"item in items\"><div><small>{{item.date}}</small><p>{{item.text}}</p></div><button class=\"x\" data-do=\"removeNote\" data-with=\"{{item.text}}\" aria-label=\"Remove note\">×</button></li></ul>\n<p class=\"none\" data-if=\"isEmpty\">No notes yet.</p>\n</div>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:16px;background:var(--panel);color:var(--ink);font-family:var(--text);border:4px solid var(--line);border-radius:var(--radius)}\nh2{font:400 32px/1.05 var(--display);margin:0 0 14px}\nform{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}\ninput{flex:1 1 140px;min-width:0;min-height:50px;box-sizing:border-box;padding:0 14px;font:600 16px var(--text);color:var(--ink);background:var(--panel);border:3px solid var(--line);border-radius:var(--radius)}\ninput::placeholder{color:var(--muted)}\nbutton{min-height:50px;padding:0 18px;font:400 18px var(--display);background:var(--main);color:var(--on-main);border:3px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 0 var(--ink);cursor:pointer}\nul{list-style:none;margin:0;padding:0;display:grid;gap:10px}\nli{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;padding:12px;background:var(--paper);color:var(--ink);border-radius:var(--radius)}\nli p{margin:2px 0 0;font-size:17px;font-weight:600;overflow-wrap:anywhere}\nsmall{font-size:13px;font-weight:800}\n.x{width:44px;min-height:44px;padding:0;font:800 24px/1 var(--text);background:var(--panel);color:var(--ink)}\nbutton:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}\nbutton:focus-visible,input:focus-visible{outline:4px solid var(--ink);outline-offset:3px}\n.none{color:var(--muted);font-weight:700;margin:0}\n@media (prefers-reduced-motion:no-preference){button{transition:transform .1s}}\n</style>"
+   }
+  }
+ ]
+}

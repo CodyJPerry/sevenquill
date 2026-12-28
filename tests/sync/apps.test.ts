@@ -237,3 +237,29 @@ test('a design that couldn’t be checked says so', async () => {
   expect(designers[0]).toMatchObject({ progress: 'unchecked', problem: 'No browser here' });
   expect(lists).toHaveLength(1);
 });
+
+test('a visitor’s copy of a saved app is made from the server’s own designs, with their first pick', async () => {
+  const copy = (name: string, body: unknown) => fetch(`${SITE}/api/saved/${name}`, { method: 'POST', body: JSON.stringify(body) });
+  const answer = await copy('headroom', { base: 'Sorrel', parts: { history: 'Brix' } });
+  const made = (await answer.json()) as { pageId: string; token: string };
+  expect([answer.status, Object.keys(made).toSorted()]).toEqual([201, ['pageId', 'token']]);
+  const socket = await openRaw(made.pageId, undefined);
+  const changes = changesIn(socket.received) as unknown as { ref: string; author: string; type: string; part?: string; versions?: string[] }[];
+  const team = socket.received.flatMap(message => (message.kind === 'welcome' ? [message.team!] : []))[0]!;
+  const nameOf = (id: string) => team.designers.find(designer => designer.id === id)?.name;
+  const pick = changes.at(-1)!;
+  expect(nameOf(pick.author)).toBeUndefined();
+  expect(pick.versions!.map(ref => changes.find(change => change.ref === ref)!).map(({ type, part, author }) => [part ?? type, nameOf(author)])).toEqual(expect.arrayContaining([['look', 'Sorrel'], ['shell', 'Sorrel'], ['history', 'Brix'], ['status', 'Sorrel']]));
+  expect(Object.values(team.progress).every(progress => progress === 'done')).toBe(true);
+
+  // The token is really theirs: with it, they can go on picking as the same person.
+  const mine = new AppConnection({ socketAddress: addressOf(made.pageId), token: { load: () => made.token, save: () => {} } });
+  mine.start();
+  await mine.until(({ loaded }) => loaded);
+  mine.mix({ type: 'remove', part: 'history' });
+  const after = await mine.until(({ changes }) => changes.at(-1)?.type === 'remove');
+  expect(after.changes.at(-1)!.author).toBe(pick.author);
+  mine.stop();
+
+  for (const [name, body] of [['nothing', { base: 'Sorrel', parts: {} }], ['headroom', { base: 'Eve', parts: {} }], ['headroom', { base: 'Sorrel', parts: { made: 'Brix' } }], ['headroom', { base: 'Sorrel', parts: { history: '<b>' } }], ['headroom', null]] as const) expect((await copy(name, body)).status).toBe(400);
+});

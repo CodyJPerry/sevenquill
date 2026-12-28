@@ -1,0 +1,41 @@
+/* The first screen. The opening wears each designer's own colors and type. Only the buttons keep ours, so they never move. */
+.welcome .app-frame { position: relative; overflow: hidden; } .welcome .app-frame iframe { display: block; border: 0; transform-origin: 0 0; background: var(--paper); }
+.only-read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.crew { display: flex; flex-wrap: wrap; gap: 2px 16px; } .crew button { min-height: 44px; }
+
+.opening { position: relative; height: 100dvh; min-height: 640px; overflow: hidden; }
+.opening-layer { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-columns: minmax(300px, 33%) minmax(0, 1fr); background: var(--paper); color: var(--ink); } .opening-layer.front { z-index: 2; }
+.opening-layer :focus-visible, .opening-desk :focus-visible { outline-color: var(--ink); }
+.opening-say { padding: 92px 20px 0 max(28px, 3vw); } .opening-big { font: 400 clamp(38px, 4.5vw, 76px)/1 var(--display); text-wrap: balance; } .opening-big span { display: block; } .opening-big span + span { margin-top: .16em; }
+.opening-who { margin-top: 26px; max-width: 34ch; font: 17px/1.45 var(--text); } .opening-who b { display: block; margin-bottom: 4px; font: 400 28px/1.15 var(--display); } .opening-who span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.opening-view { position: relative; margin: 26px 28px 0 12px; padding-top: 18px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+/* Pins sit over the frame, drawn by this page. The frame's box would clip the top ones. */
+.opening .app-frame { overflow: visible; }
+.app-pin { position: absolute; width: 0; } .app-pin button { position: absolute; right: 14px; top: -16px; min-height: 32px; padding: 3px 13px; white-space: nowrap; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper); color: var(--ink); font: 700 15px/1.2 var(--ui); } .app-pin button::after { content: ''; position: absolute; inset: -8px; } .app-pin button:hover, .app-pin [aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.opening-brand { position: absolute; z-index: 5; left: max(20px, 2.5vw); top: 18px; padding: 6px 14px 6px 8px; border-radius: 5px; background: #18222d; color: #f6eedd; }
+.opening-feather { position: absolute; z-index: 6; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; } .opening-feather svg { position: absolute; left: -8px; top: -126px; width: 130px; height: 130px; overflow: visible; transform: scaleX(-1); }
+.opening-desk { position: absolute; z-index: 5; left: max(28px, 3vw); bottom: 24px; width: calc(33% - max(48px, 3vw + 20px)); min-width: 252px; color: var(--ink); transition: color .5s; }
+.opening-desk .crew button { border-bottom: 3px solid transparent; } .opening-desk .crew button:hover { border-color: currentColor; } .opening-desk .crew [aria-pressed="true"] { font-weight: 700; border-color: var(--main); }
+.opening-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; } .opening-acts button { min-height: 48px; padding: 0 20px; border: 2px solid var(--ink); border-radius: 5px; transition: background .5s, color .5s, border-color .5s; } .opening-acts button:active { transform: translateY(1px); } .opening-acts .mix-it { border-color: var(--main); background: var(--main); color: var(--on-main); font-weight: 700; } .opening-acts .mix-it:hover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.opening-note { min-height: 2.8em; margin-top: 10px; font-size: 16px; line-height: 1.4; }
+
+/* A sheet of vellum and one question. The sketch and buttons on it use ink instead of the app's night colors. */
+.ideas { --paper-ink: #18222d; --red: #a13514; display: grid; grid-template-columns: minmax(320px, 36%) minmax(0, 1fr); gap: 0 44px; min-height: 100dvh; padding: 84px max(28px, 3vw) 48px; background: #f6eedd; color: var(--paper-ink); }
+.ideas :focus-visible { outline-color: var(--red); }
+.ideas-ask { display: flex; flex-direction: column; } .ideas-ask h2 { font-size: clamp(44px, 5.4vw, 88px); line-height: .94; text-wrap: balance; } .ideas-ask > p { margin-top: 18px; max-width: 44ch; font-size: 20px; } .ideas-ask ul { list-style: none; margin-top: 26px; padding: 0; border-top: 3px solid var(--paper-ink); }
+.ideas-ask li { border-bottom: 1px solid #18222d40; } .ideas-ask li button { width: 100%; min-height: 64px; padding: 8px 0; text-align: left; font: 600 clamp(22px, 1.9vw, 28px)/1.12 var(--name); transition: padding .25s var(--ease); } .ideas-ask li button:hover { color: var(--red); } .ideas-ask li [aria-pressed="true"] { padding-left: 14px; color: var(--red); box-shadow: inset 4px 0 var(--red); }
+.ideas-ask .ideas-honest { margin-top: auto; padding-top: 24px; font-size: 16px; } .ideas-ask [role="alert"] { color: var(--red); font-weight: 700; }
+.ideas-table { --line: #6b7680; --ink2: transparent; --ink: #f6eedd; --vellum: #18222d; --muted: #4a5560; position: relative; display: flex; flex-direction: column; min-height: 800px; scroll-margin-top: 16px; }
+.ideas-sketch { transition: opacity .6s; } .ideas-sketch.done { opacity: 0; } .ideas-sketch .plan header { min-height: 84px; }
+/* Kept to itself, or the cards would cover the buttons below while they land. */
+.fan { position: absolute; inset: 0 84px 176px 0; isolation: isolate; } .fan-card { position: absolute; inset: 0; overflow: hidden auto; border-radius: 5px; background: var(--paper); box-shadow: 0 0 0 1px #18222d33, 0 18px 40px #18222d40; opacity: 0; transform: translateY(50vh) rotate(6deg); transform-origin: 0 100%; scrollbar-width: thin; }
+.fan.landed .fan-card { opacity: 1; transform: translate(calc(var(--rank) * 26px), calc(var(--rank) * -9px)) rotate(calc(var(--rank) * 1.3deg)); transition: transform .9s var(--ease) calc(var(--rank) * 130ms), opacity .4s calc(var(--rank) * 130ms); }
+.ideas-desk { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; min-height: 152px; align-content: flex-start; } .ideas-desk > p { flex: 0 0 100%; max-width: 80ch; } .ideas-desk .crew { gap: 8px; } .ideas-desk .crew button { padding: 0 16px; border-radius: 5px; background: var(--main); color: var(--on-main); font-family: var(--display); } .ideas-desk .crew [aria-pressed="true"] { outline: 3px solid #18222d; outline-offset: 2px; } .ideas-desk .go { margin-left: auto; background: #18222d; color: #f6eedd; } .ideas-desk .go:hover { background: var(--red); }
+
+@media (max-width: 900px) { .opening-big { font-size: 38px; } .ideas { grid-template-columns: minmax(0, 1fr); gap: 34px; padding-top: 60px; } .ideas-ask .ideas-honest { margin-top: 0; } }
+@media (max-width: 700px) {
+  .opening { height: auto; min-height: 0; display: grid; } .opening-layer { position: relative; inset: auto; grid-area: 1 / 1; display: block; } .opening-say { height: 524px; padding: 78px 18px 0; } .opening-big { font-size: 37px; } .opening-who { margin-top: 14px; font-size: 16px; } .opening-who b { font-size: 24px; } .opening-view { height: 66dvh; margin: 0 14px; }
+  .opening-desk { left: 18px; right: 18px; bottom: calc(66dvh + 6px); width: auto; } .opening-desk .crew { flex-wrap: nowrap; gap: 0 14px; overflow-x: auto; scrollbar-width: none; } .opening-desk .crew button { flex: none; } .opening-note { font-size: 15px; }
+  .ideas { padding-inline: 18px; } .ideas-table { min-height: 820px; } .fan { right: 40px; bottom: 252px; } .ideas-desk { min-height: 212px; } .ideas-desk .go { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .welcome *, .welcome *::before, .welcome *::after { animation: none !important; transition: none !important; } }

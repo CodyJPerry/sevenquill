@@ -5,6 +5,7 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { beliefOf, type Profile, type Progress, REQUEST_LENGTH } from '../../src/shared/mix/designers';
 import type { StudioState } from '../studio';
+import { WordsSketch } from './words-sketch';
 import './screens.css';
 
 const NO_ANSWER = 'The designers’ program isn’t answering. Start it again with “npm run designers”.';
@@ -37,6 +38,7 @@ function Describe({ onTeam }: { onTeam: (request: string, team: Profile[]) => vo
   };
   return (
     <main className="describe">
+      <div className="ask">
       <h1>What should they design?</h1>
       <form onSubmit={cast}>
         <label htmlFor="request">Describe an app, website, tool or game</label>
@@ -47,6 +49,8 @@ function Describe({ onTeam }: { onTeam: (request: string, team: Profile[]) => vo
         <button className="go" disabled={isBusy || !request.trim()}>{isBusy ? 'Finding your designers…' : 'Meet the team'}</button>
         <p role="alert">{problem}</p>
       </form>
+      </div>
+      <WordsSketch words={request} />
     </main>
   );
 }
