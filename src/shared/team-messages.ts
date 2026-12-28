@@ -1,4 +1,5 @@
 import type { AppPlan, Doing } from './blueprint/changes';
+import type { Choice, Made } from './blueprint/made-app';
 import type { Designer, Profile, Progress } from './mix/designers';
 
 /** A stored change. The server sets `seq`, `author` and `at`. Never altered or deleted. */
@@ -23,11 +24,13 @@ export type TeamMessage<TeamDraft, PersonDraft> =
   /** A person's change names no author. The server knows whose connection it is. */
   | { kind: 'change'; ref: string; draft: PersonDraft }
   | { kind: 'progress'; designer: string; progress: Progress }
-  | { kind: 'doing'; doing: Doing };
+  | { kind: 'doing'; doing: Doing }
+  /** Gives the app a name and its own link, or updates the one it has. Names versions, never work. */
+  | { kind: 'finish'; name: string; choice: Choice };
 
 export type TeamAnswer<Draft> =
   /** `you` is this person's ID, if they've joined before. */
-  | { kind: 'welcome'; team: Team | null; you: string | null; plan: AppPlan | null }
+  | { kind: 'welcome'; team: Team | null; you: string | null; plan: AppPlan | null; made: Made | null }
   | { kind: 'joined'; you: string; token: string }
   | { kind: 'join-refused'; reason: string }
   | { kind: 'changes'; changes: Stored<Draft>[] }
@@ -38,6 +41,9 @@ export type TeamAnswer<Draft> =
   | { kind: 'progress'; designer: string; progress: Progress }
   /** What someone is doing this second. Passed along and never stored. */
   | { kind: 'doing'; doing: Doing }
+  /** `isYours` only for whoever just finished it. */
+  | { kind: 'made'; made: Made; isYours: boolean }
+  | { kind: 'finish-refused'; reason: string }
   | { kind: 'refused'; ref: string | null; reason: string; retryAfterMs?: number };
 
 export const WRONG_KEY = 4403;

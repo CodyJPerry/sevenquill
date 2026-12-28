@@ -21,13 +21,15 @@ type AppFrameProps = {
   over?: (part: string) => ReactNode;
   /** Draws something small at each part's top right corner. The app around it can still be used. */
   pins?: (part: string) => ReactNode;
+  /** Outlines one part. The app can still be used. */
+  marked?: string | null;
   /** Keeps whatever is being drawn in view, when there's more of the design than room for it. */
   isFollowing?: boolean;
   onMessage?: (message: FromFrame) => void;
 };
 
 /** A working app in its sealed frame, drawn at one width and shrunk to fit. */
-export function AppFrame({ app, mix, width, title, resets = 0, doing, use, over, pins, isFollowing = false, onMessage }: AppFrameProps) {
+export function AppFrame({ app, mix, width, title, resets = 0, doing, use, over, pins, marked, isFollowing = false, onMessage }: AppFrameProps) {
   const box = useRef<HTMLDivElement>(null), element = useRef<HTMLIFrameElement>(null), sealed = useRef<SealedFrame | null>(null);
   const [height, setHeight] = useState(FIRST_HEIGHT), [room, setRoom] = useState(width), [places, setPlaces] = useState<Place[]>([]);
   const scale = Math.min(1, room / width), left = Math.max(0, (room - width) / 2);
@@ -65,6 +67,7 @@ export function AppFrame({ app, mix, width, title, resets = 0, doing, use, over,
   return (
     <div ref={box} className="app-frame" style={{ height: height * scale, transform: shift ? `translateY(${-shift}px)` : undefined }}>
       <iframe ref={element} title={title} inert={over !== undefined} style={{ width, height, transform: `scale(${scale})`, marginLeft: left }} />
+      {places.filter(({ part }) => part === marked).map(({ part, x, y, width: wide, height: tall }) => <div key={part} className="app-mark" style={{ left: left + x * scale, top: y * scale, width: wide * scale, height: tall * scale }} />)}
       {pins && places.map(({ part, x, y, width: wide }) => <div key={part} className="app-pin" style={{ left: left + (x + wide) * scale, top: y * scale }}>{pins(part)}</div>)}
       {over && places.map(({ part, x, y, width: wide, height: tall }) => <div key={part} className="app-over" style={{ left: left + x * scale, top: y * scale, width: wide * scale, height: tall * scale }}>{over(part)}</div>)}
     </div>

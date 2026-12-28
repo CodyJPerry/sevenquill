@@ -4,6 +4,7 @@ import { LIMITS } from '../shared/limits';
 import { CLOSE_CODES, PING, PONG } from '../shared/messages';
 import type { Checked } from '../shared/blueprint/blueprint';
 import type { AppPlan } from '../shared/blueprint/changes';
+import type { Made } from '../shared/blueprint/made-app';
 import { checkProfile, isProgress, isUnfinished, type Progress, REQUEST_LENGTH, tidy } from '../shared/mix/designers';
 import { type Stored, type Team, type TeamAnswer, WRONG_KEY } from '../shared/team-messages';
 import { readMessage } from './read-message';
@@ -43,6 +44,12 @@ export abstract class TeamRoom<Draft extends object> extends DurableObject<Env> 
   /** Anything else the team may send. Only a connection with the team key gets this far. */
   protected receiveFromTeam(_socket: WebSocket, _message: Record<string, unknown>): void {}
 
+  /** Where this page's finished app is. Only app pages have one. */
+  protected made(): Made | null { return null; }
+  protected finish(socket: WebSocket, _person: string, _message: Record<string, unknown>): void | Promise<void> { send(socket, { kind: 'finish-refused', reason: 'There’s nothing to finish on this page.' }); }
+  /** Anything kept elsewhere for this page goes first. */
+  protected async tidyUp(): Promise<void> {}
+
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -75,6 +82,7 @@ export abstract class TeamRoom<Draft extends object> extends DurableObject<Env> 
     if (!this.exists()) return;
     if (this.expiresAt() <= Date.now()) {
       for (const socket of this.ctx.getWebSockets()) socket.close(CLOSE_CODES.pageMissing, 'This page has expired.');
+      await this.tidyUp();
       return this.ctx.storage.deleteAll();
     }
     const isTeamHere = this.ctx.getWebSockets().some(socket => connectionOf(socket).isTeam && this.isHeard(socket, SILENT_TEAM_MS));
@@ -84,7 +92,7 @@ export abstract class TeamRoom<Draft extends object> extends DurableObject<Env> 
 
   private expiresAt(): number {
     const { at } = this.sql.exec<{ at: number }>('SELECT MAX(created_at, COALESCE((SELECT MAX(at) FROM changes), 0)) AS at FROM page').one();
-    return at + Number(this.env.PAGE_LIFETIME_MS ?? LIMITS.pageLifetimeMs);
+    return Math.max(at, this.made()?.at ?? 0) + Number(this.env.PAGE_LIFETIME_MS ?? LIMITS.pageLifetimeMs);
   }
 
   override fetch(): Response {
@@ -106,6 +114,10 @@ export abstract class TeamRoom<Draft extends object> extends DurableObject<Env> 
     if (!connectionOf(socket).caughtUp) return;
     if (message.kind === 'join') return this.join(socket);
     if (message.kind === 'change') return this.receiveChange(socket, message);
+    if (message.kind === 'finish') {
+      const { person } = connectionOf(socket);
+      return person ? this.finish(socket, person, message) : send(socket, { kind: 'finish-refused', reason: 'Join the page before finishing the app.' });
+    }
     if (!connectionOf(socket).isTeam) return send(socket, { kind: 'refused', ref: null, reason: 'Only this page’s own designers can do that.' });
     if (message.kind === 'team') return this.receiveTeam(socket, message);
     if (message.kind === 'progress') return this.receiveProgress(message);
@@ -133,7 +145,7 @@ export abstract class TeamRoom<Draft extends object> extends DurableObject<Env> 
 
     const since = typeof message.since === 'number' && message.since > 0 ? message.since : 0;
     const you = tokenHash && !isTeam && !connection.overflow && this.takesPicks() ? this.personByTokenHash(tokenHash) : null;
-    send(socket, { kind: 'welcome', team: this.team(), you, plan: this.plan() });
+    send(socket, { kind: 'welcome', team: this.team(), you, plan: this.plan(), made: this.made() });
     for (const changes of inBatches(this.changesAfter(since))) send(socket, { kind: 'changes', changes });
     // The team has its own place, so a page full of viewers can't lock it out.
     if (connection.overflow && !isTeam) return socket.close(CLOSE_CODES.pageBusy, 'This page is full right now.');
@@ -278,6 +290,9 @@ export abstract class TeamRoom<Draft extends object> extends DurableObject<Env> 
     return Date.now() - lastHeard < silentMs;
   }
 
+  protected sendToOthers(sender: WebSocket, answer: TeamAnswer<Draft>) {
+    for (const socket of this.ctx.getWebSockets()) if (socket !== sender && connectionOf(socket).caughtUp) send(socket, answer);
+  }
   protected sendToAll(answer: TeamAnswer<Draft>) {
     for (const socket of this.ctx.getWebSockets()) if (connectionOf(socket).caughtUp) send(socket, answer);
   }

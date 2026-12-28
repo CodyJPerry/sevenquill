@@ -1,4 +1,5 @@
 import type { AppPlan, Doing } from '../shared/blueprint/changes';
+import type { Choice, Made } from '../shared/blueprint/made-app';
 import { CLOSE_CODES, PING, PONG } from '../shared/messages';
 import type { Profile, Progress } from '../shared/mix/designers';
 import { type Stored, type Team, type TeamAnswer, type TeamMessage, WRONG_KEY } from '../shared/team-messages';
@@ -16,6 +17,10 @@ export type TeamState<TeamDraft, PersonDraft> = {
   changes: Stored<TeamDraft | PersonDraft>[];
   /** What this person did that the server hasn't confirmed. Shown at once, after everything stored. */
   pending: (PersonDraft & { ref: string; author: string })[];
+  /** Where this page's finished app is, once someone has finished it. */
+  made: Made | null;
+  /** How finishing it is going, for whoever asked. */
+  finishing: { state: 'idle' | 'sending' } | { state: 'done'; made: Made } | { state: 'failed'; reason: string };
   /** The last thing the server turned down, in its words. */
   problem: string | null;
 };
@@ -38,12 +43,14 @@ const BUSY_RETRY_MS = 15_000;
 
 /** Keeps one page made by a team in step with its room, for a browser watching or mixing it, or for the helper filling it. It knows nothing about React. */
 export class TeamConnection<TeamDraft extends object, PersonDraft extends object> {
-  private state: TeamState<TeamDraft, PersonDraft> = { status: 'connecting', loaded: false, team: null, plan: null, doing: {}, changes: [], pending: [], problem: null };
+  private state: TeamState<TeamDraft, PersonDraft> = { status: 'connecting', loaded: false, team: null, plan: null, doing: {}, changes: [], pending: [], made: null, finishing: { state: 'idle' }, problem: null };
   private readonly listeners = new Set<() => void>();
   private readonly bySeq = new Map<number, Stored<TeamDraft | PersonDraft>>();
   /** Sent again after every reconnection. The `ref` makes that harmless. */
   private readonly unconfirmed = new Map<string, Unconfirmed<TeamDraft, PersonDraft>>();
   private readonly latestProgress = new Map<string, Progress>();
+  /** Sent again after a reconnection. Finishing twice only updates the same link. */
+  private unfinished: { name: string; choice: Choice } | null = null;
   private unsentPlan: AppPlan | null = null;
   private socket: WebSocket | null = null;
   private isRunning = false;
@@ -135,6 +142,22 @@ export class TeamConnection<TeamDraft extends object, PersonDraft extends object
     else this.join();
   }
 
+  /** Gives the app a name and its own link. */
+  finish(name: string, choice: Choice) {
+    this.unfinished = { name, choice };
+    this.update({ finishing: { state: 'sending' } });
+    this.sendUnfinished();
+  }
+  private sendUnfinished() {
+    if (!this.unfinished || !this.isReady) return;
+    if (this.hasJoined) this.send({ kind: 'finish', ...this.unfinished });
+    else this.join();
+  }
+  private finishFailed(reason: string) {
+    this.unfinished = null;
+    this.update({ finishing: { state: 'failed', reason } });
+  }
+
   private join() {
     if (!this.isReady || this.isJoining || this.hasJoined) return;
     this.isJoining = true;
@@ -201,16 +224,23 @@ export class TeamConnection<TeamDraft extends object, PersonDraft extends object
       case 'welcome':
         this.hasJoined = answer.you !== null;
         // The plan never changes, so the first copy is kept and nothing redraws after a dropped connection.
-        return this.update({ team: answer.team, plan: this.state.plan ?? answer.plan ?? null });
+        return this.update({ team: answer.team, plan: this.state.plan ?? answer.plan ?? null, made: answer.made ?? null });
       case 'joined':
         this.hasJoined = true;
         this.isJoining = false;
         this.options.token?.save(answer.token);
-        return this.sendUnconfirmed();
+        this.sendUnconfirmed();
+        return this.sendUnfinished();
       case 'join-refused':
         this.isJoining = false;
         for (const { ref } of this.state.pending) this.unconfirmed.delete(ref);
+        if (this.unfinished) this.finishFailed(answer.reason);
         return this.update({ pending: [], problem: answer.reason });
+      case 'made':
+        if (answer.isYours) this.unfinished = null;
+        return this.update({ made: answer.made, ...(answer.isYours ? { finishing: { state: 'done', made: answer.made } } : {}) });
+      case 'finish-refused':
+        return this.finishFailed(answer.reason);
       case 'team':
         return this.update({ team: answer.team });
       case 'plan':
@@ -224,6 +254,7 @@ export class TeamConnection<TeamDraft extends object, PersonDraft extends object
         if (this.unsentPlan && !this.state.plan) this.send({ kind: 'plan', ...this.unsentPlan });
         this.sendUnconfirmed();
         if (this.state.pending.length) this.join();
+        this.sendUnfinished();
         for (const [designer, progress] of this.latestProgress) this.send({ kind: 'progress', designer, progress });
         return;
       case 'changes':

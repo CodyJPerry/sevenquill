@@ -27,7 +27,7 @@ export type AppMixing = {
   said: string;
 };
 
-const listed = (names: readonly string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+export const listed = (names: readonly string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
 /** Says what a switch did to your app, by comparing it before and after. */
 export function describeAppSwitch(before: AppMix, after: AppMix, { parts }: Blueprint, nameOf: (designer: string) => string): string {

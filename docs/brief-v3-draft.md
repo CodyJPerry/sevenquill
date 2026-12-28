@@ -16,7 +16,9 @@ Tools like Lovable give you one builder and one answer. Sevenquill gives you a t
 4. **Every designer styles the same blueprint.** They write HTML and CSS with blanks to fill in, never code that runs.
 5. **Compare on the poster wall.** Each poster is the working app. Using it in one design moves it in all of them.
 6. **Take parts** from any designer. Choose whose colors, type and arrangement hold it together.
-7. **Ask for changes,** then publish.
+7. **Finish it.** Name the app and it gets its own link, where anyone can use it or start a version of their own.
+8. **Build it for real.** Hand the design to Claude or any other AI agent, as one brief or a folder of files.
+9. **Ask the designers for changes.** Not built yet.
 
 ## What the test showed
 
@@ -70,6 +72,18 @@ Version 2's rules for picks stay: one stored order, nothing altered or deleted, 
 
 This replaces version 2's rule that agents only choose from our blocks.
 
+### Mix, finish, build
+
+Cody pointed out that visitors had nowhere to go after mixing, and wanted the result to be a starting point for a real build.
+
+- **Mixing starts with your app, not the wall.** It's large and works. **Swap** on any part lines up everyone's version of it along the bottom, already in your app's colors and type. Point at one to try it on, click to keep it. The wall is behind **All designs**.
+- **Finishing sends choices, not content.** The browser names which versions it wants, and the server builds the app from what it stored. Nobody can publish something the designers didn't make.
+- **A finished app never says where it was mixed,** because that page's link is also its key.
+- **The design brief is for any agent.** It holds the colors, type, arrangement, every part's HTML and CSS, what each part shows and does, and the program. It also says what's missing, such as accounts and saved data. One shared function writes it, so the copy button, the download and the web address all agree.
+- **The download includes a preview** that works without the internet, still inside its sealed frame.
+
+**Not tested:** an AI agent building a real app from the brief.
+
 ## What happens to today's code
 
 | Part | Plan |
@@ -90,7 +104,7 @@ Each step ends with something Cody can try.
 3. **Teams build from a blueprint,** live, through the local helper.
 4. **Compare and mix** on the poster wall.
 5. **Ask for a change** to one part, or to what the app does.
-6. **First visit and publishing,** using builds made earlier. The first screen is built: one app changes hands between its designers, and below it you choose an idea and watch it get sketched and designed. Visitors can't type their own idea there, because that would need a live AI. Publishing is still to do.
+6. **First visit and publishing,** using builds made earlier. The first screen is built: one app changes hands between its designers, and below it you choose an idea and watch it get sketched and designed. Visitors can't type their own idea there, because that would need a live AI. Finishing gives an app its own link, and a design brief to take to an AI agent.
 7. **Release check:** accessibility, phones, speed and people who haven't seen it.
 
 ## Biggest risks
@@ -109,4 +123,4 @@ Cody approved the first three on December 28, 2026. The last is still a suggesti
 | Which kinds come first? | Productivity and dev tools, then websites, then turn-based games. |
 | Sonnet or Haiku? | Sonnet for designs. Quality is what people will judge. |
 | How many designers? | Three to start, six as an option. |
-| Can people download the code? | Yes, later. It would be strong proof that the result is real. |
+| Can people download the code? | Yes. Cody asked for it as a starting point for building with an AI agent. |
