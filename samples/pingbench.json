@@ -1,0 +1,408 @@
+{
+ "blueprint": {
+  "name": "Pingbench",
+  "kind": "screen",
+  "about": "Write API requests, send them to a built-in simulated server, read the replies and check them against what you expected.",
+  "parts": [
+   {
+    "id": "server",
+    "title": "Target server",
+    "job": "Choose which simulated server receives your requests.",
+    "size": "bar",
+    "shows": {
+     "note": {
+      "type": "text"
+     },
+     "current": {
+      "type": "text"
+     },
+     "baseUrl": {
+      "type": "text"
+     },
+     "servers": {
+      "type": "list",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "name": {
+        "type": "text"
+       },
+       "baseUrl": {
+        "type": "text"
+       },
+       "isActive": {
+        "type": "flag"
+       }
+      }
+     }
+    },
+    "does": [
+     {
+      "action": "pickServer",
+      "with": "the server's id"
+     },
+     {
+      "action": "resetData",
+      "with": "nothing"
+     }
+    ]
+   },
+   {
+    "id": "saved",
+    "title": "Saved requests",
+    "job": "Load a request you use often, or remove one.",
+    "size": "narrow",
+    "shows": {
+     "items": {
+      "type": "list",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "name": {
+        "type": "text"
+       },
+       "method": {
+        "type": "text"
+       },
+       "path": {
+        "type": "text"
+       },
+       "isSelected": {
+        "type": "flag"
+       }
+      }
+     },
+     "count": {
+      "type": "number"
+     },
+     "isEmpty": {
+      "type": "flag"
+     },
+     "isFull": {
+      "type": "flag"
+     }
+    },
+    "does": [
+     {
+      "action": "loadSaved",
+      "with": "the request's id"
+     },
+     {
+      "action": "removeSaved",
+      "with": "the request's id"
+     },
+     {
+      "action": "newRequest",
+      "with": "nothing"
+     }
+    ]
+   },
+   {
+    "id": "editor",
+    "title": "Request editor",
+    "job": "Write a request, then send it or save it.",
+    "size": "wide",
+    "shows": {
+     "name": {
+      "type": "text"
+     },
+     "method": {
+      "type": "text"
+     },
+     "methods": {
+      "type": "list",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "label": {
+        "type": "text"
+       },
+       "isSelected": {
+        "type": "flag"
+       }
+      }
+     },
+     "path": {
+      "type": "text"
+     },
+     "headers": {
+      "type": "text"
+     },
+     "body": {
+      "type": "text"
+     },
+     "routes": {
+      "type": "list",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "method": {
+        "type": "text"
+       },
+       "path": {
+        "type": "text"
+       },
+       "about": {
+        "type": "text"
+       }
+      }
+     },
+     "message": {
+      "type": "text"
+     },
+     "hasMessage": {
+      "type": "flag"
+     }
+    },
+    "does": [
+     {
+      "action": "send",
+      "with": "form fields name, method, path, headers, body"
+     },
+     {
+      "action": "save",
+      "with": "form fields name, method, path, headers, body"
+     }
+    ]
+   },
+   {
+    "id": "reply",
+    "title": "Server reply",
+    "job": "Read the status, headers and body that came back.",
+    "size": "wide",
+    "shows": {
+     "isEmpty": {
+      "type": "flag"
+     },
+     "status": {
+      "type": "number"
+     },
+     "statusText": {
+      "type": "text"
+     },
+     "isOk": {
+      "type": "flag"
+     },
+     "request": {
+      "type": "text"
+     },
+     "server": {
+      "type": "text"
+     },
+     "time": {
+      "type": "text"
+     },
+     "size": {
+      "type": "text"
+     },
+     "headers": {
+      "type": "list",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "name": {
+        "type": "text"
+       },
+       "value": {
+        "type": "text"
+       }
+      }
+     },
+     "body": {
+      "type": "text"
+     },
+     "hasBody": {
+      "type": "flag"
+     }
+    },
+    "does": []
+   },
+   {
+    "id": "checks",
+    "title": "Reply checks",
+    "job": "State what a good reply looks like and see whether the latest one passes.",
+    "size": "narrow",
+    "shows": {
+     "expectStatus": {
+      "type": "text"
+     },
+     "expectText": {
+      "type": "text"
+     },
+     "results": {
+      "type": "list",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "label": {
+        "type": "text"
+       },
+       "passed": {
+        "type": "flag"
+       },
+       "detail": {
+        "type": "text"
+       }
+      }
+     },
+     "isEmpty": {
+      "type": "flag"
+     },
+     "summary": {
+      "type": "text"
+     }
+    },
+    "does": [
+     {
+      "action": "setChecks",
+      "with": "form fields expectStatus, expectText"
+     },
+     {
+      "action": "clearChecks",
+      "with": "nothing"
+     }
+    ]
+   },
+   {
+    "id": "history",
+    "title": "Recent sends",
+    "job": "Look back at an earlier request and its reply.",
+    "size": "narrow",
+    "shows": {
+     "items": {
+      "type": "list",
+      "item": {
+       "id": {
+        "type": "text"
+       },
+       "method": {
+        "type": "text"
+       },
+       "path": {
+        "type": "text"
+       },
+       "status": {
+        "type": "number"
+       },
+       "isOk": {
+        "type": "flag"
+       },
+       "server": {
+        "type": "text"
+       },
+       "time": {
+        "type": "text"
+       },
+       "isShown": {
+        "type": "flag"
+       }
+      }
+     },
+     "isEmpty": {
+      "type": "flag"
+     }
+    },
+    "does": [
+     {
+      "action": "reopen",
+      "with": "the history entry's id"
+     },
+     {
+      "action": "clearHistory",
+      "with": "nothing"
+     }
+    ]
+   }
+  ]
+ },
+ "program": "const start = {\n  server: \"local\",\n  servers: [\n    { id: \"local\", name: \"Local\", baseUrl: \"http://localhost:3000\" },\n    { id: \"staging\", name: \"Staging\", baseUrl: \"https://staging.example.com\" }\n  ],\n  data: {\n    local: { nextId: 3, users: [{ id: 1, name: \"Ada Park\", email: \"ada@example.com\" }, { id: 2, name: \"Ben Ortiz\", email: \"ben@example.com\" }] },\n    staging: { nextId: 2, users: [{ id: 1, name: \"Test User\", email: \"test@example.com\" }] }\n  },\n  saved: [\n    { id: \"s1\", name: \"Health check\", method: \"GET\", path: \"/health\", headers: \"\", body: \"\" },\n    { id: \"s2\", name: \"List users\", method: \"GET\", path: \"/users\", headers: \"Accept: application/json\", body: \"\" },\n    { id: \"s3\", name: \"Add a user\", method: \"POST\", path: \"/users\", headers: \"Content-Type: application/json\", body: \"{\\n  \\\"name\\\": \\\"Cleo Marsh\\\",\\n  \\\"email\\\": \\\"cleo@example.com\\\"\\n}\" },\n    { id: \"s4\", name: \"Delete user 2\", method: \"DELETE\", path: \"/users/2\", headers: \"Authorization: Bearer demo-token\", body: \"\" },\n    { id: \"s5\", name: \"Orders, no token\", method: \"GET\", path: \"/orders\", headers: \"\", body: \"\" }\n  ],\n  selected: \"s1\",\n  draft: { name: \"Health check\", method: \"GET\", path: \"/health\", headers: \"\", body: \"\" },\n  reply: { status: 200, method: \"GET\", path: \"/health\", server: \"Local\", ms: 24, body: \"{\\n  \\\"ok\\\": true\\n}\" },\n  history: [{ id: \"h1\", draft: { name: \"Health check\", method: \"GET\", path: \"/health\", headers: \"\", body: \"\" }, reply: { status: 200, method: \"GET\", path: \"/health\", server: \"Local\", ms: 24, body: \"{\\n  \\\"ok\\\": true\\n}\" } }],\n  shown: \"h1\",\n  checks: { status: \"200\", text: \"ok\" },\n  message: \"\",\n  counter: 10\n};\n\nconst METHODS = [\"GET\", \"POST\", \"PUT\", \"DELETE\"];\nconst ROUTES = [\n  [\"GET\", \"/health\", \"Is it running\"],\n  [\"GET\", \"/users\", \"All users\"],\n  [\"GET\", \"/users/1\", \"One user\"],\n  [\"POST\", \"/users\", \"Add; needs name, email\"],\n  [\"PUT\", \"/users/1\", \"Change name or email\"],\n  [\"DELETE\", \"/users/1\", \"Remove; needs token\"],\n  [\"GET\", \"/orders\", \"Needs token\"]\n];\nconst TEXTS = { 200: \"OK\", 201: \"Created\", 204: \"No Content\", 400: \"Bad Request\", 401: \"Unauthorized\", 404: \"Not Found\", 405: \"Method Not Allowed\" };\n\nfunction answer(data, d) {\n  const path = d.path.split(\"?\")[0].replace(/\\/+$/, \"\") || \"/\";\n  const token = /^authorization\\s*:\\s*bearer\\s+\\S+/im.test(d.headers);\n  const fail = (status, error) => ({ status, json: { error } });\n  let input = {};\n  if (d.method === \"POST\" || d.method === \"PUT\") {\n    try { input = JSON.parse(d.body); } catch (e) { return fail(400, \"Body is not valid JSON\"); }\n    if (!input || typeof input !== \"object\" || Array.isArray(input)) return fail(400, \"Body must be a JSON object\");\n  }\n  if (path === \"/health\") return d.method === \"GET\" ? { status: 200, json: { ok: true } } : fail(405, \"Use GET\");\n  if (path === \"/orders\") {\n    if (d.method !== \"GET\") return fail(405, \"Use GET\");\n    return token ? { status: 200, json: { orders: [{ id: 501, userId: 1, total: 42.5 }] } } : fail(401, \"Add an Authorization: Bearer header\");\n  }\n  if (path === \"/users\") {\n    if (d.method === \"GET\") return { status: 200, json: { users: data.users } };\n    if (d.method !== \"POST\") return fail(405, \"Use GET or POST\");\n    if (!input.name || !input.email) return fail(400, \"name and email are required\");\n    const user = { id: data.nextId++, name: String(input.name), email: String(input.email) };\n    data.users.push(user);\n    return { status: 201, json: user };\n  }\n  const match = path.match(/^\\/users\\/(\\d+)$/);\n  if (!match) return fail(404, \"No such route\");\n  if (d.method === \"POST\") return fail(405, \"Use GET, PUT or DELETE\");\n  if (d.method === \"DELETE\" && !token) return fail(401, \"Add an Authorization: Bearer header\");\n  const i = data.users.findIndex(u => u.id === Number(match[1]));\n  if (i < 0) return fail(404, \"User not found\");\n  if (d.method === \"DELETE\") { data.users.splice(i, 1); return { status: 204 }; }\n  if (d.method === \"PUT\") {\n    if (input.name) data.users[i].name = String(input.name);\n    if (input.email) data.users[i].email = String(input.email);\n  }\n  return { status: 200, json: data.users[i] };\n}\n\nfunction readForm(state, value) {\n  const d = {};\n  [\"name\", \"method\", \"path\", \"headers\", \"body\"].forEach(k => d[k] = String(value[k] === undefined ? state.draft[k] : value[k]));\n  d.method = d.method.trim().toUpperCase();\n  d.path = d.path.trim();\n  if (d.path && d.path[0] !== \"/\") d.path = \"/\" + d.path;\n  d.name = d.name.trim();\n  state.draft = d;\n  if (!METHODS.includes(d.method)) state.message = \"Method must be GET, POST, PUT or DELETE.\";\n  else if (!d.path) state.message = \"Enter a path, such as /users.\";\n  else if (d.headers.split(\"\\n\").some(l => l.trim() && !/^[^:\\s]+\\s*:/.test(l.trim()))) state.message = \"Write each header as Name: value.\";\n  else return d;\n  return null;\n}\n\nfunction show(state) {\n  const server = state.servers.find(s => s.id === state.server);\n  const r = state.reply;\n  const d = state.draft;\n  const results = [];\n  if (r && state.checks.status) results.push({ id: \"status\", label: \"Status is \" + state.checks.status, passed: String(r.status) === state.checks.status, detail: \"Got \" + r.status });\n  if (r && state.checks.text) {\n    const found = r.body.includes(state.checks.text);\n    results.push({ id: \"text\", label: \"Body contains \\\"\" + state.checks.text + \"\\\"\", passed: found, detail: found ? \"Found\" : \"Not found\" });\n  }\n  const headers = [];\n  if (r) {\n    if (r.body) headers.push({ id: \"type\", name: \"Content-Type\", value: \"application/json\" });\n    headers.push({ id: \"length\", name: \"Content-Length\", value: String(r.body.length) });\n    headers.push({ id: \"by\", name: \"Server\", value: \"simulated\" });\n  }\n  return {\n    server: { note: \"Replies are simulated. Nothing leaves this screen.\", current: server.name, baseUrl: server.baseUrl, servers: state.servers.map(s => ({ ...s, isActive: s.id === state.server })) },\n    saved: { items: state.saved.map(s => ({ id: s.id, name: s.name, method: s.method, path: s.path, isSelected: s.id === state.selected })), count: state.saved.length, isEmpty: !state.saved.length, isFull: state.saved.length >= 7 },\n    editor: { name: d.name, method: d.method, methods: METHODS.map(m => ({ id: m, label: m, isSelected: m === d.method })), path: d.path, headers: d.headers, body: d.body, routes: ROUTES.map((x, i) => ({ id: \"r\" + i, method: x[0], path: x[1], about: x[2] })), message: state.message, hasMessage: !!state.message },\n    reply: { isEmpty: !r, status: r ? r.status : 0, statusText: r ? TEXTS[r.status] : \"\", isOk: !!r && r.status < 400, request: r ? r.method + \" \" + r.path : \"\", server: r ? r.server : \"\", time: r ? r.ms + \" ms\" : \"\", size: r ? r.body.length + \" B\" : \"\", headers, body: r ? r.body : \"\", hasBody: !!(r && r.body) },\n    checks: { expectStatus: state.checks.status, expectText: state.checks.text, results, isEmpty: !results.length, summary: results.length ? results.filter(x => x.passed).length + \" of \" + results.length + \" passed\" : \"Nothing to check yet\" },\n    history: { items: state.history.map(h => ({ id: h.id, method: h.reply.method, path: h.reply.path, status: h.reply.status, isOk: h.reply.status < 400, server: h.reply.server, time: h.reply.ms + \" ms\", isShown: h.id === state.shown })), isEmpty: !state.history.length }\n  };\n}\n\nconst act = {\n  pickServer(state, value) {\n    if (state.servers.some(s => s.id === value)) { state.server = value; state.message = \"\"; }\n  },\n  resetData(state) {\n    state.data[state.server] = JSON.parse(JSON.stringify(start.data[state.server]));\n    state.message = \"Example data restored on this server.\";\n  },\n  loadSaved(state, value) {\n    const s = state.saved.find(x => x.id === value);\n    if (!s) return;\n    state.selected = s.id;\n    state.draft = { name: s.name, method: s.method, path: s.path, headers: s.headers, body: s.body };\n    state.message = \"\";\n  },\n  removeSaved(state, value) {\n    state.saved = state.saved.filter(x => x.id !== value);\n    if (state.selected === value) state.selected = \"\";\n    state.message = \"\";\n  },\n  newRequest(state) {\n    state.selected = \"\";\n    state.draft = { name: \"\", method: \"GET\", path: \"/\", headers: \"\", body: \"\" };\n    state.message = \"\";\n  },\n  send(state, value) {\n    const d = readForm(state, value);\n    if (!d) return;\n    const out = answer(state.data[state.server], d);\n    const body = out.json ? JSON.stringify(out.json, null, 2) : \"\";\n    state.reply = { status: out.status, method: d.method, path: d.path, server: state.servers.find(s => s.id === state.server).name, ms: (state.server === \"local\" ? 18 : 120) + (body.length + d.path.length) % 47, body };\n    state.shown = \"h\" + (++state.counter);\n    state.history.unshift({ id: state.shown, draft: { ...d }, reply: { ...state.reply } });\n    state.history = state.history.slice(0, 7);\n    state.message = \"\";\n  },\n  save(state, value) {\n    const d = readForm(state, value);\n    if (!d) return;\n    const name = d.name || d.method + \" \" + d.path;\n    d.name = name;\n    const old = state.saved.find(x => x.id === state.selected && x.name === name);\n    if (old) Object.assign(old, d);\n    else if (state.saved.length >= 7) { state.message = \"The list is full. Remove one first.\"; return; }\n    else {\n      state.selected = \"s\" + (++state.counter);\n      state.saved.push({ id: state.selected, ...d });\n    }\n    state.message = \"Saved as \" + name + \".\";\n  },\n  setChecks(state, value) {\n    const status = String(value.expectStatus || \"\").trim();\n    if (status && !/^[1-5]\\d\\d$/.test(status)) { state.message = \"Expected status must be a number such as 200.\"; return; }\n    state.checks = { status, text: String(value.expectText || \"\").trim() };\n    state.message = \"\";\n  },\n  clearChecks(state) {\n    state.checks = { status: \"\", text: \"\" };\n  },\n  reopen(state, value) {\n    const h = state.history.find(x => x.id === value);\n    if (!h) return;\n    state.draft = { ...h.draft };\n    state.reply = { ...h.reply };\n    state.shown = h.id;\n    state.selected = \"\";\n    state.message = \"\";\n  },\n  clearHistory(state) {\n    state.history = [];\n    state.shown = \"\";\n  }\n};",
+ "designs": [
+  {
+   "name": "Ottoline",
+   "style": "dense amber night console",
+   "look": {
+    "paper": "#0B0A07",
+    "panel": "#13110B",
+    "ink": "#FFCF6B",
+    "muted": "#B59455",
+    "line": "#3A3019",
+    "main": "#FFB000",
+    "onMain": "#140E00",
+    "second": "#3D2E0A",
+    "onSecond": "#FFDF99",
+    "display": "IBM Plex Sans",
+    "text": "IBM Plex Sans",
+    "radius": "0px"
+   },
+   "shell": ".shell{display:grid;grid-template-columns:272px minmax(0,1fr) 300px;grid-template-areas:\"server server server\" \"saved editor checks\" \"saved reply history\";gap:1px;padding:1px;background:var(--line)}\n.shell > [data-part=server]{grid-area:server}\n.shell > [data-part=saved]{grid-area:saved}\n.shell > [data-part=editor]{grid-area:editor}\n.shell > [data-part=reply]{grid-area:reply}\n.shell > [data-part=checks]{grid-area:checks}\n.shell > [data-part=history]{grid-area:history}",
+   "parts": {
+    "server": "<div class=\"r\">\n  <div class=\"brand\"><svg viewBox=\"0 0 40 16\" aria-hidden=\"true\"><path d=\"M1 12v-3M5 12V7M9 12v-2M13 12V2M17 12V6M21 12v-3M25 12v-5M29 12V8M33 12v-2M37 12v-3\"/></svg><b>PINGBENCH</b></div>\n  <div class=\"srv\">\n    <button type=\"button\" data-each=\"s in servers\" data-do=\"pickServer\" data-with=\"{{s.id}}\" data-class=\"on: s.isActive\"><span>{{s.name}}</span><small>{{s.baseUrl}}</small></button>\n  </div>\n  <div class=\"now\"><span>TARGET <b>{{current}}</b> {{baseUrl}}</span><span class=\"note\">{{note}}</span></div>\n  <button type=\"button\" class=\"reset\" data-do=\"resetData\">Reset data</button>\n</div>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:16px;background:var(--panel);color:var(--ink);font:13px/1.4 var(--text);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;container-type:inline-size;overflow-wrap:anywhere}\n.brand{display:flex;gap:8px;align-items:center;font:700 16px var(--display);letter-spacing:.14em}\nsvg{width:40px;height:16px;stroke:var(--main);stroke-width:1.5;fill:none}\n.srv{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line)}\nbutton{font:inherit;color:var(--ink);background:var(--paper);border:0;border-radius:var(--radius);min-height:40px;padding:4px 12px;cursor:pointer;text-align:left}\n.srv button{display:grid}\nsmall{font-size:13px;color:var(--muted)}\nbutton:hover{box-shadow:inset 0 0 0 1px var(--main)}\n.srv button.on{background:var(--main);color:var(--on-main)}\n.on small{color:var(--on-main)}\n.now{display:grid;flex:1 1 260px;min-width:0}\n.note{color:var(--muted)}\n.reset{border:1px solid var(--line)}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:2px}\n@media (prefers-reduced-motion:no-preference){button{transition:box-shadow .12s}}\n</style>",
+    "saved": "<div class=\"r\">\n  <header><h2>SAVED</h2><span>{{count}}</span></header>\n  <button type=\"button\" class=\"new\" data-do=\"newRequest\">+ New request</button>\n  <p data-if=\"isFull\">List full. Remove one to save more.</p>\n  <p data-if=\"isEmpty\">No saved requests.</p>\n  <ul>\n    <li data-each=\"i in items\" data-class=\"sel: i.isSelected\">\n      <button type=\"button\" class=\"load\" data-do=\"loadSaved\" data-with=\"{{i.id}}\"><em>{{i.method}}</em><span><b>{{i.name}}</b><small>{{i.path}}</small></span></button>\n      <button type=\"button\" class=\"x\" data-do=\"removeSaved\" data-with=\"{{i.id}}\" aria-label=\"Remove {{i.name}}\">×</button>\n    </li>\n  </ul>\n</div>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:16px;background:var(--panel);color:var(--ink);font:13px/1.4 var(--text);overflow-wrap:anywhere}\nheader{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px}\nh2{margin:0;font:700 13px var(--display);letter-spacing:.16em}\np{color:var(--muted);margin:8px 0}\nul{list-style:none;margin:0;padding:0}\nli{display:grid;grid-template-columns:minmax(0,1fr) 40px;border-bottom:1px solid var(--line);border-left:3px solid transparent}\nli.sel{border-left-color:var(--main);background:color-mix(in srgb,var(--main) 12%,transparent)}\nbutton{font:inherit;color:var(--ink);background:none;border:0;border-radius:var(--radius);min-height:40px;cursor:pointer}\n.load{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px;text-align:left;padding:8px 4px 8px 6px;align-items:start}\nem{font-style:normal;color:var(--muted)}\n.load span{display:grid;min-width:0}\nb{font-weight:500}\nsmall{font-size:13px;color:var(--muted)}\n.x{border-left:1px solid var(--line);font-size:18px;color:var(--muted)}\n.new{width:100%;border:1px solid var(--line);margin:8px 0}\nbutton:hover{background:color-mix(in srgb,var(--main) 18%,transparent);color:var(--ink)}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}\n@media (prefers-reduced-motion:no-preference){button{transition:background .12s}}\n</style>",
+    "editor": "<div class=\"r\">\n  <form data-do=\"send\">\n    <label class=\"nm\"><span>NAME</span><input name=\"name\" value=\"{{name}}\" aria-label=\"Request name\"></label>\n    <div class=\"line\">\n      <select name=\"method\" aria-label=\"Method\"><option data-each=\"m in methods\" value=\"{{m.id}}\" data-class=\"s: m.isSelected\" selected=\"{{m.isSelected}}\">{{m.label}}</option></select>\n      <input name=\"path\" value=\"{{path}}\" aria-label=\"Path\">\n      <button type=\"submit\" class=\"go\">SEND ▸</button>\n    </div>\n    <div class=\"two\">\n      <label><span>HEADERS · Name: value</span><textarea name=\"headers\" rows=\"5\" aria-label=\"Headers, one per line\">{{headers}}</textarea></label>\n      <label><span>BODY · JSON</span><textarea name=\"body\" rows=\"5\" aria-label=\"Body, JSON\">{{body}}</textarea></label>\n    </div>\n    <div class=\"foot\"><button type=\"submit\" class=\"sv\" data-do=\"save\">Save request</button><p data-if=\"hasMessage\" role=\"status\">{{message}}</p></div>\n  </form>\n  <h3>SIMULATED ROUTES</h3>\n  <ul><li data-each=\"t in routes\"><em>{{t.method}}</em><span>{{t.path}}</span><small>{{t.about}}</small></li></ul>\n</div>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:16px;background:var(--panel);color:var(--ink);font:13px/1.4 var(--text);container-type:inline-size;overflow-wrap:anywhere}\nform{display:grid;gap:8px}\nlabel{display:grid;gap:3px;min-width:0}\nlabel span,h3{color:var(--muted);letter-spacing:.1em}\ninput,select,textarea{font:14px/1.5 var(--text);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:6px 8px;caret-color:var(--main)}\ntextarea{resize:vertical}\nselect{cursor:pointer;font-weight:500}\noption{background:var(--paper);color:var(--ink)}\n.line{display:grid;grid-template-columns:100px minmax(0,1fr);gap:1px}\n.go{grid-column:1/-1}\nbutton{font:500 14px var(--text);color:var(--ink);background:none;border:1px solid var(--line);border-radius:var(--radius);min-height:40px;padding:6px 14px;cursor:pointer}\n.go{background:var(--main);color:var(--on-main);border-color:var(--main);font:700 14px var(--display);letter-spacing:.14em}\n.two{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}\n.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}\np{margin:0;border-left:3px solid var(--main);padding:4px 8px;flex:1 1 180px}\nbutton:hover{box-shadow:inset 0 0 0 1px var(--ink)}\n:focus-visible{outline:2px solid var(--main);outline-offset:1px}\nh3{font:700 13px var(--display);margin:16px 0 4px;border-bottom:1px solid var(--line);padding-bottom:4px}\nul{list-style:none;margin:0;padding:0}\nli{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:8px;border-bottom:1px dotted var(--line);padding:3px 0}\nem{font-style:normal;color:var(--muted)}\nsmall{font-size:13px;color:var(--muted);grid-column:2}\n@container (min-width:520px){.line{grid-template-columns:100px minmax(0,1fr) auto}.go{grid-column:auto}.two{grid-template-columns:repeat(2,minmax(0,1fr))}li{grid-template-columns:56px minmax(0,1fr) minmax(0,1.4fr)}small{grid-column:auto}}\n@media (prefers-reduced-motion:no-preference){button{transition:box-shadow .12s}}\n</style>",
+    "reply": "<div class=\"r\">\n  <h2>REPLY</h2>\n  <div class=\"empty\" data-if=\"isEmpty\"><i></i><p>Nothing sent yet. Press SEND.</p></div>\n  <div data-if=\"!isEmpty\">\n    <div class=\"top\" data-class=\"bad: !isOk\">\n      <div class=\"code\"><strong>{{status}}</strong><span>{{statusText}}</span></div>\n      <dl><div><dt>SENT</dt><dd>{{request}}</dd></div><div><dt>SERVER</dt><dd>{{server}}</dd></div><div><dt>SIZE</dt><dd>{{size}}</dd></div></dl>\n    </div>\n    <div class=\"wave\"><span>LATENCY</span><svg viewBox=\"0 0 240 32\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path class=\"base\" d=\"M0 30H240\"/><path d=\"M4 30v-4M10 30v-6M16 30v-3M22 30v-5M28 30v-4M34 30v-7M40 30v-4M46 30v-5M52 30v-10M58 30v-18M64 30V2M70 30V8M76 30v-14M82 30v-20M88 30v-11M94 30v-8M100 30v-12M106 30v-6M112 30v-7M118 30v-5M124 30v-4M130 30v-6M136 30v-3M142 30v-4M148 30v-5M154 30v-3M160 30v-4M166 30v-3M172 30v-4M178 30v-2M184 30v-3M190 30v-4M196 30v-2M202 30v-3M208 30v-2M214 30v-3M220 30v-2M226 30v-3M232 30v-2\"/></svg><b>{{time}}</b></div>\n    <div class=\"cols\">\n      <section><h3>HEADERS</h3><ul><li data-each=\"h in headers\"><span>{{h.name}}</span><b>{{h.value}}</b></li></ul></section>\n      <section><h3>BODY</h3><pre data-if=\"hasBody\">{{body}}</pre><p data-if=\"!hasBody\">Empty body.</p></section>\n    </div>\n  </div>\n</div>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:16px;background:var(--panel);color:var(--ink);font:13px/1.4 var(--text);container-type:inline-size;overflow-wrap:anywhere}\nh2,h3{margin:0 0 6px;font:700 13px var(--display);letter-spacing:.16em;border-bottom:1px solid var(--line);padding-bottom:4px}\n.empty{padding:24px 0;color:var(--muted)}\n.empty i{display:block;height:12px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 8px)}\n.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:stretch}\n.code{background:var(--main);color:var(--on-main);padding:6px 14px;display:grid;min-width:96px;align-content:center}\n.code strong{font:700 44px/1 var(--display)}\n.bad .code{background:var(--second);color:var(--on-second);border:2px dashed var(--main)}\ndl{margin:0;flex:1 1 180px;min-width:0}\ndl div,li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;border-bottom:1px dotted var(--line);padding:3px 0}\ndt,li span{color:var(--muted)}\ndd{margin:0}\n.wave{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:12px 0;border:1px solid var(--line);background:var(--paper);padding:8px}\n.wave span{color:var(--muted)}\nsvg{flex:1 1 140px;min-width:0;height:32px;fill:none}\npath{stroke:var(--main);stroke-width:2;vector-effect:non-scaling-stroke}\n.base{stroke:var(--line);stroke-width:1}\n.wave b{font:700 20px/1 var(--display)}\n.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}\nul{list-style:none;margin:0;padding:0}\nli{grid-template-columns:minmax(0,1fr)}\nli span,li b{font-weight:400}\npre{margin:0;font:13px/1.45 var(--text);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;padding:8px;background:var(--paper);border-left:2px solid var(--main)}\np{margin:6px 0}\n@container (min-width:560px){.cols{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}\n</style>",
+    "checks": "<div class=\"r\">\n  <h2>CHECKS</h2>\n  <form data-do=\"setChecks\">\n    <label>Expect status<input name=\"expectStatus\" inputmode=\"numeric\" value=\"{{expectStatus}}\"></label>\n    <label>Body contains<input name=\"expectText\" value=\"{{expectText}}\"></label>\n    <button type=\"submit\" class=\"set\">Set checks</button>\n  </form>\n  <button type=\"button\" class=\"clr\" data-do=\"clearChecks\">Clear checks</button>\n  <div class=\"sum\">{{summary}}</div>\n  <p data-if=\"isEmpty\">No results to show.</p>\n  <ul><li data-each=\"c in results\" data-class=\"fail: !c.passed\"><i aria-hidden=\"true\"></i><span><b>{{c.label}}</b><small>{{c.detail}}</small></span></li></ul>\n</div>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:16px;background:var(--panel);color:var(--ink);font:13px/1.4 var(--text);overflow-wrap:anywhere}\nh2{margin:0 0 8px;font:700 13px var(--display);letter-spacing:.16em;border-bottom:1px solid var(--line);padding-bottom:4px}\nform{display:grid;gap:6px}\nlabel{display:grid;gap:2px;color:var(--muted)}\ninput{font:14px var(--text);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);min-height:40px;padding:4px 8px;box-sizing:border-box;width:100%;min-width:0}\nbutton{font:500 13px var(--text);color:var(--ink);background:none;border:1px solid var(--line);border-radius:var(--radius);min-height:40px;cursor:pointer;width:100%}\n.set{border-color:var(--main)}\n.clr{margin-top:6px}\nbutton:hover{background:color-mix(in srgb,var(--main) 18%,transparent)}\n:focus-visible{outline:2px solid var(--main);outline-offset:1px}\n.sum{margin-top:12px;font:700 18px var(--display)}\np{color:var(--muted);margin:4px 0}\nul{list-style:none;margin:6px 0 0;padding:0}\nli{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line)}\ni{width:12px;height:12px;margin-top:3px;background:var(--main)}\n.fail i{background:linear-gradient(45deg,transparent 42%,var(--ink) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--ink) 42% 58%,transparent 58%)}\n.fail{background:color-mix(in srgb,var(--main) 10%,transparent)}\nli span{display:grid;min-width:0}\nb{font-weight:500}\nsmall{font-size:13px;color:var(--muted)}\n@media (prefers-reduced-motion:no-preference){button{transition:background .12s}}\n</style>",
+    "history": "<div class=\"r\">\n  <h2>RECENT SENDS</h2>\n  <p data-if=\"isEmpty\">No sends yet.</p>\n  <ul><li data-each=\"i in items\"><button type=\"button\" class=\"row\" data-do=\"reopen\" data-with=\"{{i.id}}\" data-class=\"sh: i.isShown; bad: !i.isOk\"><strong>{{i.status}}</strong><span><b>{{i.method}} {{i.path}}</b><small>{{i.server}} · {{i.time}}</small></span><em aria-hidden=\"true\">▸</em></button></li></ul>\n  <button type=\"button\" class=\"clr\" data-if=\"!isEmpty\" data-do=\"clearHistory\">Clear history</button>\n</div>\n<style>\n.r{min-height:100%;box-sizing:border-box;padding:16px;background:var(--panel);color:var(--ink);font:13px/1.4 var(--text);overflow-wrap:anywhere}\nh2{margin:0;font:700 13px var(--display);letter-spacing:.16em;border-bottom:1px solid var(--line);padding-bottom:4px}\np{color:var(--muted)}\nul{list-style:none;margin:0;padding:0}\nbutton{font:inherit;color:var(--ink);background:none;border:0;border-radius:var(--radius);min-height:40px;cursor:pointer}\n.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line);border-left:3px solid transparent}\n.row.sh{border-left-color:var(--main);background:color-mix(in srgb,var(--main) 12%,transparent)}\nstrong{font:700 14px var(--display)}\n.bad strong{border:1px dashed var(--main);text-align:center}\n.row span{display:grid;min-width:0}\nb{font-weight:500}\nsmall{font-size:13px;color:var(--muted)}\nem{font-style:normal;color:var(--muted)}\n.clr{width:100%;border:1px solid var(--line);margin-top:8px}\nbutton:hover{background:color-mix(in srgb,var(--main) 20%,transparent)}\nbutton:focus-visible{outline:2px solid var(--main);outline-offset:-2px}\n@media (prefers-reduced-motion:no-preference){button{transition:background .12s}}\n</style>"
+   }
+  },
+  {
+   "name": "Bastian",
+   "style": "loud printed broadsheet",
+   "look": {
+    "paper": "#e9e1cf",
+    "panel": "#f7f2e4",
+    "ink": "#14110d",
+    "muted": "#51473a",
+    "line": "#8d8069",
+    "main": "#c22f17",
+    "onMain": "#fffaf0",
+    "second": "#f0bd45",
+    "onSecond": "#14110d",
+    "display": "League Gothic",
+    "text": "Libre Caslon Display",
+    "radius": "0px"
+   },
+   "shell": ".shell{display:grid;grid-template-columns:320px minmax(0,1fr);grid-template-areas:\"server server\" \"saved editor\" \"checks reply\" \"history reply\";gap:18px;padding:18px;background:var(--paper)}\n.shell > [data-part=server]{grid-area:server}\n.shell > [data-part=saved]{grid-area:saved}\n.shell > [data-part=editor]{grid-area:editor}\n.shell > [data-part=reply]{grid-area:reply}\n.shell > [data-part=checks]{grid-area:checks}\n.shell > [data-part=history]{grid-area:history}",
+   "parts": {
+    "server": "<div class=\"r\"><header class=\"top\">\n<div class=\"name\">Pingbench</div>\n<div class=\"edition\"><b>{{current}}</b> <span>{{baseUrl}}</span></div>\n</header>\n<div class=\"low\">\n<ul class=\"tabs\" aria-label=\"Target server\">\n<li data-each=\"s in servers\"><button data-do=\"pickServer\" data-with=\"{{s.id}}\" data-class=\"on: s.isActive\"><b>{{s.name}}</b><small>{{s.baseUrl}}</small></button></li>\n</ul>\n<p>{{note}}</p>\n<button class=\"reset\" data-do=\"resetData\">Reset data</button>\n</div></div>\n<style>\n.r{box-sizing:border-box;min-height:100%;container-type:inline-size;padding:16px;background:var(--panel);color:var(--ink);font-family:var(--text);border-top:8px solid var(--ink);border-bottom:3px double var(--ink);overflow-wrap:anywhere}\n.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;border-bottom:2px solid var(--ink);padding-bottom:10px}\n.name{font:900 clamp(44px,8cqi,88px)/.85 var(--display);text-transform:uppercase}\n.edition{font-size:18px;font-style:italic}\n.edition b{font:800 26px var(--display);font-style:normal;text-transform:uppercase;margin-right:8px}\n.low{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px}\nul{display:flex;flex-wrap:wrap;list-style:none;margin:0;padding:0;gap:8px}\nbutton{font-family:var(--text);color:var(--ink);background:var(--panel);border:2px solid var(--ink);border-radius:var(--radius);min-height:44px;cursor:pointer;padding:4px 14px}\n.tabs button{display:block;text-align:left;box-shadow:3px 3px 0 var(--ink)}\n.tabs b{display:block;font:800 19px var(--display);text-transform:uppercase}\nsmall{font-size:13px}\n.tabs button.on{background:var(--second);color:var(--on-second);box-shadow:inset 0 -5px 0 var(--ink)}\np{flex:1 1 200px;margin:0;font-style:italic;color:var(--muted);font-size:15px}\n.reset{font:700 16px var(--display);text-transform:uppercase}\nbutton:hover{text-decoration:underline}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:3px}\n</style>",
+    "saved": "<div class=\"r\">\n<h2>Saved requests <span>{{count}}</span></h2>\n<p data-if=\"isEmpty\">Nothing saved yet.</p>\n<ul>\n<li data-each=\"i in items\" data-class=\"on: i.isSelected\">\n<button class=\"load\" data-do=\"loadSaved\" data-with=\"{{i.id}}\"><em>{{i.method}}</em><b>{{i.name}}</b><small>{{i.path}}</small></button>\n<button class=\"x\" data-do=\"removeSaved\" data-with=\"{{i.id}}\" aria-label=\"Remove {{i.name}}\">✕</button>\n</li>\n</ul>\n<p data-if=\"isFull\" class=\"full\">The list is full. Remove one to save another.</p>\n<button class=\"new\" data-do=\"newRequest\">+ New request</button>\n</div>\n<style>\n.r{box-sizing:border-box;min-height:100%;padding:16px;background:var(--panel);color:var(--ink);font-family:var(--text);border-top:8px solid var(--ink);overflow-wrap:anywhere}\nh2{display:flex;justify-content:space-between;gap:8px;margin:0 0 4px;font:900 28px/1 var(--display);text-transform:uppercase;border-bottom:3px solid var(--ink);padding-bottom:8px}\nul{list-style:none;margin:0 0 14px;padding:0}\nli{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}\nbutton{font-family:var(--text);color:var(--ink);border-radius:var(--radius);cursor:pointer;min-height:40px}\n.load{display:grid;grid-template-columns:58px minmax(0,1fr);gap:0 8px;text-align:left;background:transparent;border:0;border-left:6px solid transparent;padding:4px 6px}\n.load em{grid-row:span 2;font:800 15px var(--display);font-style:normal;padding-top:3px}\n.load b{font:600 17px/1.2 var(--text)}\n.load small{font-size:14px;color:var(--muted)}\n.load:hover b{text-decoration:underline}\nli.on .load{border-left-color:var(--main);background:color-mix(in srgb,var(--ink) 8%,transparent)}\n.x{background:transparent;border:1px solid var(--line);padding:0}\n.x:hover{border:2px solid var(--ink)}\n.new{width:100%;font:800 19px var(--display);text-transform:uppercase;background:var(--panel);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}\np{font-style:italic;color:var(--muted)}\nbutton:focus-visible{outline:3px solid var(--ink);outline-offset:2px}\n</style>",
+    "editor": "<div class=\"r\">\n<h2>File a request</h2>\n<form data-do=\"send\">\n<label class=\"f\">Request name<input name=\"name\" value=\"{{name}}\"></label>\n<fieldset><legend>Method</legend>\n<label data-each=\"m in methods\"><input type=\"radio\" name=\"method\" value=\"{{m.id}}\" data-if=\"m.isSelected\" checked><input type=\"radio\" name=\"method\" value=\"{{m.id}}\" data-if=\"!m.isSelected\"><span>{{m.label}}</span></label>\n</fieldset>\n<label class=\"f\">Path<input class=\"path\" name=\"path\" value=\"{{path}}\"></label>\n<div class=\"two\">\n<label class=\"f\">Headers, one “Name: value” per line<textarea name=\"headers\" rows=\"4\">{{headers}}</textarea></label>\n<label class=\"f\">Body (JSON)<textarea name=\"body\" rows=\"4\">{{body}}</textarea></label>\n</div>\n<div class=\"act\"><button type=\"submit\" class=\"send\">Send →</button><button type=\"submit\" class=\"save\" data-do=\"save\">Save</button></div>\n<p class=\"msg\" data-if=\"hasMessage\" role=\"status\">{{message}}</p>\n</form>\n<h3>What the simulated server answers</h3>\n<ul>\n<li data-each=\"x in routes\"><b>{{x.method}}</b><span><strong>{{x.path}}</strong> <i>{{x.about}}</i></span></li>\n</ul>\n</div>\n<style>\n.r{box-sizing:border-box;min-height:100%;container-type:inline-size;padding:18px;background:var(--panel);color:var(--ink);font-family:var(--text);border-top:8px solid var(--ink);overflow-wrap:anywhere}\nh2{margin:0 0 14px;font:900 38px/1 var(--display);text-transform:uppercase;border-bottom:3px solid var(--ink);padding-bottom:8px}\nform{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}\n.f{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font:700 15px var(--display);text-transform:uppercase;letter-spacing:.04em;align-content:start}\ninput:not([type=radio]),textarea{box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:17px/1.4 var(--text);color:var(--ink);background:transparent;border:1px solid var(--line);border-bottom:3px solid var(--ink);border-radius:var(--radius);padding:8px 10px;text-transform:none;letter-spacing:0}\ntextarea{resize:vertical}\ninput.path{font-size:22px;font-weight:600}\nfieldset{display:flex;flex-wrap:wrap;margin:0;padding:0;border:0;min-width:0}\nlegend{font:700 15px var(--display);text-transform:uppercase;margin-bottom:4px}\nfieldset label{position:relative;flex:1 1 70px;display:flex}\nfieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}\nfieldset span{flex:1;display:grid;place-items:center;min-height:44px;border:2px solid var(--ink);margin:0 -2px -2px 0;font:800 20px var(--display)}\nfieldset input:checked~span{background:var(--ink);color:var(--panel)}\nfieldset label:hover span{box-shadow:inset 0 -5px 0 var(--second)}\nfieldset input:focus-visible~span{outline:3px solid var(--main);outline-offset:2px}\n.two{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}\n.act{display:flex;flex-wrap:wrap;gap:12px}\nbutton{font:900 24px var(--display);text-transform:uppercase;border:2px solid var(--ink);border-radius:var(--radius);min-height:52px;padding:6px 26px;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}\n.send{flex:1 1 200px;background:var(--main);color:var(--on-main);font-size:30px}\n.save{background:var(--panel);color:var(--ink)}\nbutton:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}\nbutton:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--main);outline-offset:2px}\n.msg{margin:0;border:2px solid var(--ink);border-left-width:12px;padding:8px 12px;font-weight:600}\nh3{font:800 19px var(--display);text-transform:uppercase;border-bottom:2px solid var(--ink);margin:22px 0 0;padding-bottom:4px}\nul{list-style:none;margin:0;padding:0;columns:1;column-gap:24px;column-rule:1px solid var(--line)}\nli{break-inside:avoid;display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}\nli b{font:800 15px var(--display)}\nli i{color:var(--muted)}\n@container (min-width:520px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}ul{columns:2}}\n@media (prefers-reduced-motion:no-preference){button{transition:transform .1s,box-shadow .1s}}\n</style>",
+    "reply": "<div class=\"r\">\n<div class=\"flag\"><span>The Reply</span><span data-if=\"!isEmpty\">From {{server}}</span></div>\n<div class=\"none\" data-if=\"isEmpty\"><strong>No news yet</strong><p>Send a request and the server’s answer makes the front page.</p></div>\n<article data-if=\"!isEmpty\">\n<div class=\"head\">\n<div class=\"code\">{{status}}</div>\n<div class=\"say\"><h2>{{statusText}}</h2><span class=\"stamp bad\" data-if=\"!isOk\">Failed</span><span class=\"stamp\" data-if=\"isOk\">Success</span></div>\n</div>\n<dl class=\"bar\">\n<div class=\"a\"><dt>You asked</dt><dd>{{request}}</dd></div>\n<div class=\"b\"><dt>Who answered</dt><dd>{{server}}</dd></div>\n<div class=\"c\"><dt>How long it took</dt><dd>{{time}}</dd></div>\n<div class=\"d\"><dt>How big it is</dt><dd>{{size}}</dd></div>\n</dl>\n<h3>Body</h3>\n<pre data-if=\"hasBody\">{{body}}</pre>\n<p class=\"nobody\" data-if=\"!hasBody\">The reply came with no body.</p>\n<h3>Headers</h3>\n<ol><li data-each=\"h in headers\"><b>{{h.name}}</b> <span>{{h.value}}</span></li></ol>\n</article>\n</div>\n<style>\n.r{box-sizing:border-box;min-height:100%;container-type:inline-size;padding:18px;background:var(--panel);color:var(--ink);font-family:var(--text);border-top:14px solid var(--ink);overflow-wrap:anywhere}\n.flag{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font:800 18px/1.4 var(--display);text-transform:uppercase;letter-spacing:.08em;border-bottom:3px double var(--ink);padding-bottom:6px}\n.head{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;padding:20px 0}\n.code{flex:0 0 auto;max-width:100%;white-space:nowrap;font:900 clamp(76px,26cqi,220px)/1.15 var(--display);letter-spacing:normal;font-variant-numeric:tabular-nums}\n.say{flex:1 1 240px;min-width:0}\nh2{margin:0 0 14px;font:900 clamp(26px,5.5cqi,54px)/1.15 var(--display);text-transform:uppercase}\n.stamp{display:inline-block;max-width:100%;box-sizing:border-box;margin:6px 4px;font:900 22px/1.3 var(--display);text-transform:uppercase;letter-spacing:.1em;border:4px double var(--ink);padding:4px 14px;transform:rotate(-3deg)}\n.stamp.bad{background:var(--main);color:var(--on-main);border-color:var(--on-main);outline:4px solid var(--main);font-size:28px;margin:10px 6px}\n.bar{display:grid;grid-template-columns:minmax(0,1fr);margin:0;border:3px solid var(--ink)}\n.bar div{padding:8px 12px;min-width:0}\ndt{font:700 14px/1.4 var(--display);text-transform:uppercase;letter-spacing:.04em}\ndd{margin:4px 0 0;font:800 20px/1.3 var(--display)}\n.a{background:var(--ink);color:var(--panel)}\n.b{background:color-mix(in srgb,var(--ink) 12%,var(--panel))}\n.c{background:var(--second);color:var(--on-second)}\n.d{background:var(--panel)}\nh3{margin:22px 0 10px;font:900 22px/1.3 var(--display);text-transform:uppercase;border-bottom:6px solid var(--ink);padding-bottom:4px}\npre{margin:0;white-space:pre-wrap;font:500 17px/1.6 var(--text);font-variant-numeric:tabular-nums;border-left:3px solid var(--ink);padding:4px 0 4px 16px;tab-size:2}\nol{margin:0;padding:0;list-style:none;counter-reset:n;columns:1;column-gap:24px;font-size:15px;line-height:1.5}\nli{counter-increment:n;break-inside:avoid;padding:6px 0;border-bottom:1px solid var(--line)}\nli::before{content:counter(n);font:800 13px var(--display);vertical-align:super;margin-right:6px}\nli span{color:var(--muted)}\n.none{padding:48px 0;text-align:center}\n.none strong{display:block;font:900 clamp(34px,10cqi,88px)/1.15 var(--display);text-transform:uppercase}\n.none p,.nobody{font-style:italic;font-size:18px;color:var(--muted)}\n@container (min-width:520px){.bar{grid-template-columns:repeat(2,minmax(0,1fr))}ol{columns:2}}\n@container (min-width:760px){.bar{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}}\n</style>",
+    "checks": "<div class=\"r\">\n<h2>Fact check</h2>\n<form data-do=\"setChecks\">\n<label>Expected status<input name=\"expectStatus\" value=\"{{expectStatus}}\" inputmode=\"numeric\"></label>\n<label>Body should contain<input name=\"expectText\" value=\"{{expectText}}\"></label>\n<div class=\"act\"><button type=\"submit\" class=\"set\">Set checks</button><button type=\"button\" data-do=\"clearChecks\">Clear</button></div>\n</form>\n<p class=\"sum\">{{summary}}</p>\n<p class=\"none\" data-if=\"isEmpty\">No results to show.</p>\n<ul>\n<li data-each=\"c in results\" data-class=\"pass: c.passed; fail: !c.passed\">\n<span class=\"mark\"><span data-if=\"c.passed\">Pass</span><span data-if=\"!c.passed\">Fail</span></span>\n<div><b>{{c.label}}</b><small>{{c.detail}}</small></div>\n</li>\n</ul>\n</div>\n<style>\n.r{box-sizing:border-box;min-height:100%;padding:16px;background:var(--panel);color:var(--ink);font-family:var(--text);border-top:8px solid var(--ink);overflow-wrap:anywhere}\nh2{margin:0 0 10px;font:900 28px/1 var(--display);text-transform:uppercase;border-bottom:3px solid var(--ink);padding-bottom:8px}\nform{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}\nlabel{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font:700 15px var(--display);text-transform:uppercase}\ninput{box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:18px var(--text);color:var(--ink);background:transparent;border:1px solid var(--line);border-bottom:3px solid var(--ink);border-radius:var(--radius);padding:6px 10px}\n.act{display:flex;flex-wrap:wrap;gap:10px}\nbutton{font:800 18px var(--display);text-transform:uppercase;min-height:44px;padding:4px 16px;color:var(--ink);background:var(--panel);border:2px solid var(--ink);border-radius:var(--radius);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}\n.set{flex:1;background:var(--ink);color:var(--panel);box-shadow:3px 3px 0 var(--line)}\nbutton:hover{text-decoration:underline}\nbutton:focus-visible,input:focus-visible{outline:3px solid var(--main);outline-offset:2px}\n.sum{font:900 30px/1 var(--display);text-transform:uppercase;margin:18px 0 6px}\n.none{font-style:italic;color:var(--muted)}\nul{list-style:none;margin:0;padding:0}\nli{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}\n.mark{flex:none;width:52px;text-align:center;font:900 18px var(--display);text-transform:uppercase;border:3px double var(--ink);padding:3px 0;transform:rotate(-5deg)}\n.fail .mark{background:var(--main);color:var(--on-main);border-color:var(--on-main);outline:2px solid var(--main)}\nli div{min-width:0}\nb{display:block;font-size:17px;line-height:1.25}\nsmall{font-size:14px;font-style:italic;color:var(--muted)}\n</style>",
+    "history": "<div class=\"r\">\n<h2>Back issues</h2>\n<p data-if=\"isEmpty\">Nothing has been sent yet.</p>\n<ul>\n<li data-each=\"i in items\"><button data-do=\"reopen\" data-with=\"{{i.id}}\" data-class=\"on: i.isShown; bad: !i.isOk\">\n<strong>{{i.status}}</strong>\n<span><b>{{i.method}} {{i.path}}</b><small>{{i.server}} · {{i.time}}</small><em data-if=\"!i.isOk\">Failed</em></span>\n</button></li>\n</ul>\n<button class=\"clear\" data-if=\"!isEmpty\" data-do=\"clearHistory\">Clear history</button>\n</div>\n<style>\n.r{box-sizing:border-box;min-height:100%;padding:16px;background:var(--panel);color:var(--ink);font-family:var(--text);border-top:8px solid var(--ink);overflow-wrap:anywhere}\nh2{margin:0;font:900 28px/1 var(--display);text-transform:uppercase;border-bottom:3px solid var(--ink);padding-bottom:8px}\np{font-style:italic;color:var(--muted)}\nul{list-style:none;margin:0 0 14px;padding:0}\nli{border-bottom:1px solid var(--line);padding:4px 0}\nbutton{font-family:var(--text);color:var(--ink);border-radius:var(--radius);cursor:pointer;min-height:44px}\nli button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;text-align:left;background:transparent;border:2px solid transparent;padding:6px}\nli button:hover{border-color:var(--ink)}\nli button.on{background:color-mix(in srgb,var(--ink) 9%,transparent);border-left:8px solid var(--ink)}\nli button.bad{border-right:8px solid var(--main)}\nstrong{font:900 44px/.9 var(--display)}\nli span{flex:1 1 120px;min-width:0}\nb{display:block;font-size:16px}\nsmall{display:block;font-size:13px;color:var(--muted)}\nem{display:inline-block;font:800 14px var(--display);font-style:normal;text-transform:uppercase;background:var(--main);color:var(--on-main);padding:1px 8px}\n.clear{width:100%;font:800 17px var(--display);text-transform:uppercase;background:var(--panel);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}\nbutton:focus-visible{outline:3px solid var(--main);outline-offset:2px}\n</style>"
+   }
+  },
+  {
+   "name": "Maren",
+   "style": "quiet sage field notebook",
+   "look": {
+    "paper": "#e8eee3",
+    "panel": "#f3f6ef",
+    "ink": "#233027",
+    "muted": "#4b594d",
+    "line": "#b7c4b1",
+    "main": "#3f5c47",
+    "onMain": "#f5f8f1",
+    "second": "#c5d4b5",
+    "onSecond": "#1e2a21",
+    "display": "Gloock",
+    "text": "Libre Caslon Display",
+    "radius": "3px"
+   },
+   "shell": ".shell{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:\"server server\" \"saved editor\" \"history editor\" \"checks reply\";column-gap:56px;row-gap:40px;padding:32px 64px 80px;background:var(--paper);align-items:start}\n.shell > [data-part=server]{grid-area:server}\n.shell > [data-part=saved]{grid-area:saved}\n.shell > [data-part=editor]{grid-area:editor}\n.shell > [data-part=reply]{grid-area:reply}\n.shell > [data-part=checks]{grid-area:checks}\n.shell > [data-part=history]{grid-area:history}",
+   "parts": {
+    "server": "<div class=\"r\">\n  <header>\n    <div class=\"title\">\n      <h1>Pingbench</h1>\n      <p class=\"note\">{{note}}</p>\n    </div>\n    <div class=\"where\">\n      <span class=\"k\">Writing to <b>{{current}}</b></span>\n      <span class=\"url\">{{baseUrl}}</span>\n    </div>\n  </header>\n  <nav>\n    <ul>\n      <li data-each=\"s in servers\">\n        <button class=\"srv\" data-do=\"pickServer\" data-with=\"{{s.id}}\" data-class=\"on: s.isActive\">\n          <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"ring\" d=\"M13 3.5C7 3 3.5 7 3.5 12.5S7.5 21 12.5 20.5 21 17 20.5 11.5 17 4 10.5 4.5\"/><circle class=\"dot\" cx=\"12\" cy=\"12\" r=\"4.5\"/></svg>\n          <span><span class=\"n\">{{s.name}}</span><span class=\"u\">{{s.baseUrl}}</span></span>\n        </button>\n      </li>\n    </ul>\n    <button class=\"link\" data-do=\"resetData\">Reset server data</button>\n  </nav>\n</div>\n<style>\n.r{container-type:inline-size;box-sizing:border-box;min-height:100%;padding:16px;font-family:var(--text);color:var(--ink);overflow-wrap:anywhere}\nh1{font:400 44px/1 var(--display);margin:0}\np{margin:4px 0 0;font-style:italic;color:var(--muted);font-size:15px}\nheader{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 32px;padding-bottom:14px;border-bottom:1px solid var(--line)}\n.where{display:flex;flex-direction:column;font-size:15px}\n.k{color:var(--muted);font-style:italic}.k b{color:var(--ink);font:400 24px var(--display);font-style:normal}\n.url{color:var(--muted)}\nnav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding-top:10px}\nul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 28px}\nbutton{font-family:var(--text);color:var(--ink);background:none;border:0;cursor:pointer;min-height:44px;padding:4px 2px;border-radius:var(--radius);text-align:left}\n.srv{display:flex;align-items:center;gap:10px}\nsvg{width:24px;height:24px;flex:none}\n.ring{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linecap:round}\n.dot{fill:transparent}.on .dot{fill:var(--main)}\n.n{display:block;font-size:17px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}\n.u{display:block;font-size:13px;color:var(--muted)}\n.on .n{font-weight:700;text-decoration-color:var(--main);text-decoration-thickness:2px}\n.link{font-style:italic;font-size:15px;text-decoration:underline;text-underline-offset:4px}\nbutton:hover{background:color-mix(in srgb,var(--second) 40%,transparent)}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:2px}\n@media (prefers-reduced-motion:no-preference){button,.dot{transition:background .2s,fill .2s}}\n</style>",
+    "saved": "<div class=\"r\">\n  <h2>Saved pages <small>{{count}}</small></h2>\n  <p data-if=\"isEmpty\">Nothing saved yet. Write a request and keep it.</p>\n  <ul>\n    <li data-each=\"i in items\" data-class=\"on: i.isSelected\">\n      <button class=\"load\" data-do=\"loadSaved\" data-with=\"{{i.id}}\">\n        <span class=\"n\">{{i.name}}</span>\n        <span class=\"m\">{{i.method}} {{i.path}}</span>\n      </button>\n      <button class=\"x\" data-do=\"removeSaved\" data-with=\"{{i.id}}\" aria-label=\"Remove {{i.name}}\">remove</button>\n    </li>\n  </ul>\n  <p data-if=\"isFull\">The notebook is full. Remove one to save another.</p>\n  <button class=\"new\" data-do=\"newRequest\">+ New request</button>\n</div>\n<style>\n.r{box-sizing:border-box;min-height:100%;padding:16px;font-family:var(--text);color:var(--ink);overflow-wrap:anywhere}\nh2{font:400 28px/1.1 var(--display);margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}\nsmall{font:italic 15px var(--text);color:var(--muted);align-self:flex-end}\np{font-style:italic;color:var(--muted);font-size:15px}\nul{list-style:none;margin:0;padding:0}\nli{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:3px 0 3px 12px;position:relative}\nli.on::before{content:\"\";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--main);border-radius:var(--radius)}\nbutton{font-family:var(--text);color:var(--ink);background:none;border:0;cursor:pointer;min-height:40px;border-radius:var(--radius);padding:4px}\n.load{text-align:left}\n.n{display:block;font-size:17px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}\n.on .n{font-weight:700;text-decoration-color:var(--main)}\n.m{display:block;font-size:13px;color:var(--muted)}\n.x{font-size:13px;font-style:italic;color:var(--muted);text-decoration:underline;text-underline-offset:3px}\n.new{margin-top:8px;font-size:16px;border-bottom:1.5px solid var(--ink);border-radius:0;padding:4px 2px}\nbutton:hover{background:color-mix(in srgb,var(--second) 40%,transparent)}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:2px}\n@media (prefers-reduced-motion:no-preference){button{transition:background .2s}}\n</style>",
+    "editor": "<div class=\"r\">\n  <form data-do=\"send\">\n    <div class=\"head\">\n      <span class=\"lab\">Entry — {{method}} {{path}}</span>\n      <input class=\"name\" name=\"name\" value=\"{{name}}\" aria-label=\"Request name\" placeholder=\"Name this request\">\n    </div>\n    <div class=\"line\">\n      <select name=\"method\" aria-label=\"Method\">\n        <option value=\"{{method}}\">{{method}}</option>\n        <option data-each=\"m in methods\" data-if=\"!m.isSelected\" value=\"{{m.id}}\">{{m.label}}</option>\n      </select>\n      <input name=\"path\" value=\"{{path}}\" aria-label=\"Path\" placeholder=\"/path\">\n    </div>\n    <label><span>Headers <i>one “Name: value” per line</i></span>\n      <textarea name=\"headers\" rows=\"3\">{{headers}}</textarea></label>\n    <label><span>Body <i>JSON</i></span>\n      <textarea name=\"body\" rows=\"5\">{{body}}</textarea></label>\n    <p class=\"msg\" data-if=\"hasMessage\" role=\"status\">{{message}}</p>\n    <div class=\"acts\">\n      <button class=\"send\" type=\"submit\">Send request →</button>\n      <button class=\"save\" type=\"submit\" data-do=\"save\">Save to notebook</button>\n    </div>\n  </form>\n  <section>\n    <h3>What the simulated server answers</h3>\n    <ul>\n      <li data-each=\"x in routes\"><span class=\"rt\"><b>{{x.method}}</b> {{x.path}}</span><span class=\"ab\">{{x.about}}</span></li>\n    </ul>\n  </section>\n</div>\n<style>\n.r{container-type:inline-size;box-sizing:border-box;min-height:100%;padding:16px;font-family:var(--text);color:var(--ink);overflow-wrap:anywhere}\n.head{border-bottom:1px solid var(--line);padding-bottom:6px}\n.lab{display:block;font-style:italic;color:var(--muted);font-size:15px}\ninput,textarea,select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:18px/1.6 var(--text);color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 4px}\n.name{font:400 40px/1.2 var(--display);border-bottom:1px dashed transparent}\n.name:hover{border-bottom-color:var(--muted)}\n.line{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;margin:14px 0}\nselect{font-weight:700;cursor:pointer;border-bottom:2px solid var(--main);background:color-mix(in srgb,var(--second) 40%,transparent)}\noption{background:var(--panel);color:var(--ink)}\n.line input{font-size:22px;border-bottom-color:var(--muted)}\nlabel{display:block;margin-top:16px}\nlabel span{font:400 22px var(--display)}\ni{font:italic 14px var(--text);color:var(--muted);margin-left:8px}\ntextarea{resize:vertical;line-height:28px;padding:0 4px 0 16px;border:0;border-left:1px solid var(--muted);background:repeating-linear-gradient(transparent 0 27px,color-mix(in srgb,var(--line) 70%,transparent) 27px 28px);background-attachment:local;field-sizing:content}\n.msg{margin:16px 0 0;padding-left:16px;border-left:3px solid var(--main);font-style:italic}\n.acts{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:20px;align-items:center}\nbutton{font:17px var(--text);min-height:46px;cursor:pointer;border-radius:var(--radius)}\n.send{background:var(--main);color:var(--on-main);border:0;padding:8px 26px}\n.save{background:none;color:var(--ink);border:0;border-bottom:1.5px solid var(--ink);border-radius:0;padding:6px 2px}\n.send:hover{background:color-mix(in srgb,var(--main) 88%,var(--ink))}\n.save:hover{background:color-mix(in srgb,var(--second) 40%,transparent)}\n:focus-visible{outline:2px solid var(--ink);outline-offset:2px}\nsection{margin-top:32px}\nh3{font:italic 400 15px var(--text);color:var(--muted);margin:0 0 6px}\nul{list-style:none;margin:0;padding:0;font-size:14px}\nli{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:4px 0;border-bottom:1px dotted var(--line)}\nb{display:inline-block;min-width:4.6em}\n.ab{color:var(--muted);font-style:italic}\n@container (min-width:640px){ul{columns:2;column-gap:32px}li{break-inside:avoid;flex-direction:column}}\n@media (prefers-reduced-motion:no-preference){button,input{transition:background .2s,border-color .2s}}\n</style>",
+    "reply": "<div class=\"r\">\n  <div class=\"empty\" data-if=\"isEmpty\">\n    <h2>The page is still blank</h2>\n    <svg viewBox=\"0 0 300 12\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M2 7C60 4 130 9 190 6S270 5 298 7\" stroke-dasharray=\"4 7\"/></svg>\n    <p>Send a request and the reply will be written here.</p>\n  </div>\n  <article data-if=\"!isEmpty\">\n    <header>\n      <span class=\"lab\">Reply from {{server}}</span>\n      <h2>{{request}}</h2>\n    </header>\n    <div class=\"timing\">\n      <span class=\"note\">sent</span>\n      <svg viewBox=\"0 0 300 16\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M2 3C3 7 2 10 3 14M3 9C50 6 90 11 150 8S250 7 297 9M297 3C296 8 298 10 297 14\"/></svg>\n      <span class=\"note end\">answered in <b>{{time}}</b></span>\n    </div>\n    <div class=\"cols\">\n      <aside>\n        <div class=\"status\" data-class=\"bad: !isOk\">\n          <svg viewBox=\"0 0 130 70\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M78 6C36 0 5 15 6 36S36 66 70 64 126 52 124 32 98 6 55 9\"/></svg>\n          <strong>{{status}}</strong>\n        </div>\n        <span class=\"st\">{{statusText}}</span>\n        <span class=\"flag\" data-if=\"isOk\">went well</span>\n        <span class=\"flag\" data-if=\"!isOk\">needs a look</span>\n        <span class=\"sz\">body {{size}}</span>\n      </aside>\n      <div class=\"main\">\n        <h3>Headers</h3>\n        <dl>\n          <div data-each=\"h in headers\"><dt>{{h.name}}</dt><dd>{{h.value}}</dd></div>\n        </dl>\n        <h3>Body</h3>\n        <pre data-if=\"hasBody\">{{body}}</pre>\n        <p data-if=\"!hasBody\">No body came back.</p>\n      </div>\n    </div>\n  </article>\n</div>\n<style>\n.r{container-type:inline-size;box-sizing:border-box;min-height:100%;padding:16px;font-family:var(--text);color:var(--ink);overflow-wrap:anywhere}\nheader{border-top:1px solid var(--line);padding-top:12px}\n.lab,.note,.flag,.sz,p{font-style:italic;color:var(--muted);font-size:14px}\nh2{font:400 34px/1.15 var(--display);margin:2px 0}\nsvg path{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linecap:round;vector-effect:non-scaling-stroke}\n.timing{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:14px 0 24px}\n.timing svg{width:100%;height:16px}\n.end{text-align:right}.end b{color:var(--ink);font-size:18px;font-style:normal}\n.empty svg{width:100%;height:12px}\n.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}\naside{display:flex;flex-direction:column;align-items:flex-start;gap:4px}\n.status{display:grid;place-items:center;min-width:116px;min-height:66px}\n.status>*{grid-area:1/1}\n.status svg{width:100%;height:100%}\n.status path{stroke:var(--main);stroke-width:2}\n.bad path{stroke:var(--ink);stroke-dasharray:7 5}\nstrong{font:400 40px/1 var(--display)}\n.st{font-size:18px}\nh3{font:400 22px var(--display);margin:0 0 4px}\ndl{margin:0 0 24px;font-size:15px}\ndl div{display:flex;flex-wrap:wrap;gap:2px 14px;padding:4px 0;border-bottom:1px dotted var(--line)}\ndt{color:var(--muted);font-style:italic;min-width:9em}dd{margin:0;min-width:0}\npre{margin:0;font:17px/1.7 var(--text);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;padding-left:18px;border-left:1px solid var(--muted);background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 2ch) 0 0/8ch 100% no-repeat}\npre{background-position:.7em 0;background-image:linear-gradient(90deg,transparent,transparent);padding-left:18px}\n@container (min-width:560px){.cols{grid-template-columns:140px minmax(0,1fr);gap:32px}}\n</style>",
+    "checks": "<div class=\"r\">\n  <h2>Expectations</h2>\n  <form data-do=\"setChecks\">\n    <label>I expect status <input name=\"expectStatus\" inputmode=\"numeric\" value=\"{{expectStatus}}\" placeholder=\"any\"></label>\n    <label>and the body to contain <input name=\"expectText\" value=\"{{expectText}}\" placeholder=\"any words\"></label>\n    <div class=\"acts\">\n      <button class=\"set\" type=\"submit\">Set checks</button>\n      <button class=\"clr\" type=\"button\" data-do=\"clearChecks\">Clear</button>\n    </div>\n  </form>\n  <p data-if=\"isEmpty\">Nothing to compare yet.</p>\n  <ul data-if=\"!isEmpty\">\n    <li data-each=\"c in results\">\n      <svg data-if=\"c.passed\" viewBox=\"0 0 28 24\" role=\"img\" aria-label=\"Passed\"><path d=\"M3 13C7 15 9 18 11 20C15 12 19 7 26 3\"/></svg>\n      <svg data-if=\"!c.passed\" viewBox=\"0 0 28 24\" role=\"img\" aria-label=\"Failed\"><path d=\"M6 4C11 10 17 15 23 20M22 4C17 9 11 15 5 20\"/></svg>\n      <div><span>{{c.label}}</span><em>{{c.detail}}</em></div>\n    </li>\n  </ul>\n  <div class=\"sum\">{{summary}}</div>\n</div>\n<style>\n.r{box-sizing:border-box;min-height:100%;padding:16px;font-family:var(--text);color:var(--ink);overflow-wrap:anywhere}\nh2{font:400 28px/1.1 var(--display);margin:0 0 10px;border-bottom:1px solid var(--line);padding-bottom:8px}\nlabel{display:block;font-style:italic;font-size:15px;color:var(--muted);margin-bottom:10px}\ninput{display:block;box-sizing:border-box;width:100%;min-height:42px;font:18px var(--text);color:var(--ink);background:none;border:0;border-bottom:1px solid var(--muted);padding:4px}\n.acts{display:flex;flex-wrap:wrap;gap:16px}\nbutton{font:16px var(--text);min-height:42px;cursor:pointer;border-radius:var(--radius)}\n.set{background:var(--second);color:var(--on-second);border:0;padding:6px 18px}\n.clr{background:none;color:var(--ink);border:0;text-decoration:underline;text-underline-offset:4px;padding:4px}\nbutton:hover{text-decoration:underline;text-decoration-thickness:2px}\n:focus-visible{outline:2px solid var(--ink);outline-offset:2px}\nul{list-style:none;margin:20px 0 0;padding:0}\nli{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px dotted var(--line)}\nsvg{width:28px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}\nem{display:block;font-size:14px;color:var(--muted)}\np{font-style:italic;color:var(--muted);font-size:15px}\n.sum{font:400 26px var(--display);margin-top:12px}\n</style>",
+    "history": "<div class=\"r\">\n  <h2>Earlier entries</h2>\n  <p data-if=\"isEmpty\">No requests sent yet.</p>\n  <ol>\n    <li data-each=\"h in items\">\n      <button class=\"e\" data-do=\"reopen\" data-with=\"{{h.id}}\" data-class=\"on: h.isShown; bad: !h.isOk\">\n        <span class=\"s\">{{h.status}}</span>\n        <span><span class=\"p\">{{h.method}} {{h.path}}</span><span class=\"m\">{{h.server}}, {{h.time}}</span></span>\n      </button>\n    </li>\n  </ol>\n  <button class=\"clr\" data-if=\"!isEmpty\" data-do=\"clearHistory\">Clear history</button>\n</div>\n<style>\n.r{box-sizing:border-box;min-height:100%;padding:16px;font-family:var(--text);color:var(--ink);overflow-wrap:anywhere}\nh2{font:400 28px/1.1 var(--display);margin:0 0 8px;border-bottom:1px solid var(--line);padding-bottom:8px}\np{font-style:italic;color:var(--muted);font-size:15px}\nol{list-style:none;margin:0;padding:0}\nbutton{font-family:var(--text);color:var(--ink);background:none;border:0;cursor:pointer;min-height:44px;border-radius:var(--radius)}\n.e{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;width:100%;text-align:left;align-items:center;padding:6px 4px}\n.s{font:400 20px var(--display);min-width:42px;text-align:center;padding:3px 0;border:1.5px solid var(--main);border-radius:50% 46% 52% 44%}\n.bad .s{border:1.5px dashed var(--ink)}\n.p{display:block;font-size:16px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}\n.on .p{font-weight:700;text-decoration-color:var(--main);text-decoration-thickness:2px}\n.m{display:block;font-size:13px;font-style:italic;color:var(--muted)}\n.clr{font-size:14px;font-style:italic;text-decoration:underline;text-underline-offset:4px;padding:4px;margin-top:6px}\nbutton:hover{background:color-mix(in srgb,var(--second) 40%,transparent)}\nbutton:focus-visible{outline:2px solid var(--ink);outline-offset:2px}\n@media (prefers-reduced-motion:no-preference){button{transition:background .2s}}\n</style>"
+   }
+  }
+ ]
+}

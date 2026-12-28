@@ -1,4 +1,5 @@
 import { DesignRoom } from './design-room';
+import { framePage } from './frame-page';
 import { PageRoom } from './page-room';
 import { PublicPage } from './public-page';
 import { ALREADY_PLAYED, PERFORMERS, SCRIPT } from './script';
@@ -17,6 +18,8 @@ const json = (body: unknown, status = 200) => Response.json(body, { status, head
 export default {
   async fetch(request, env) {
     const { pathname, searchParams } = new URL(request.url);
+
+    if (pathname === '/frame') return framePage();
 
     if ((pathname === '/api/pages' || pathname === '/api/designs') && request.method === 'POST') {
       const visitor = request.headers.get('CF-Connecting-IP') ?? 'unknown';
