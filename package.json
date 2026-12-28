@@ -8,11 +8,13 @@
   "scripts": {
     "dev": "vite",
     "sample": "node scripts/sample-page.mjs",
+    "connect": "node connector/connect.mjs",
     "build": "vite build",
+    "build:connector": "vite build --config connector/vite.config.ts",
     "types": "wrangler types --include-runtime worker-configuration.d.ts",
-    "typecheck": "npm run types && tsc -p tsconfig.json && tsc -p tsconfig.server.json && tsc -p tsconfig.tests.json",
+    "typecheck": "npm run types && tsc -p tsconfig.json && tsc -p tsconfig.server.json && tsc -p tsconfig.tests.json && tsc -p tsconfig.connector.json",
     "test": "vitest run tests/unit",
-    "test:sync": "vitest run tests/sync",
+    "test:sync": "npm run build:connector && vitest run tests/sync",
     "test:browser": "playwright test",
     "check": "npm run typecheck && npm test && npm run test:sync && npm run test:browser && npm run build"
   },
@@ -27,6 +29,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@cloudflare/vite-plugin": "^1.72.4",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -35,6 +38,7 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2",
-    "wrangler": "^4.177.0"
+    "wrangler": "^4.177.0",
+    "zod": "^4.6.7"
   }
 }

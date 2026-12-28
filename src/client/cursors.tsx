@@ -1,7 +1,8 @@
 import { useLayoutEffect, useState, type CSSProperties, type PointerEvent } from 'react';
 import { fieldKey, type Page } from '../shared/build-page';
 import type { Author } from '../shared/changes';
-import type { CursorSpot } from '../shared/messages';
+import type { CursorSpot, LineSpot } from '../shared/messages';
+import { badgeOf } from './people';
 import { pigmentOf } from './pigments';
 import { Quill } from './quill';
 
@@ -22,19 +23,26 @@ export function spotUnder(event: PointerEvent): CursorSpot | null {
   };
 }
 
-type Props = { canvas: HTMLDivElement; cursors: Record<string, CursorSpot>; authors: Author[]; page: Page };
+const NAME_HEIGHT = 26;
 
-export function Cursors({ canvas, cursors, authors, page }: Props) {
+type Props = { canvas: HTMLDivElement; cursors: Record<string, CursorSpot>; writing: Record<string, LineSpot>; authors: Author[]; page: Page };
+
+export function Cursors({ canvas, cursors, writing, authors, page }: Props) {
   const [places, setPlaces] = useState<Record<string, { x: number; y: number }>>({});
 
   useLayoutEffect(() => {
     const measure = () => {
       const origin = canvas.getBoundingClientRect();
       const next: typeof places = {};
-      for (const [author, spot] of Object.entries(cursors)) {
+      const linesTaken: string[] = [];
+      for (const author of new Set([...Object.keys(cursors), ...Object.keys(writing)])) {
+        // Someone writing is shown on their line, wherever their pointer is.
+        const spot = writing[author] ? { ...writing[author], x: 0, y: 0 } : cursors[author]!;
+        const alreadyThere = writing[author] ? linesTaken.filter(line => line === fieldKey(spot.section, spot.field!)).length : 0;
+        if (writing[author]) linesTaken.push(fieldKey(spot.section, spot.field!));
         const selector = spot.field ? `[data-line="${CSS.escape(fieldKey(spot.section, spot.field))}"]` : `[data-section="${CSS.escape(spot.section)}"]`;
         const box = canvas.querySelector(selector)?.getBoundingClientRect();
-        if (box) next[author] = { x: box.left - origin.left + spot.x * box.width, y: box.top - origin.top + spot.y * box.height };
+        if (box) next[author] = { x: box.left - origin.left + spot.x * box.width, y: box.top - origin.top + spot.y * box.height - alreadyThere * NAME_HEIGHT };
       }
       setPlaces(next);
     };
@@ -47,7 +55,7 @@ export function Cursors({ canvas, cursors, authors, page }: Props) {
       observer.disconnect();
       canvas.removeEventListener('transitionend', measure);
     };
-  }, [canvas, cursors, page]);
+  }, [canvas, cursors, writing, page]);
 
   return Object.entries(places).map(([id, { x, y }]) => {
     const author = authors.find(candidate => candidate.id === id);
@@ -55,7 +63,7 @@ export function Cursors({ canvas, cursors, authors, page }: Props) {
     return (
       <span key={id} className="cursor" aria-hidden="true" data-cursor={author.name} style={{ '--author': pigmentOf(author).color, transform: `translate(${x}px, ${y}px)` } as CSSProperties}>
         <Quill author={author} size={30} />
-        <b>{author.name}</b>
+        <b>{author.name}{badgeOf(author) && ` (${badgeOf(author)})`}{writing[id] && ' is writing here'}</b>
       </span>
     );
   });

@@ -1,9 +1,12 @@
 import { DurableObject } from 'cloudflare:workers';
-import type { Author, Change, ChangeDraft } from '../shared/changes';
+import { buildPage } from '../shared/build-page';
+import type { Author, Change, ChangeDraft, Role } from '../shared/changes';
 import { checkDraft, checkName, isId, originalKinds } from '../shared/check-change';
+import { clip } from '../shared/fit-text';
 import { LIMITS } from '../shared/limits';
-import { CLOSE_CODES, PING, PONG, type CursorSpot, type ServerMessage } from '../shared/messages';
+import { CLOSE_CODES, PING, PONG, type CursorSpot, type LineSpot, type NextRecorded, type Published, type ServerMessage } from '../shared/messages';
 import type { SectionKind } from '../shared/page';
+import { ALREADY_PLAYED, PERFORMERS, SCRIPT, wouldDisturb } from './script';
 import { hashToken, randomId } from './secrets';
 
 /** Kept with each connection, so it survives the room going to sleep. */
@@ -14,10 +17,13 @@ type Connection = {
   /** Arrived when the page was full: gets the page as it is now, then is disconnected. */
   overflow: boolean;
   connectedAt: number;
+  /** The line this person has open. Never stored with the page. */
+  writing?: LineSpot | null;
 };
 
 type ChangeRow = { seq: number; ref: string; author: string; at: number; draft: string };
 
+const PUBLIC_ID_BYTES = 16;
 const RATE_WINDOW_MS = 60_000;
 const CHANGES_PER_MESSAGE = 200;
 // Browsers ping every 10 seconds, or about once a minute in a background tab.
@@ -27,20 +33,23 @@ const SILENT_CONNECTION_MS = 150_000;
 export class PageRoom extends DurableObject<Env> {
   private readonly sql: SqlStorage;
   private kinds: Map<string, SectionKind> | null = null;
+  private isPublishing = false;
+  private lastPlayedAt = 0;
   private readonly cursorWindows = new WeakMap<WebSocket, { startedAt: number; count: number }>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.updateOlderPage();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
   }
 
   /** Pages exist only after this. Opening a guessed link stores nothing. */
-  create() {
+  async create(withRecording: boolean) {
     // `color` is no longer used: colors come from the joining order. It stays because older pages have it.
     this.sql.exec(`
       CREATE TABLE IF NOT EXISTS authors (
-        id TEXT PRIMARY KEY, name TEXT NOT NULL, color TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, joined_at INTEGER NOT NULL
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, color TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, joined_at INTEGER NOT NULL, role TEXT NOT NULL DEFAULT 'person'
       );
       CREATE TABLE IF NOT EXISTS changes (
         seq INTEGER PRIMARY KEY, ref TEXT NOT NULL UNIQUE, author TEXT NOT NULL REFERENCES authors(id), at INTEGER NOT NULL, draft TEXT NOT NULL
@@ -49,6 +58,49 @@ export class PageRoom extends DurableObject<Env> {
       CREATE TRIGGER IF NOT EXISTS changes_never_altered BEFORE UPDATE ON changes BEGIN SELECT RAISE(ABORT, 'stored changes are never altered'); END;
       CREATE TRIGGER IF NOT EXISTS changes_never_deleted BEFORE DELETE ON changes BEGIN SELECT RAISE(ABORT, 'stored changes are never deleted'); END;
     `);
+    this.createSettings();
+    if (withRecording) this.startRecording();
+    await this.ctx.storage.setAlarm(Date.now() + this.lifetime());
+  }
+
+  /** Runs when the page may have expired. Each change moves the date, so it's worked out again here instead of on every edit. */
+  override async alarm() {
+    if (!this.exists()) return;
+    const lastChange = this.sql.exec<{ at: number | null }>('SELECT MAX(at) AS at FROM changes').one().at ?? 0;
+    const lastJoined = this.sql.exec<{ at: number | null }>('SELECT MAX(joined_at) AS at FROM authors').one().at ?? 0;
+    const expiresAt = Math.max(lastChange, lastJoined) + this.lifetime();
+    if (expiresAt > Date.now()) return this.ctx.storage.setAlarm(expiresAt);
+
+    const published = this.published();
+    if (published) await this.env.PUBLIC.getByName(published.publicId).remove();
+    for (const socket of this.ctx.getWebSockets()) socket.close(CLOSE_CODES.pageMissing, 'This page has expired.');
+    this.kinds = null;
+    await this.ctx.storage.deleteAll();
+  }
+
+  private lifetime = () => Number(this.env.PAGE_LIFETIME_MS ?? LIMITS.pageLifetimeMs);
+
+  private createSettings() {
+    this.sql.exec('CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)');
+  }
+
+  private setting<T>(name: string): T | null {
+    const row = this.sql.exec<{ value: string }>('SELECT value FROM settings WHERE name = ?', name).toArray()[0];
+    return row ? (JSON.parse(row.value) as T) : null;
+  }
+
+  private saveSetting(name: string, value: unknown) {
+    this.sql.exec('INSERT INTO settings (name, value) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value', name, JSON.stringify(value));
+  }
+
+  /** Pages made before roles, publishing and expiry existed. */
+  private updateOlderPage() {
+    if (!this.exists()) return;
+    const columns = this.sql.exec<{ name: string }>('SELECT name FROM pragma_table_info(?)', 'authors').toArray();
+    if (!columns.some(({ name }) => name === 'role')) this.sql.exec("ALTER TABLE authors ADD COLUMN role TEXT NOT NULL DEFAULT 'person'");
+    if (this.sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'settings'").toArray().length) return;
+    this.createSettings();
+    void this.ctx.storage.setAlarm(Date.now() + this.lifetime());
   }
 
   override fetch(): Response {
@@ -71,15 +123,18 @@ export class PageRoom extends DurableObject<Env> {
     if (message.kind === 'join') return this.join(socket, message);
     if (message.kind === 'change') return this.receiveChange(socket, message);
     if (message.kind === 'cursor') return this.relayCursor(socket, message);
+    if (message.kind === 'writing') return this.relayWriting(socket, message);
+    if (message.kind === 'publish') return this.publish(socket, message);
+    if (message.kind === 'play') return this.playNext(socket);
   }
 
   override webSocketClose(socket: WebSocket) {
-    this.hideCursor(socket);
+    this.hidePresence(socket);
     socket.close();
   }
 
   override webSocketError(socket: WebSocket) {
-    this.hideCursor(socket);
+    this.hidePresence(socket);
   }
 
   private async hello(socket: WebSocket, message: Record<string, unknown>) {
@@ -90,14 +145,19 @@ export class PageRoom extends DurableObject<Env> {
     const you = tokenHash && !connection.overflow ? this.authorByTokenHash(tokenHash) : null;
     const since = typeof message.since === 'number' && message.since > 0 ? message.since : 0;
 
-    send(socket, { kind: 'welcome', you, authors: this.authors() });
+    send(socket, { kind: 'welcome', you, authors: this.authors(), published: this.published() });
     const missed = this.changesAfter(since);
     for (let i = 0; i < missed.length; i += CHANGES_PER_MESSAGE) {
       send(socket, { kind: 'changes', changes: missed.slice(i, i + CHANGES_PER_MESSAGE) });
     }
     if (connection.overflow) return socket.close(CLOSE_CODES.pageBusy, 'This page is full right now.');
     saveConnection(socket, { ...connection, author: you?.id ?? null, caughtUp: true });
+    for (const other of this.ctx.getWebSockets()) {
+      const { author, writing } = connectionOf(other);
+      if (other !== socket && author && writing) send(socket, { kind: 'writing', author, line: writing });
+    }
     send(socket, { kind: 'ready' });
+    if (you) this.sendNextRecorded();
   }
 
   private async join(socket: WebSocket, message: Record<string, unknown>) {
@@ -112,11 +172,12 @@ export class PageRoom extends DurableObject<Env> {
     if (pigment >= LIMITS.authorsPerPage) {
       return send(socket, { kind: 'join-refused', reason: `This page already has ${LIMITS.authorsPerPage} authors, so you can read it but not edit it.` });
     }
-    const you: Author = { id: randomId(9), name: name.value, pigment };
-    this.sql.exec("INSERT INTO authors (id, name, color, token_hash, joined_at) VALUES (?, ?, '', ?, ?)", you.id, you.name, tokenHash, Date.now());
+    const you: Author = { id: randomId(9), name: this.unusedName(name.value), pigment, role: message.agent === true ? 'agent' : 'person' };
+    this.sql.exec("INSERT INTO authors (id, name, color, token_hash, joined_at, role) VALUES (?, ?, '', ?, ?, ?)", you.id, you.name, tokenHash, Date.now(), you.role);
     saveConnection(socket, { ...connection, author: you.id });
     send(socket, { kind: 'joined', you, token });
     this.sendToOthers(socket, { kind: 'author', author: you });
+    this.sendNextRecorded();
   }
 
   /** Checks, stores and sends one change. Nothing here waits, so changes can't overlap. */
@@ -151,6 +212,88 @@ export class PageRoom extends DurableObject<Env> {
     return { ...draft, ...stamp };
   }
 
+  private published = () => this.setting<Published>('published');
+
+  /** Puts exactly the listed changes on the public page. The page is built here, so nobody can publish text that was never a change. */
+  private async publish(socket: WebSocket, message: Record<string, unknown>) {
+    const refuse = (reason: string) => send(socket, { kind: 'publish-refused', reason });
+    const publisher = this.authors().find(author => author.id === connectionOf(socket).author);
+    if (!publisher) return refuse('Pick a name before publishing.');
+    if (publisher.role !== 'person') return refuse('AI agents can’t publish. Ask a person on this page to.');
+    if (this.isPublishing) return refuse('Someone else is publishing right now. Try again in a moment.');
+
+    if (Date.now() - (this.published()?.at ?? 0) < LIMITS.publishGapMs) return refuse('This page was published a moment ago. Try again in a few seconds.');
+
+    const listed = Array.isArray(message.seqs) ? new Set<unknown>(message.seqs) : null;
+    const changes = listed && this.changesAfter(0).filter(change => listed.has(change.seq));
+    if (!changes || changes.length !== listed.size) return refuse('That list doesn’t match this page. Open Publish again.');
+
+    const page = buildPage(changes);
+    const sections = page.order.map(id => page.sections[id]!).map(({ kind, fields }) => ({ kind, fields }));
+    const publicId = this.published()?.publicId ?? randomId(PUBLIC_ID_BYTES);
+    this.isPublishing = true;
+    try {
+      await this.env.PUBLIC.getByName(publicId).publish({ sections });
+    } catch {
+      return refuse('The live page couldn’t be reached, so it hasn’t changed. Try again.');
+    } finally {
+      this.isPublishing = false;
+    }
+    const published: Published = { publicId, seqs: changes.map(change => change.seq), at: Date.now(), author: publisher.id };
+    this.saveSetting('published', published);
+    send(socket, { kind: 'published', published });
+    this.sendToOthers(socket, { kind: 'published', published });
+  }
+
+  /** Sam and Claude join as authors nobody can sign in as, with their first changes already made. */
+  private startRecording() {
+    const now = Date.now();
+    for (const [name, role] of Object.entries(PERFORMERS)) {
+      this.sql.exec("INSERT INTO authors (id, name, color, token_hash, joined_at, role) VALUES (?, ?, '', ?, ?, ?)", randomId(9), name, `none ${randomId(32)}`, now, role);
+    }
+    SCRIPT.slice(0, ALREADY_PLAYED).forEach(({ by, draft }, i) => this.store(draft, { seq: i + 1, ref: crypto.randomUUID(), author: this.performer(by), at: now }));
+    this.saveSetting('played', ALREADY_PLAYED);
+  }
+
+  private performer = (name: string) => this.authors().find(author => author.name === name && author.role.startsWith('recorded'))!.id;
+
+  /** The next recorded change that wouldn't touch a visitor's work. Null once someone else joins, because then there's a real person to watch. */
+  private nextStep(): number | null {
+    const played = this.setting<number>('played');
+    const visitors = this.authors().filter(author => !author.role.startsWith('recorded'));
+    if (played === null || visitors.length !== 1) return null;
+    const theirs = this.changesAfter(0).filter(change => change.author === visitors[0]!.id);
+    const next = SCRIPT.findIndex((step, i) => i >= played && !wouldDisturb(step, theirs) && checkDraft(step.draft, this.knownKinds()).ok);
+    return next < 0 ? null : next;
+  }
+
+  private sendNextRecorded() {
+    if (this.setting<number>('played') === null) return;
+    const index = this.nextStep();
+    const step = index === null ? null : SCRIPT[index]!;
+    const next: NextRecorded | null = step && { author: this.performer(step.by), section: step.draft.section, field: step.draft.type === 'set' ? step.draft.field : null };
+    for (const socket of this.ctx.getWebSockets()) if (connectionOf(socket).author) send(socket, { kind: 'recording', next });
+  }
+
+  private playNext(socket: WebSocket) {
+    if (!connectionOf(socket).author) return;
+    const index = this.nextStep();
+    const now = Date.now();
+    if (index === null || this.latestSeq() >= LIMITS.changesPerPage || now - this.lastPlayedAt < LIMITS.recordingGapMs) return this.sendNextRecorded();
+    const { by, draft } = SCRIPT[index]!;
+    const isInUse = this.ctx.getWebSockets().some(other => {
+      const { writing } = connectionOf(other);
+      return writing?.section === draft.section && (draft.type !== 'set' || writing.field === draft.field);
+    });
+    if (isInUse) return this.sendNextRecorded();
+
+    this.lastPlayedAt = now;
+    const change = this.store(draft, { seq: this.latestSeq() + 1, ref: crypto.randomUUID(), author: this.performer(by), at: now });
+    this.saveSetting('played', index + 1);
+    for (const other of this.ctx.getWebSockets()) if (connectionOf(other).caughtUp) send(other, { kind: 'changes', changes: [change] });
+    this.sendNextRecorded();
+  }
+
   /** Passed on and forgotten. Cursors are never stored. */
   private relayCursor(socket: WebSocket, message: Record<string, unknown>) {
     const { author } = connectionOf(socket);
@@ -160,9 +303,19 @@ export class PageRoom extends DurableObject<Env> {
     this.sendToOthers(socket, { kind: 'cursor', author, spot });
   }
 
-  private hideCursor(socket: WebSocket) {
-    const { author } = connectionOf(socket);
-    if (author) this.sendToOthers(socket, { kind: 'cursor', author, spot: null });
+  private relayWriting(socket: WebSocket, message: Record<string, unknown>) {
+    const connection = connectionOf(socket);
+    const line = message.line === null ? null : readLine(message.line);
+    if (!connection.author || line === undefined || (line && !this.cursorAllowed(socket))) return;
+    saveConnection(socket, { ...connection, writing: line });
+    this.sendToOthers(socket, { kind: 'writing', author: connection.author, line });
+  }
+
+  private hidePresence(socket: WebSocket) {
+    const { author, writing } = connectionOf(socket);
+    if (!author) return;
+    this.sendToOthers(socket, { kind: 'cursor', author, spot: null });
+    if (writing) this.sendToOthers(socket, { kind: 'writing', author, line: null });
   }
 
   private cursorAllowed(socket: WebSocket): boolean {
@@ -199,8 +352,16 @@ export class PageRoom extends DurableObject<Env> {
   }
 
   private authors(): Author[] {
-    const joined = this.sql.exec<{ id: string; name: string }>('SELECT id, name FROM authors ORDER BY rowid').toArray();
+    const joined = this.sql.exec<{ id: string; name: string; role: Role }>('SELECT id, name, role FROM authors ORDER BY rowid').toArray();
     return joined.map((author, pigment) => ({ ...author, pigment }));
+  }
+
+  /** Two people called Ana become "Ana" and "Ana 2", so a name always points to one person. */
+  private unusedName(name: string): string {
+    const taken = new Set(this.authors().map(author => author.name.toLowerCase()));
+    let candidate = name;
+    for (let number = 2; taken.has(candidate.toLowerCase()); number++) candidate = `${clip(name, LIMITS.nameLength - 3).trimEnd()} ${number}`;
+    return candidate;
   }
 
   private authorByTokenHash(tokenHash: string): Author | null {
@@ -266,10 +427,17 @@ function readMessage(raw: string | ArrayBuffer): Record<string, unknown> | null 
   }
 }
 
+const isShortText = (value: unknown): value is string => typeof value === 'string' && value.length <= 64;
+
+function readLine(raw: unknown): LineSpot | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined;
+  const { section, field } = raw as Record<string, unknown>;
+  return isShortText(section) && isShortText(field) ? { section, field } : undefined;
+}
+
 function readSpot(raw: unknown): CursorSpot | undefined {
   if (typeof raw !== 'object' || raw === null) return undefined;
   const { section, field, x, y } = raw as Record<string, unknown>;
-  const isShortText = (value: unknown): value is string => typeof value === 'string' && value.length <= 64;
   const isFraction = (value: unknown): value is number => typeof value === 'number' && value >= 0 && value <= 1;
   if (!isShortText(section) || !(field === null || isShortText(field)) || !isFraction(x) || !isFraction(y)) return undefined;
   return { section, field, x, y };

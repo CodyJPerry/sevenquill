@@ -149,7 +149,15 @@ Cody settled these on December 27, 2026, where the handoff, this brief and Linea
 - **Section heights:** some are taller than the design's, which were too short for lines filled to their limits. `src/client/layout.ts` has the values.
 - **"Getting there":** its text must be cream on every view. The design prototype misses this outside the stack.
 
-Still needed from the designer: an invite control, a screen for choosing a name, and the states the handoff lists as not designed yet.
+Built from Claude's recommendations, for the designer to review:
+
+- **Invite:** a button beside Publish that copies the link.
+- **Name:** an optional field beside "Start writing", and a short form for people who are invited.
+- **Page states:** loading, missing or expired, full and offline each say what happened.
+- **Long lists of changes:** older ones fold away after the newest five.
+- **Word:** the app says "sheet" where this brief says "layer".
+
+Added limits: 60 new pages a minute from one address, and one publish every two seconds per page.
 
 ## Suggested reuse
 
@@ -177,8 +185,8 @@ Confirm this in DEV-204 and explain it to Cody.
 
 ## Not proven yet
 
-- Syncing over the internet, on phones, or on Cloudflare's hosted service
 - Whether whole-line editing makes sense to two real people
-- Whether the Layers view is readable with six people
-- Speed with several hundred changes
-- Whether the free plan covers a busy day
+- Whether new visitors understand layers within a minute
+- Speed on a real phone, Safari, Firefox and screen readers
+
+`docs/release-notes.md` has the rest.

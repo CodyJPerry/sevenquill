@@ -12,4 +12,7 @@ export type UnsentChange = ChangeDraft & { ref: string; author: string };
 export type Change = UnsentChange & { seq: number; at: number };
 
 /** `pigment` is the person's place in the joining order, from 0. It decides their color and feather marking. */
-export type Author = { id: string; name: string; pigment: number };
+export type Author = { id: string; name: string; pigment: number; role: Role };
+
+/** Recorded collaborators play from a script on the server. Nobody can join as one. */
+export type Role = 'person' | 'agent' | 'recorded-person' | 'recorded-agent';

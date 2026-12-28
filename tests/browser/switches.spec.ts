@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { join, retitle, startPage, title } from './helpers';
 
-const layerSwitch = (page: Page, name: string) => page.getByRole('switch', { name: `Show ${name} layer` });
-const layer = (page: Page, name: string) => page.getByRole('region', { name: `${name} layer` });
+const layerSwitch = (page: Page, name: string) => page.getByRole('switch', { name: `Show ${name} sheet` });
+const layer = (page: Page, name: string) => page.getByRole('region', { name: `${name} sheet` });
 
 test('layers and changes switch on and off, for one person only', async ({ browser }) => {
   const link = await startPage(browser);
@@ -42,6 +42,6 @@ test('layers and changes switch on and off, for one person only', async ({ brows
     await retitle(ana, 'A new title');
     await expect(title(ana)).toHaveText('A new title');
     await expect(layerSwitch(ana, 'your')).toHaveAttribute('aria-checked', 'true');
-    await expect(ana.getByRole('status')).toContainText('Your layer was off');
+    await expect(ana.getByRole('status')).toContainText('Your sheet was off');
   });
 });

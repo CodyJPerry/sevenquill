@@ -2,11 +2,12 @@ import { useLayoutEffect, useRef, useState, type FocusEvent, type MouseEvent } f
 import { fieldKey, type Page } from '../shared/build-page';
 import type { Author, UnsentChange } from '../shared/changes';
 import { lineLength } from '../shared/limits';
+import type { LineSpot } from '../shared/messages';
 import type { Section } from '../shared/page';
 import { useLayout } from './layout';
 import { Line } from './line';
-import { lineCredit, lineName, sectionName } from './names';
-import { Scene } from './scene';
+import { creditText, lineCredit, lineName, sectionName } from './names';
+import { SectionBody } from './section-body';
 
 /** The section whose tools are open, and the line last used in it. */
 export type Picked = { section: string; field: string | null };
@@ -17,6 +18,9 @@ type Props = {
   authors: readonly Author[];
   me: Author | null;
   picked: Picked | null;
+  /** The line each other person has open, by author. */
+  writing: Readonly<Record<string, LineSpot>>;
+  onWriting: (line: LineSpot | null) => void;
   showWriters: boolean;
   onPick: (picked: Picked) => void;
   /** Missing when the page can only be read. */
@@ -79,7 +83,7 @@ function useSteadyOrder(order: readonly string[], isTyping: boolean): readonly s
   return steady;
 }
 
-function SectionView({ section, top, height, page, changes, authors, me, picked, onPick, onEdit, onCutOff, say }: Props & { section: Section; top: number; height: number }) {
+function SectionView({ section, top, height, page, changes, authors, me, picked, writing, onWriting, onPick, onEdit, onCutOff, say }: Props & { section: Section; top: number; height: number }) {
   const { id, kind, fields } = section;
   const line = (field: string) => (
     <Line
@@ -87,8 +91,10 @@ function SectionView({ section, top, height, page, changes, authors, me, picked,
       value={fields[field]!}
       limit={lineLength(kind, field)}
       name={lineName(page, id, field)}
-      credit={lineCredit(page, id, field, { changes, authors, me })}
+      credit={creditText(lineCredit(page, id, field, { changes, authors, me }))}
       writer={authors.find(author => author.id === page.writtenBy[fieldKey(id, field)])}
+      otherHere={authors.find(author => writing[author.id]?.section === id && writing[author.id]?.field === field)}
+      onWriting={isWriting => onWriting(isWriting ? { section: id, field } : null)}
       onFinish={onEdit && (text => onEdit(id, field, text))}
       onCutOff={text => onCutOff(id, field, text)}
       say={say}
@@ -107,11 +113,7 @@ function SectionView({ section, top, height, page, changes, authors, me, picked,
       onFocus={onEdit && pick}
       onClick={onEdit && pick}
     >
-      {kind === 'header' && <><Scene /><h1>{line('title')}</h1><p className="intro">{line('body')}</p><p className="button">{line('button')}</p></>}
-      {kind === 'note' && <><h2>{line('title')}</h2><p>{line('body')}</p></>}
-      {kind === 'stalls' && <><h2>{line('title')}</h2><div className="three">{['stall1', 'stall2', 'stall3'].map(stall => <div key={stall}><h3>{line(stall)}</h3><p>{line(`${stall}About`)}</p></div>)}</div></>}
-      {kind === 'quote' && <><blockquote>{line('text')}</blockquote><p>{line('by')}</p></>}
-      {kind === 'details' && <><h2>{line('title')}</h2><div className="three"><p>{line('when')}</p><p>{line('where')}</p><p>{line('price')}</p></div></>}
+      <SectionBody kind={kind} line={line} />
     </section>
   );
 }

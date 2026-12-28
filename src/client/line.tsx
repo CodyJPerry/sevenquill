@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type ClipboardEvent, type CSSProper
 import type { Author } from '../shared/changes';
 import { clip, toOneLine } from '../shared/fit-text';
 import { pigmentOf } from './pigments';
+import { nameOf } from './people';
 
 type Props = {
   /** The line's key, used to find it on the page. */
@@ -11,6 +12,10 @@ type Props = {
   name: string;
   credit: string;
   writer?: Author;
+  /** Someone else who has this line open. */
+  otherHere?: Author;
+  /** Called while this line is open, and with false when it closes. */
+  onWriting: (isWriting: boolean) => void;
   /** Missing when the page can only be read. */
   onFinish?: (text: string) => void;
   /** The section left the page while this line was being written. */
@@ -19,13 +24,13 @@ type Props = {
 };
 
 /** One line of text, edited in place. React never touches the text while someone is typing in it. */
-export function Line({ id, value, limit, name, credit, writer, onFinish, onCutOff, say }: Props) {
+export function Line({ id, value, limit, name, credit, writer, otherHere, onWriting, onFinish, onCutOff, say }: Props) {
   const element = useRef<HTMLSpanElement>(null);
   const textBefore = useRef('');
   const lastLength = useRef(0);
   const isTyping = useRef(false);
-  const latest = useRef({ limit, name, onCutOff, say });
-  useLayoutEffect(() => void (latest.current = { limit, name, onCutOff, say }));
+  const latest = useRef({ limit, name, onCutOff, onWriting, say });
+  useLayoutEffect(() => void (latest.current = { limit, name, onCutOff, onWriting, say }));
 
   useLayoutEffect(() => {
     const line = element.current!;
@@ -36,8 +41,10 @@ export function Line({ id, value, limit, name, credit, writer, onFinish, onCutOf
   useLayoutEffect(() => {
     const line = element.current!;
     return () => {
+      if (!isTyping.current) return;
+      latest.current.onWriting(false);
       const text = toOneLine(line.textContent!).trim();
-      if (!isTyping.current || !text || text === textBefore.current) return;
+      if (!text || text === textBefore.current) return;
       isTyping.current = false;
       const { onCutOff: handOver } = latest.current;
       queueMicrotask(() => handOver(text));
@@ -92,9 +99,11 @@ export function Line({ id, value, limit, name, credit, writer, onFinish, onCutOf
     isTyping.current = true;
     textBefore.current = element.current!.textContent!;
     lastLength.current = textBefore.current.length;
+    onWriting(true);
   };
   const finish = () => {
     isTyping.current = false;
+    onWriting(false);
     const text = toOneLine(element.current!.textContent!).trim();
     // Untouched or emptied: show whatever the page says now, which may have changed while the line was open.
     element.current!.textContent = value;
@@ -116,21 +125,24 @@ export function Line({ id, value, limit, name, credit, writer, onFinish, onCutOf
     <span
       ref={element}
       data-line={id}
-      className={`line ${writer ? 'changed' : ''}`}
-      style={writer ? ({ '--author': pigmentOf(writer).color } as CSSProperties) : undefined}
+      className={`line ${writer ? 'changed' : ''} ${otherHere ? 'other-here' : ''}`}
+      style={{ '--author': writer && pigmentOf(writer).color, '--other': otherHere && pigmentOf(otherHere).color } as CSSProperties}
       {...(onFinish && {
         contentEditable: 'plaintext-only',
         suppressContentEditableWarning: true,
         role: 'textbox',
         'aria-label': name,
-        'aria-description': credit,
+        'aria-description': otherHere ? `${nameOf([otherHere], otherHere.id)} is writing here. ${credit}` : credit,
         tabIndex: 0,
         spellCheck: false,
         onFocus: start,
         onBlur: finish,
         onKeyDown,
         onPaste,
-        onInput: event => void ((event.nativeEvent as InputEvent).isComposing || trimGrowth()),
+        onInput: event => {
+          onWriting(true);
+          if (!(event.nativeEvent as InputEvent).isComposing) trimGrowth();
+        },
         onCompositionEnd: trimGrowth,
       })}
     />

@@ -1,5 +1,6 @@
 import type { ChangeStatus } from '../shared/build-page';
 import type { Author, UnsentChange } from '../shared/changes';
+import { nameOf, whose } from './people';
 import { ORIGINAL } from '../shared/page';
 
 type Known = { changes: readonly UnsentChange[]; authors: readonly Author[]; me: Author | null };
@@ -35,9 +36,9 @@ export function describeReason(status: ChangeStatus, { changes, authors, me }: K
   if (!cause) return 'Waiting for a section that wasn’t saved';
 
   const isMine = cause.author === me?.id;
-  const name = isMine ? 'you' : (authors.find(author => author.id === cause.author)?.name ?? 'someone');
-  const whose = isMine ? 'your' : `${name}’s`;
+  const name = isMine ? 'you' : nameOf(authors, cause.author);
+  const theirs = whose(authors, cause.author, me);
   if (cause.type === 'remove') return `${status.kind === 'covered' ? 'Covered' : 'Waiting'}: ${name} removed this section`;
-  if (status.kind === 'covered') return `Covered by ${whose} later ${cause.type === 'move' ? 'move' : `edit: ${describeChange(cause, changes)}`}`;
-  return `Waiting for ${whose} change, which is off: ${describeChange(cause, changes)}`;
+  if (status.kind === 'covered') return `Covered by ${theirs} later ${cause.type === 'move' ? 'move' : `edit: ${describeChange(cause, changes)}`}`;
+  return `Waiting for ${theirs} change, which is off: ${describeChange(cause, changes)}`;
 }

@@ -15,6 +15,16 @@ export function Quill({ author, size }: { author: Author; size: number }) {
   );
 }
 
+/** Stands for the original page, or a sheet several people share. */
+export function PageIcon({ size }: { size: number }) {
+  return (
+    <svg className="quill" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M7 3h13l6 6v20H7z" fill="#d9cfb9" />
+      <path d="M11 13h11M11 18h11M11 23h7" stroke={DARK} strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 const FAN = ['#ff7a55', '#f0bd3f', '#4fc3a1', '#f6eedd', '#86a8ff', '#c39bee', '#f082a8'];
 const BACK_TO_FRONT = [0, 6, 1, 5, 2, 4, 3];
 const DEGREES_APART = 20;

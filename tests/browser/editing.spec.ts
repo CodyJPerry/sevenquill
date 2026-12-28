@@ -136,9 +136,9 @@ test('someone else never erases what you are typing', async ({ browser }) => {
   await test.step('while they remove the section', async () => {
     await tool(ana, 'Remove').click();
     await expect.poll(() => sections(ben)).toEqual(['Header', 'Stalls', 'Getting there']);
-    await expect(status(ben)).toContainText('Your words are kept on your layer');
-    await expect(ben.getByRole('region', { name: 'Your layer' })).toContainText('Wrote “Half typed”');
-    await ben.getByRole('switch', { name: 'Show Ana’s layer' }).click();
+    await expect(status(ben)).toContainText('Your words are kept on your sheet');
+    await expect(ben.getByRole('region', { name: 'Your sheet' })).toContainText('Wrote “Half typed”');
+    await ben.getByRole('switch', { name: 'Show Ana’s sheet' }).click();
     await expect(line(ben, 'quote.by')).toHaveText('Half typed');
   });
 });
