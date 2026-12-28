@@ -15,6 +15,20 @@ Open the address it prints and choose **Start writing**. **Invite** copies a lin
 
 To try a page with every kind of change, run `npm run sample` in a second terminal while the app is running.
 
+## Have a team of AI designers build a page
+
+Needs Claude Code, signed in. With the app running, start this in a second terminal:
+
+```bash
+npm run designers
+```
+
+Open the address it prints, describe a page and choose 3, 6 or 12 designers. Each builds a whole page on their own sheet, live for anyone with the link.
+
+This runs Claude Code on your computer and uses your plan. The screens answer only this computer, and the app itself has no way to send a prompt. To build on another copy of the app, add its address: `npm run designers -- https://example.com`.
+
+Designers are told not to invent facts, prices or reviews, and made-up prices must be labeled as examples. They can still get things wrong, so read a page before using it.
+
 ## Let Claude Code join a page
 
 Needs Claude Code. With a page open, copy its editing link and run:
@@ -41,6 +55,7 @@ npm run check                                  # types, unit, sync and browser t
 | `src/shared/` | The page, the change format, limits and layer rules. No React or network code. |
 | `src/server/` | The Worker and the page room (a Cloudflare Durable Object) |
 | `src/client/` | The browser app. `sync.ts` handles the connection and knows nothing about React. |
+| `designers/` | Runs a team of designers through Claude Code on your own computer |
 | `connector/` | Lets Claude Code join a page, through the same connection code as a browser |
 | `tests/` | Unit, sync and browser tests |
 

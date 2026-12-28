@@ -14,7 +14,7 @@ export const photo: Layouts = {
   /** One picture as tall as a screen, with a label in the corner. */
   full: ({ words, art }) => <>{art()}<div className="card"><Title>{words.title!}</Title><p>{words.body}</p></div></>,
   /** A wide picture captioned like a magazine plate. */
-  caption: ({ words, art }) => <>{art()}<div className="under"><Title>{words.title!}</Title><p className="lead">{words.body}</p></div></>,
+  caption: ({ words, art }) => <>{art()}<div className="beneath"><Title>{words.title!}</Title><p className="lead">{words.body}</p></div></>,
   /** A round picture rolling off the edge of a dark page. */
   circle: ({ words, art }) => <><div className="side"><Title>{words.title!}</Title><p className="lead">{words.body}</p></div>{art()}</>,
 };
@@ -33,7 +33,7 @@ export const contact: Layouts = {
   /** A closing poster with one thing to do. */
   poster: ({ words }) => <><Title>{words.title!}</Title><div className="foot"><p className="lead">{words.body}</p><Button>{words.action!}</Button></div></>,
   /** A postcard, stamp and all, lying on the art. */
-  postcard: ({ words, art }) => <>{art()}<div className="card"><div><Title>{words.title!}</Title></div><div className="message"><div className="stamp">{art('stamp')}</div><p>{words.body}</p><Button>{words.action!}</Button></div></div></>,
+  postcard: ({ words, art }) => <>{art()}<div className="card"><div><Title>{words.title!}</Title></div><div className="bubble"><div className="stamp">{art('stamp')}</div><p>{words.body}</p><Button>{words.action!}</Button></div></div></>,
   /** A bright strip that gets to the point. */
   strip: ({ words }) => <><div><Title>{words.title!}</Title><p className="lead">{words.body}</p></div><Button>{words.action!}</Button></>,
 };

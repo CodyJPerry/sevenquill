@@ -7,11 +7,13 @@
       "DOM.Iterable"
     ],
     "types": [
-      "node"
+      "node",
+      "vite/client"
     ],
     "jsx": "react-jsx"
   },
   "include": [
-    "connector"
+    "connector",
+    "designers"
   ]
 }

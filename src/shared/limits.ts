@@ -4,6 +4,8 @@ import type { SectionKind } from './page';
 export const LIMITS = {
   connectionsPerPage: 8,
   authorsPerPage: 12,
+  /** AI designers have their own places, so a big team never keeps people out. */
+  designersPerPage: 24,
   changesPerPage: 1000,
   nameLength: 24,
   changesPerMinute: 60,

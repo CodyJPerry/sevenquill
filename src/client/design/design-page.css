@@ -1,0 +1,15 @@
+/* Each page is drawn 1280 pixels wide, then shrunk to its column. */
+.designs { --column: 440px; --shrink: .34375; }
+.designs .bar p { color: var(--muted); }
+.request { padding: 26px 20px 20px; max-width: 900px; } .request h2 { font-size: 34px; text-wrap: balance; overflow-wrap: anywhere; } .request p { margin-top: 8px; color: var(--muted); }
+.sheets { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: var(--column); grid-template-rows: auto auto; justify-content: start; align-items: start; gap: 18px 24px; padding: 4px 20px 60px; overflow-x: auto; }
+/* Sharing rows lines every page up, however long the words above it are. */
+.sheets > li { min-width: 0; display: grid; grid-template-rows: subgrid; grid-row: span 2; }
+.about { overflow-wrap: anywhere; } .about h3 { display: flex; align-items: center; gap: 9px; font: 600 25px/1.2 var(--name); } .about p { margin-top: 4px; font-size: 16px; }
+.about i { flex: none; width: 14px; margin-left: 2px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 2px var(--vellum); }
+.about span { margin-left: auto; font: 700 15px/1.3 var(--ui); color: var(--muted); } .about .working { color: #f0c15a; } .about .stopped { color: #ffb4a0; }
+.sheets article { overflow: hidden; border-radius: 6px; background: var(--ink2); } .empty { padding: 80px 20px; text-align: center; color: var(--muted); }
+.mini { width: 1280px; zoom: var(--shrink); } .mini .block { animation: arrive .5s both var(--ease); }
+@keyframes arrive { from { opacity: 0; translate: 0 60px; } }
+@media (max-width: 700px) { .designs { --column: 320px; --shrink: .25; } .sheets { scroll-snap-type: x mandatory; scroll-padding: 20px; } .sheets > li { scroll-snap-align: start; } }
+@media (prefers-reduced-motion: reduce) { .mini .block { animation: none; } }
