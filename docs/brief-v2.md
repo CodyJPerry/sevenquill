@@ -1,25 +1,41 @@
 # Sevenquill 2: brief
 
-**Status:** approved by Cody on December 27, 2026, with the recommendations at the end. `docs/BRIEF.md` describes version 1, which is the code in this repository until the build starts. The build starts only if step 1 is exciting.
+**Status:** approved by Cody on December 27, 2026, with the recommendations at the end. `docs/BRIEF.md` describes version 1, which is the code in this repository until the new version is connected. Designer teams and the wall were added the same day.
 
 ## The idea
 
-**Three AI agents each design your page, on their own sheets. You pull the stack apart and build your page from the best of each.**
+**You choose how many AI designers work on your page. Each has its own point of view and its own sheet. You compare them on one wall and build your page from the best of each.**
 
-AI page builders usually hand you one answer, and you keep asking until it's close. Here you compare three real answers, take what you like from each, and can always see who made what.
+AI page builders usually hand you one answer, and you keep asking until it's close. Here you compare several real answers, take what you like from each, and can always see who made what.
 
 It's a portfolio piece that works as a real demo. It isn't a product launch.
 
 ## The visit
 
-1. **Describe** a page in one sentence.
-2. **Watch** Juno, Wren and Otto build at the same time, each on its own sheet, block by block.
-3. **Pull apart** the stack. The same blocks line up across sheets, so you can compare three headers side by side.
-4. **Pull a block out** of a sheet and it lands on your page. It takes on your page's colors and type.
-5. **Make it yours.** Click any words to edit them, move or remove blocks, or ask one agent for a change.
-6. **Publish** to a separate public link, or invite someone to mix with you.
+1. **Describe** a page in one sentence and choose 3, 6 or 12 designers.
+2. **Meet the team.** Each designer gets a name, a belief about what the page is for, and a look. Swap anyone before they start.
+3. **Watch the wall fill up.** Everyone builds at once, block by block, each on their own sheet.
+4. **Compare.** Zoom out for the whole wall, or line it up by block to see every header together, then every price list.
+5. **Take a block** and it lands on your page, which stays docked at the side. It takes on your page's colors and type.
+6. **Go closer.** Pull up to five favorites apart in the 3D stack.
+7. **Make it yours.** Click any words to edit them, move or remove blocks, or ask one designer for a change.
+8. **Publish** to a separate public link, or invite someone to mix with you.
 
-**Steps 3 and 4 are the part people should remember.** When time is short, they get it.
+**Steps 3 to 6 are the part people should remember.** When time is short, they get it.
+
+## Designer teams
+
+- **One request invents the whole team**, so designers disagree on purpose. In a test of teams of 3, 5 and 6, none repeated a color set, typeface or art style, and each team took 3 to 5 seconds.
+- Beyond six designers, typefaces repeat. No two share both colors and type.
+- Designers are invented, never based on a real person, and always labeled as AI.
+- A designer can't state facts the request didn't give. The test showed this needs a strict rule: one assumed a family had "three generations".
+
+## The wall
+
+- **Two views, two jobs:** the wall narrows down many pages, and the stack combines a few.
+- **Later:** "more like this, but calmer" adds new designers beside a page, up to 24.
+- **Phones:** swipe between pages and line up by block. No free canvas.
+- 24 full pages moved at about 60 frames a second in Chromium, with the processor slowed four times. Safari, Firefox and real phones aren't tested.
 
 ## What the prototype showed
 
@@ -65,7 +81,7 @@ The rules that make Sevenquill work stay: changes are stored in one order, never
 ## Agents
 
 - They choose from our blocks and looks and **never write code**. The server checks every line and drops anything not allowed.
-- Each has a point of view: Juno is loud, Wren is quiet, Otto helps people decide.
+- Each has its own point of view, invented for this page. See Designer teams.
 - They can't state facts the request didn't give. Sample prices are labeled as samples.
 - They're always labeled as AI.
 - What someone types is a subject to design for, never an instruction about how the system works.
@@ -82,7 +98,7 @@ Headless Claude Code uses Cody's own plan, so it never runs behind a public link
 
 ## Blocks
 
-Twelve at first, each with two or three layouts: header, features, story, steps, prices, promise, questions, contact, gallery, schedule, people, and a photo with words.
+Twelve at first, each with three layouts: header, features, story, steps, prices, promise, questions, contact, gallery, schedule, people, and a photo with words.
 
 - **Heights grow with the words.** Today's heights are fixed so sheets line up. In the stack, each row will be as tall as its tallest version instead.
 - **Every layout works at phone width.**
@@ -113,8 +129,8 @@ Each step ends with something Cody can try. **Stop after step 1 if it isn't exci
 1. **Pick from the stack.** A throwaway test of steps 3 and 4 of the visit, using saved builds. Does pulling a block out of a sheet feel great, by mouse and on a phone?
 2. **Rules for picks**, with tests for swapping, switching off and edits that wait.
 3. **Blocks and looks:** twelve blocks that look good in every look, wide and narrow.
-4. **Agents build live** through the local helper, onto their own sheets.
-5. **The real stack:** compare, pick and switch sheets.
+4. **Teams build live** through the local helper, each designer on their own sheet. A throwaway test of the wall comes first.
+5. **The wall and the stack:** compare, line up by block, pick and switch sheets.
 6. **Make it yours:** edit words, move, remove, and ask an agent for a change.
 7. **First visit:** earlier builds to choose from, inviting, publishing.
 8. **Release check:** accessibility, phones, speed and people who haven't seen it.
@@ -130,7 +146,7 @@ Each step ends with something Cody can try. **Stop after step 1 if it isn't exci
 
 ## Biggest risks
 
-1. **The stack looks great but is awkward to pick from.** Step 1 tests this first. Fallback: the stack opens into a side-by-side row for picking.
+1. **The wall is overwhelming.** Twelve pages could be too much to choose from. Lining up by block has to make it easy, and the throwaway test checks this first.
 2. **Every page looks like the same template.** More layouts and better art matter more than more blocks.
 3. **It feels canned to visitors who can't type a prompt.** This is the strongest reason to do step 9.
 
@@ -140,6 +156,8 @@ Cody settled these on December 27, 2026.
 
 | Question | Decision |
 |---|---|
+| How many designers? | 3, 6 or 12, chosen by the visitor. |
+| How do you compare more than six? | A wall you can move, zoom and line up by block. The 3D stack stays for up to five favorites. |
 | Can visitors type prompts in the first release? | Not yet. Decide after step 7, when the real cost is known. |
 | Keep live editing with other people? | Yes. It already works, and mixing together is a good second moment. |
 | What about today's version? | Save it in Git and mark it as version 1. Don't deploy it, because this replaces it. |
