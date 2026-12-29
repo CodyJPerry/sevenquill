@@ -104,11 +104,11 @@ test('everything works with only a keyboard', async ({ page, baseURL }) => {
   await expect(page.getByRole('button', { name: 'In your app: Bo’s Today' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Swap Today, by Bo' })).toBeFocused();
-  await reach('Finish');
+  await reach('Finish and share');
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Name', { exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Finish', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Finish and share', exact: true })).toBeFocused();
 });
 
 test('one part lines up from everyone, and choices change only what they name', async ({ page, baseURL }) => {
@@ -198,4 +198,23 @@ test('on a phone, a tap takes a part and nothing is too wide', async ({ browser,
   await expect(large(page).getByText('Cleo’s list')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await noViolations(page);
+});
+
+test('dropdown arrows have room, and the panel never squeezes its heading', async ({ page, baseURL }) => {
+  const { path, team } = await makeApp(baseURL!, NAMES);
+  team.stop();
+  await page.goto(path);
+  await expect(yours(page)).toContainText('Nothing yet');
+  const dropdowns = yours(page).getByRole('combobox');
+  expect(await dropdowns.count()).toBeGreaterThan(0);
+  // Browsers ignore padding when they draw their own arrow, so ours has to be the one showing.
+  expect(await dropdowns.evaluateAll(all => all.filter(one => {
+    const { appearance, paddingRight, backgroundImage } = getComputedStyle(one);
+    return appearance !== 'none' || parseFloat(paddingRight) < 32 || !backgroundImage.includes('gradient');
+  }).length)).toBe(0);
+  for (const width of [1360, 900, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    const count = yours(page).getByText('Nothing yet', { exact: true });
+    expect(await count.evaluate(element => element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight))).toBeLessThan(1.5);
+  }
 });

@@ -8,6 +8,7 @@ import type { FromFrame } from '../../shared/blueprint/frame-messages';
 import { AppFrame } from './app-frame';
 import { hostile } from './hostile';
 import './try-apps.css';
+import '../dropdown.css';
 
 /** A local page for trying saved builds in the real sealed frame. It isn't part of the built site. */
 type Build = { blueprint: Blueprint; program: string; designs: (Design & { name: string; style: string })[] };

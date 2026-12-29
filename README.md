@@ -21,9 +21,13 @@ Describe an app, website, tool or small game. One plan is written first, then 3 
 
 | Six designs of one app | Taking parts | Your mix |
 | --- | --- | --- |
-| ![Six designers' versions of a budget app](docs/media/six-designs.jpg) | ![Parts of one design being added to your app](docs/media/take-parts.jpg) | ![The finished mix running as one app](docs/media/your-app.jpg) |
+| ![Six designers' versions of a budget app](docs/media/six-designs.jpg) | ![One design open, with a Take button on each part](docs/media/take-parts.jpg) | ![A mix of three designers' parts running as one app](docs/media/your-app.jpg) |
 
-Shown with a recorded build of a budget app and made-up data, replayed by `npm run replay headroom`. No AI runs during the replay.
+| Name it | Its own page | Build it for real |
+| --- | --- | --- |
+| ![Naming the app, with credit to each designer](docs/media/name-it.jpg) | ![The finished app on its own page, with buttons to copy its link or start another version](docs/media/own-page.jpg) | ![Three ways to hand the design to an AI agent](docs/media/build-it.jpg) |
+
+Shown with a recorded build of a budget app and made-up data. To see it yourself, start the app and press **Mix this app**, or watch it being designed with `npm run replay headroom`. Neither runs any AI.
 
 ## Contents
 
@@ -71,7 +75,7 @@ flowchart LR
 1. **Plan.** One blueprint says what the app has to show and do.
 2. **Design.** Each designer draws the same parts in their own style.
 3. **Mix.** You pick a version of each part, plus colors, type and arrangement.
-4. **Finish.** The mix gets its own link and a brief another agent can build from.
+4. **Finish and share.** The mix gets its own link and a brief another agent can build from.
 
 The app drawn from a design runs in a sandboxed frame, so it has no way to send a prompt. The screens that run designers answer only your computer. Designers are told not to invent facts, prices or reviews, and to label made-up prices as examples. They can still get things wrong, so read a page before using it.
 

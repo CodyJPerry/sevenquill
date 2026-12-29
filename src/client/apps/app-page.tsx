@@ -67,7 +67,7 @@ export function AppPage({ pageId }: { pageId: string }) {
         {isYours && <p className="app-name">{state.made?.name ?? plan.blueprint.name}</p>}
         <p role="status" className={isYours && state.status === 'live' ? 'only-read' : ''}>{statusText(state)}</p>
         {hasApp && <nav aria-label="Where you are"><button aria-pressed={!!isYours} onClick={() => go('yours')}>Your app</button><button aria-pressed={!isYours} onClick={() => go('designs')}>All designs</button></nav>}
-        {hasApp && <button className="finish-it" disabled={!choice} onClick={() => setFinishing(true)}>{choice ? 'Finish' : left ? `${left} ${left === 1 ? 'part' : 'parts'} to go` : 'No look yet'}</button>}
+        {hasApp && <button className="finish-it" disabled={!choice} onClick={() => setFinishing(true)}>{choice ? 'Finish and share' : left ? `${left} ${left === 1 ? 'part' : 'parts'} to go` : 'No look yet'}</button>}
       </header>
       {isFinishing && choice && <FinishDialog pageId={pageId} suggested={plan!.blueprint.name} credits={creditsOf(mixing!.mix, plan!.blueprint, mixing!.nameOf)} choice={choice} made={state.made} finishing={state.finishing} isLive={state.status === 'live'} finish={(name, chosen) => connection.finish(name, chosen)} onClose={() => setFinishing(false)} />}
       {isYours && <MixScreen {...{ plan, mixing, sheets, use, isPhone }} />}

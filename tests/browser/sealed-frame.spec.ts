@@ -200,3 +200,12 @@ test('the frame’s page is sealed even when opened by itself', async ({ page })
   expect(rules).not.toMatch(/https?:|unsafe-eval|allow-same-origin|script-src[^;]*unsafe-inline/);
   expect(await page.evaluate(() => { try { return String(localStorage.length); } catch { return 'blocked'; } })).toBe('blocked');
 });
+
+test('a design’s dropdown keeps its arrow off the edge, whatever its own styles say', async ({ page }) => {
+const select = '<select name="pick" aria-label="Pick"><option>One</option></select>';
+  const { frame } = await open(page, program(), `<style>select{padding:0 2px;background:var(--panel)}</style>${PART.replace('<input', `${select}<input`)}`);
+  const dropdown = frame.getByLabel('Pick');
+  await expect(dropdown).toHaveCSS('padding-right', '38px');
+  await expect(dropdown).toHaveCSS('appearance', 'none');
+  expect(await dropdown.evaluate(element => getComputedStyle(element).backgroundImage)).toContain('gradient');
+});

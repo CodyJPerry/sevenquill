@@ -206,7 +206,7 @@ a.ghost { display: inline-flex; align-items: center; color: inherit; }
 
 @media (max-width: 1000px) { .workspace { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; } }
 @media (max-width: 1000px) { .stage { height: clamp(440px, 64dvh, 620px); } }
-@media (max-width: 700px) { .wide-only { display: none; } .bar-below { gap: 2px; } .bar-below > button { padding: 0 11px; } .track { margin: 0 12px; } .canvas { margin-top: 12px; } .bar { padding: 8px 12px; } .hint, .join { padding-inline: 14px; } }
+@media (max-width: 700px) { .wide-only { display: none; } .bar-below { gap: 2px; } .bar-below > button { padding: 0 11px; } .track { margin: 0 16px 0 12px; } .canvas { margin-top: 12px; } .bar { padding: 8px 12px; } .hint, .join { padding-inline: 12px; } .hint { padding-block: 8px; } }
 @media (max-width: 1000px) {
 }
 @media (max-width: 700px) {
