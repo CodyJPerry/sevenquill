@@ -18,7 +18,7 @@ Describe an app, website, tool or small game. One plan is written first, then 3 
 ## See it in action
 
 
-https://github.com/user-attachments/assets/fdcd4e37-aaf1-4fcb-8bbe-18dcf85788df
+https://github.com/user-attachments/assets/a6898766-6b34-4297-a26e-a133d62232b3
 
 
 | Six designs of one app | Taking parts | Your mix |
