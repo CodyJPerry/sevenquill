@@ -26,8 +26,8 @@ export class SealedFrame {
   setState(state: AppState) { if (state === this.state) return; this.state = state; if (this.isReady) this.send({ type: 'state', state }); }
   /** Words typed into another version of this app, but not sent. */
   setTyped(part: string, fields: Typed) { this.typed.set(part, fields); if (this.isReady) this.send({ type: 'typed', part, fields }); }
-  /** False if the frame isn't ready to start over yet. */
-  reset(): boolean { if (!this.isReady) return false; this.state = null; this.send({ type: 'reset' }); return true; }
+  /** False if the frame isn't ready yet. Then it only forgets where it was, so it begins at the start. */
+  reset(): boolean { this.state = null; if (this.isReady) this.send({ type: 'reset' }); return this.isReady; }
   /** Only the latest matters, so nothing is kept for a frame that isn't ready. */
   show(doing: Doing) { if (this.isReady) this.send({ type: 'doing', part: doing.part, step: doing.step, text: doing.text }); }
   close() { removeEventListener('message', this.listen); }

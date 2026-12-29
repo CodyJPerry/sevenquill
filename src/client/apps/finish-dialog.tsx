@@ -48,7 +48,7 @@ export function FinishDialog({ pageId, suggested, credits, choice, made, finishi
         <h2 id="finish-title">Name your app</h2>
         <input aria-label="Name" value={name} maxLength={LIMITS.app.nameLength} required autoComplete="off" onChange={event => setName(event.target.value)} />
         <p>{credits}</p>
-        <p className="quiet">{made ? 'This updates the link it already has.' : 'It gets its own link.'} Anyone with the link can use the app, take its design brief, and start their own version from the same designers. It lasts until nothing has changed for 30 days.</p>
+        <p className="quiet">{made ? 'This updates the link it already has.' : 'It gets its own link.'} Anyone with the link can use the app, take its design brief, and start their own version from the same designers. They begin with the example data, not what you’ve entered. It lasts until nothing has changed for 30 days.</p>
         <p role="alert">{problem}</p>
         <div><button className="go" disabled={isSending || !name.trim()}>{isSending ? 'Finishing…' : 'Finish it'}</button><button type="button" className="ghost" onClick={() => dialog.current!.close()}>Keep mixing</button></div>
       </form>

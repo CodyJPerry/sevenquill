@@ -13,7 +13,8 @@ import './app-page.css';
 import { choiceOf, creditsOf, FinishDialog } from './finish-dialog';
 import { ALONE, COMPUTER, MixScreen, ONE_COLUMN, PHONE } from './mix-screen';
 import { PlanSketch, SketchView } from './plan-sketch';
-import { SharedUse } from './shared-use';
+import type { SharedUse } from './shared-use';
+import { useKeptUse } from './use-kept-use';
 import { YourApp } from './your-app';
 
 const NO_SHEET: AppSheet = { look: null, shell: '', parts: {} };
@@ -27,7 +28,7 @@ export function AppPage({ pageId }: { pageId: string }) {
   const [connection] = useState(() => new AppConnection({ socketAddress: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/apps/${pageId}/socket`, token: tokenFor(pageId) }));
   const state = useSyncExternalStore(connection.subscribe, connection.getState);
   const mixing = useAppMixing(pageId, connection, state);
-  const [use] = useState(() => new SharedUse());
+  const use = useKeptUse(pageId);
   const [open, setOpen] = useState<string | null>(null), [lined, setLined] = useState<string | null>(null);
   const [isTaking, setTaking] = useState(true), [isFinishing, setFinishing] = useState(false);
   /** Null until someone chooses. An app that's already mixed when the page opens is what they came for. */

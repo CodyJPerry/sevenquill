@@ -147,7 +147,7 @@ export function Opening({ build }: { build: SavedBuild }) {
   const mixIt = async () => {
     setCopying(true);
     setPaused(true);
-    const problem = await openCopy('headroom', { base: designs[chosen]!.name, parts: Object.fromEntries(Object.entries(kept).map(([part, by]) => [part, designs[by]!.name])) });
+    const problem = await openCopy('headroom', { base: designs[chosen]!.name, parts: Object.fromEntries(Object.entries(kept).map(([part, by]) => [part, designs[by]!.name])) }, use);
     if (problem) { setNote(problem); setCopying(false); }
   };
   const count = Object.keys(kept).length;
