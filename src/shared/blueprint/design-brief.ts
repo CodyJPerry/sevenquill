@@ -71,7 +71,7 @@ export function designBrief(app: MadeApp, { link, isWhole = false, hasPreview = 
   ]);
   const fonts = [...new Set([look.display, look.text])];
   const files = Object.entries(referenceFiles(app)).filter(([path]) => !isWhole || !path.endsWith('blueprint.json'));
-  const seeIt = [link && `Use it at ${link}. The link stops working after 30 days without a change.`, hasPreview && 'Open `preview.html` in a browser to use it offline.'].filter(Boolean).join(' ');
+  const seeIt = [link && `Use it at ${link} on the computer it was made on, while Sevenquill is running.`, hasPreview && 'Open `preview.html` in a browser to use it offline.'].filter(Boolean).join(' ');
   return `# ${name}: design brief
 
 ${blueprint.about}

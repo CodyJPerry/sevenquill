@@ -44,7 +44,7 @@ function Describe({ onTeam }: { onTeam: (request: string, team: Profile[]) => vo
         <label htmlFor="request">Describe an app, website, tool or game</label>
         <textarea id="request" value={request} maxLength={REQUEST_LENGTH} rows={3} required aria-describedby="who-sees" onChange={event => setRequest(event.target.value)} placeholder="A packing planner for a family camping trip" />
         <ul className="ideas" aria-label="Ideas">{IDEAS.map(idea => <li key={idea}><button type="button" onClick={() => setRequest(idea)}>{idea}</button></li>)}</ul>
-        <p id="who-sees" className="quiet">Anyone with the page’s link will see this description and your designers.</p>
+        <p id="who-sees" className="quiet">The page shows this description and your designers. It stays on this computer.</p>
         <fieldset><legend>Designers</legend>{[3, 6].map(size => <label key={size}><input type="radio" name="count" checked={count === size} onChange={() => setCount(size)} />{size}</label>)}</fieldset>
         <button className="go" disabled={isBusy || !request.trim()}>{isBusy ? 'Finding your designers…' : 'Meet the team'}</button>
         <p role="alert">{problem}</p>

@@ -30,7 +30,7 @@ async function openCopy(page: Page) {
   return id;
 }
 async function finish(page: Page, name: string) {
-  await button(page, 'Finish and share').click();
+  await button(page, 'Finish').click();
   await page.getByLabel('Name', { exact: true }).fill(name);
   await button(page, 'Finish it').click();
   await page.waitForURL(/\/made\/.{22}$/);
@@ -102,7 +102,7 @@ test('finishing again keeps the link and brings the app up to date', async ({ pa
   await page.getByRole('link', { name: 'Keep mixing this one' }).click();
   await expect(page.getByRole('banner')).toContainText('First name');
   // The room allows one finish every few seconds. A test is quicker than that, so it's told why and tries again.
-  await button(page, 'Finish and share').click();
+  await button(page, 'Finish').click();
   await page.getByLabel('Name', { exact: true }).fill('Second name');
   await expect(async () => {
     await button(page, 'Finish it').click({ timeout: 1_000 });

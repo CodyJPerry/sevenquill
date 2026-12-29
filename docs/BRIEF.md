@@ -131,7 +131,8 @@ A new page opened alone plays Sam and Claude from a script, as in the prototype,
 - Vitest for rules and Playwright for browser checks are suggestions. Explain any change.
 - The Layers view is CSS 3D in the prototype. Keep that unless the approved design or six-person speed needs more, and ask before adding a 3D library.
 - **Fallback, only if DEV-207 fails:** Yjs for text inside a field, with the ordered list kept for everything else. Ask first.
-- Use Cloudflare's free plan. Ask before anything that costs money.
+- **Runs on your own computer** (Cody's decision, December 28, 2026). `npm run dev` runs the Worker and its Durable Objects in Cloudflare's local runtime, with no account. There is no hosted version to keep up to date. This replaces the earlier plan to host it on Cloudflare's free plan.
+- Ask before anything that costs money.
 
 ## Design decisions
 

@@ -151,9 +151,9 @@ export function Editor({ pageId }: { pageId: string }) {
   const invite = async () => {
     try {
       await navigator.clipboard.writeText(location.href);
-      say('Link copied. Anyone who has it can edit this page.');
+      say('Link copied. Open it in another browser on this computer to edit together.');
     } catch {
-      say(`Anyone with this link can edit: ${location.href}`);
+      say(`Open this link in another browser on this computer: ${location.href}`);
     }
   };
 
