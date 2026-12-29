@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { expect, type Page, test } from '@playwright/test';
@@ -18,7 +19,7 @@ const act = {
 };`;
 
 /** Puts one program and one part in a real sealed frame, on a real page of the app. */
-async function open(page: Page, code: string, part = PART, shell = '.shell{display:grid}') {
+async function open(page: Page, code: string, part = PART, shell = '.shell{display:grid}', blueprint: object = BLUEPRINT) {
   await page.goto('/');
   await page.evaluate(([blueprint, program, mix]) => {
     localStorage.setItem('secret', 'the visitor’s key');
@@ -31,7 +32,7 @@ async function open(page: Page, code: string, part = PART, shell = '.shell{displ
       if (data.type === 'ready') { frame.contentWindow!.postMessage({ type: 'open', blueprint, program }, '*'); frame.contentWindow!.postMessage({ type: 'mix', mix }, '*'); }
     });
     frame.src = '/frame'; document.body.append(frame);
-  }, [BLUEPRINT, code, { look: LOOK, shell, parts: { panel: part } }] as const);
+  }, [blueprint, code, { look: LOOK, shell, parts: { panel: part } }] as const);
   const frame = page.frameLocator('#sealed');
   const heard = (type: string) => page.evaluate(kind => (window as unknown as { heard: { type: string; reason?: string; action?: string }[] }).heard.filter(message => message.type === kind), type);
   return { out: frame.locator('#out'), press: (name: string) => frame.getByRole('button', { name, exact: true }).click(), frame, heard };
@@ -55,6 +56,53 @@ test('a program works in the frame, and typed words arrive as text', async ({ pa
   await press('say');
   await expect(out).toHaveText('<img src=x onerror=alert(1)><b>hi</b>');
   await expect(frame.locator('#out *')).toHaveCount(0);
+});
+
+test('a form’s second button sends the form’s words to its own action', async ({ page }) => {
+  const does = ['say', 'keep', 'tag', 'clear'].map(action => ({ action, with: 'nothing' }));
+  const blueprint = { ...BLUEPRINT, parts: [{ ...BLUEPRINT.parts[0], does }] };
+  const code = `const start = { out: 'began' };
+const show = state => ({ panel: { out: state.out } });
+const told = name => (state, value) => { state.out = name + ' ' + JSON.stringify(value); };
+const act = { say: told('say'), keep: told('keep'), tag: told('tag'), clear: told('clear') };`;
+  const part = '<p id="out">{{out}}</p><form data-do="say"><input name="words" aria-label="Words" required><button type="submit">say</button><button type="submit" data-do="keep">keep</button><button data-do="tag" data-with="red">tag</button><button type="button" data-do="clear">clear</button></form>';
+  const { out, press, frame } = await open(page, code, part, undefined, blueprint);
+  const words = frame.getByLabel('Words');
+  await expect(out).toHaveText('began');
+  // Nothing typed yet, so the form asks for it instead of sending.
+  await press('keep');
+  await expect(words).toBeFocused();
+  await expect(out).toHaveText('began');
+  await words.fill('hello');
+  await press('keep');
+  await expect(out).toHaveText('keep {"words":"hello"}');
+  await expect(words).toHaveValue('');
+  // A button with its own value, or one that isn't for sending, leaves the form alone.
+  await words.fill('still here');
+  await press('tag');
+  await expect(out).toHaveText('tag "red"');
+  await press('clear');
+  await expect(out).toHaveText('clear ""');
+  await expect(words).toHaveValue('still here');
+  await press('say');
+  await expect(out).toHaveText('say {"words":"still here"}');
+});
+
+test('every saved budget design records an expense', async ({ page }) => {
+  type Saved = { blueprint: object; program: string; designs: { name: string; look: object; shell: string; parts: Record<string, string> }[] };
+  const { blueprint, program: code, designs } = JSON.parse(readFileSync('samples/headroom.json', 'utf8')) as Saved;
+  const { frame, heard } = await open(page, code, '', undefined, blueprint);
+  expect(designs).toHaveLength(6);
+  await expect.poll(async () => (await heard('ready')).length).toBe(1);
+  for (const [i, { name, look, shell, parts }] of designs.entries()) {
+    await page.evaluate(mix => document.querySelector<HTMLIFrameElement>('#sealed')!.contentWindow!.postMessage({ type: 'mix', mix }, '*'), { look, shell, parts });
+    const add = frame.locator('[data-part="add"]'), menu = add.locator('select[name="category"]');
+    await add.locator('[name="amount"]').fill(String(11 + i));
+    if (await menu.count()) await menu.selectOption('fun');
+    else await add.locator('[name="category"][value="fun"]').evaluate((choice: HTMLInputElement) => choice.click());
+    await add.locator('button[data-do="record"]').click();
+    await expect(add, `${name}’s button`).toContainText(`Recorded. $${11 + i}`);
+  }
 });
 
 test('a program can’t reach the page, saved data or the network', async ({ page }) => {
