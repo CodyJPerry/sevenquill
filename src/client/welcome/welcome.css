@@ -20,7 +20,7 @@
 .opening-note { min-height: 2.8em; margin-top: 10px; font-size: 16px; line-height: 1.4; }
 
 /* A sheet of vellum and one question. The sketch and buttons on it use ink instead of the app's night colors. */
-.ideas { --paper-ink: #18222d; --red: #a13514; display: grid; grid-template-columns: minmax(320px, 36%) minmax(0, 1fr); gap: 0 44px; min-height: 100dvh; padding: 84px max(28px, 3vw) 48px; background: #f6eedd; color: var(--paper-ink); }
+.ideas { --paper-ink: #18222d; --red: #a13514; display: grid; grid-template-columns: minmax(320px, 36%) minmax(0, 1fr); gap: 0 44px; min-height: 100dvh; /* The fanned cards reach past the edge of a phone. */ overflow-x: clip; padding: 84px max(28px, 3vw) 48px; background: #f6eedd; color: var(--paper-ink); }
 .ideas :focus-visible { outline-color: var(--red); }
 .ideas-ask { display: flex; flex-direction: column; } .ideas-ask h2 { font-size: clamp(44px, 5.4vw, 88px); line-height: .94; text-wrap: balance; } .ideas-ask > p { margin-top: 18px; max-width: 44ch; font-size: 20px; } .ideas-ask ul { list-style: none; margin-top: 26px; padding: 0; border-top: 3px solid var(--paper-ink); }
 .ideas-ask li { border-bottom: 1px solid #18222d40; } .ideas-ask li button { width: 100%; min-height: 64px; padding: 8px 0; text-align: left; font: 600 clamp(22px, 1.9vw, 28px)/1.12 var(--name); transition: padding .25s var(--ease); } .ideas-ask li button:hover { color: var(--red); } .ideas-ask li [aria-pressed="true"] { padding-left: 14px; color: var(--red); box-shadow: inset 4px 0 var(--red); }

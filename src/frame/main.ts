@@ -7,7 +7,9 @@ import { draw, morph } from './draw';
 import { type Outcome, Program } from './program';
 
 /** The page inside the sealed frame. It checks everything again, runs the program in a worker, and draws what comes back. */
-const PART_BASICS = '*,*::before,*::after{box-sizing:border-box}:host{display:block}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,h4,p{margin:0}';
+const PART_BASICS = '*,*::before,*::after{box-sizing:border-box}:host{display:block}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}ul,ol{list-style:none;margin:0;padding:0}h1,h2,h3,h4,p{margin:0}'
+  // A browser's own dropdown arrow sits hard against the edge, whatever padding a designer chose. This one matches Sevenquill's, in the design's ink.
+  + '@media not (forced-colors:active){select:not([multiple],[size]){appearance:none!important;padding-right:38px!important;text-overflow:ellipsis;background-image:conic-gradient(from -45deg at 50% 100%,currentColor 90deg,transparent 0)!important;background-position:right 14px center!important;background-size:12px 6px!important;background-repeat:no-repeat!important}}';
 
 const shell = document.querySelector<HTMLElement>('.shell')!;
 const arrangement = document.getElementById('arrangement')!;

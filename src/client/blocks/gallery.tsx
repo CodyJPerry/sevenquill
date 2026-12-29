@@ -4,6 +4,7 @@ import type { BlockKind, Look } from '../../shared/mix/changes';
 import { ARTS } from './art';
 import { BLOCKS, BlockView } from './block-view';
 import './gallery.css';
+import '../dropdown.css';
 import { PALETTES, SHAPES, TYPES } from './looks';
 import { SAMPLES } from './samples';
 

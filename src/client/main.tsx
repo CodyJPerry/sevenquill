@@ -14,6 +14,7 @@ import { LivePage } from './live-page';
 import { MadePage } from './made/made-page';
 import { WelcomePage } from './welcome/welcome-page';
 import './style.css';
+import './dropdown.css';
 
 const publicId = /^\/live\/([A-Za-z0-9_-]+)\/?$/.exec(location.pathname)?.[1];
 const pageId = /^\/p\/([A-Za-z0-9_-]+)\/?$/.exec(location.pathname)?.[1];

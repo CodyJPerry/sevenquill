@@ -1,0 +1,8 @@
+/* Browsers draw a dropdown's own arrow hard against its edge, whatever the padding. So we draw it, in the color of the text. */
+select {
+  appearance: none; padding: 0 38px 0 14px; text-overflow: ellipsis; cursor: pointer;
+  background-image: conic-gradient(from -45deg at 50% 100%, currentColor 90deg, transparent 0);
+  background-position: right 14px center; background-size: 12px 6px; background-repeat: no-repeat;
+}
+/* High contrast modes replace our colors, so they get the browser's own arrow back. */
+@media (forced-colors: active) { select { appearance: auto; padding-right: 8px; background-image: none; } }
