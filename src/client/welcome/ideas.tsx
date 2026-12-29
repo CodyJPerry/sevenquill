@@ -96,7 +96,7 @@ function Reveal({ name, build, isStill }: { name: SavedName; build: SavedBuild; 
   const bringForward = (who: number) => { setFront(who); setOrder([who, ...order.filter(i => i !== who)]); };
   const mixIt = async () => {
     setCopying(true);
-    const reason = await openCopy(name, { base: designs[front]!.name, parts: {} });
+    const reason = await openCopy(name, { base: designs[front]!.name, parts: {} }, use);
     if (reason) { setProblem(reason); setCopying(false); }
   };
   const names = designs.map(design => design.name);

@@ -6,7 +6,7 @@ import { AppFrame } from '../apps/app-frame';
 import { WORN } from '../apps/app-mixing';
 import { lookStyle } from '../apps/look-style';
 import { COMPUTER, PHONE } from '../apps/mix-screen';
-import { SharedUse } from '../apps/shared-use';
+import { useKeptUse } from '../apps/use-kept-use';
 import { Brand } from '../quill';
 import { pageOfMade } from '../saved-work';
 import { usePhone } from '../use-phone';
@@ -42,12 +42,12 @@ export function MadePage({ madeId }: { madeId: string }) {
 
 function Finished({ app, madeId }: { app: MadeApp; madeId: string }) {
   const { name, blueprint, look, shell, parts, credits, designers } = app;
-  const isPhone = usePhone(), [use] = useState(() => new SharedUse()), [problem, setProblem] = useState(''), [isStarting, setStarting] = useState(false);
-  const mix = useMemo(() => ({ look, shell, parts }), [look, shell, parts]), mixedOn = pageOfMade(madeId), link = `${location.origin}/made/${madeId}`;
+  const mixedOn = pageOfMade(madeId), use = useKeptUse(mixedOn ?? madeId), isPhone = usePhone(), [problem, setProblem] = useState(''), [isStarting, setStarting] = useState(false);
+  const mix = useMemo(() => ({ look, shell, parts }), [look, shell, parts]), link = `${location.origin}/made/${madeId}`;
   useEffect(() => { void bringFontToPage(look.display); void bringFontToPage(look.text); }, [look]);
   const start = async () => {
     setStarting(true);
-    const reason = await openVersionOf(madeId);
+    const reason = await openVersionOf(madeId, use);
     if (reason) { setProblem(reason); setStarting(false); }
   };
   const toBuild = () => { const title = document.getElementById('build-title')!; title.closest('section')!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); title.focus({ preventScroll: true }); };
@@ -55,7 +55,7 @@ function Finished({ app, madeId }: { app: MadeApp; madeId: string }) {
     <div className="made">
       <main aria-label={name} style={{ background: look.paper }}><AppFrame app={app} mix={mix} width={isPhone ? PHONE : COMPUTER} title={name} use={use} /></main>
       <div className="made-bar" role="region" aria-label="About this app">
-        <div><h1>{name}</h1><span>designed by {designers.length} AI {designers.length === 1 ? 'designer' : 'designers'}</span></div>
+        <div><h1>{name}</h1><span>designed by {designers.length} AI {designers.length === 1 ? 'designer' : 'designers'}</span><button className="made-again" onClick={() => use.startOver()}>Start over</button></div>
         <Copy words={link} className="ghost">Copy link</Copy>
         <button className="ghost" disabled={isStarting} onClick={() => void start()}>{isStarting ? 'Making yours…' : 'Make your own version'}</button>
         <button className="build-it" onClick={toBuild}>Build it for real</button>

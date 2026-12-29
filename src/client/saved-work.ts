@@ -53,6 +53,18 @@ export const tokenFor = (pageId: string) => ({
   save: (token: string) => { try { saveToken(localStorage, pageId, token); } catch { /* See above. */ } },
 });
 
+/**
+ * What someone did in an app, kept until they close the tab. It's never sent anywhere.
+ * The page an app was mixed on and its finished page share one entry, so neither forgets what was done on the other.
+ */
+export const keptUseOf = (pageId: string) => {
+  const key = `sevenquill:${pageId}:use`;
+  return {
+    load: () => { try { return sessionStorage.getItem(key); } catch { return null; } },
+    save: (use: string) => { try { sessionStorage.setItem(key, use); } catch { /* Storage is full or blocked. The app still works until the page closes. */ } },
+  };
+};
+
 /** Which page a finished app was mixed on. Only the browser that finished it knows, because that page's link is its key. */
 const madeKey = (madeId: string) => `sevenquill:made:${madeId}`;
 export const rememberMade = (madeId: string, pageId: string) => { try { localStorage.setItem(madeKey(madeId), pageId); } catch { /* The finished page only loses its way back. */ } };

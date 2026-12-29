@@ -166,3 +166,51 @@ test('a missing app, a failed start and a lost connection each say so', async ({
   await button(page, 'Try again').click();
   await expect(page).toHaveTitle('Rent Watch');
 });
+
+test('what you did follows you to the finished app and back, and nobody else sees it', async ({ page, browser }) => {
+  test.setTimeout(60_000);
+  const left = (on: Page, amount: string) => expect(app(on).getByText(amount, { exact: true }).first()).toBeVisible();
+  // It starts on the first screen, before there's a copy to keep it in.
+  await page.goto('/');
+  await button(page, 'Mix this app').click();
+  await page.waitForURL(/\/a\/.{22}$/);
+  await left(page, '$1,639.50');
+  const amount = app(page).locator('[name="amount"]');
+  await amount.fill('12');
+  await app(page).getByRole('radio', { name: 'Fun' }).check();
+  await app(page).getByRole('button', { name: 'Record it' }).click();
+  await left(page, '$1,627.50');
+  await finish(page, 'Kitchen money');
+  await left(page, '$1,627.50');
+  await page.reload();
+  await left(page, '$1,627.50');
+
+  const stranger = await (await browser.newContext()).newPage();
+  await stranger.goto(page.url());
+  await left(stranger, '$1,639.50');
+
+  await page.getByRole('link', { name: 'Keep mixing this one' }).click();
+  await left(page, '$1,627.50');
+  await page.goBack();
+  await expect(page).toHaveTitle('Kitchen money');
+  await button(page, 'Start over').click();
+  await left(page, '$1,639.50');
+  await page.reload();
+  await left(page, '$1,639.50');
+});
+
+test('starting over before the app has loaded still starts it over', async ({ page }) => {
+  await openCopy(page);
+  await app(page).locator('[name="amount"]').fill('12');
+  await app(page).getByRole('radio', { name: 'Fun' }).check();
+  await app(page).getByRole('button', { name: 'Record it' }).click();
+  await expect(app(page).getByText('$1,627.50', { exact: true }).first()).toBeVisible();
+  await finish(page, 'Kitchen money');
+  let letIn = () => {};
+  const held = new Promise<void>(resolve => { letIn = resolve; });
+  await page.route('**/frame', async route => { await held; await route.continue(); });
+  await page.reload();
+  await button(page, 'Start over').click();
+  letIn();
+  await expect(app(page).getByText('$1,639.50', { exact: true }).first()).toBeVisible();
+});

@@ -70,7 +70,7 @@ Everyone with the link builds one app together. Choices are stored like any othe
 - **Taking everything** takes a designer's look, arrangement and every part at once.
 - **A part nobody picked keeps its place,** with its name, so the app never closes up around a hole.
 - **Switches are personal.** They change what you see and are never sent to anyone.
-- **Using the app is personal too.** What you do moves every design on your own screen together, and nobody else's.
+- **Using the app is personal too.** What you do moves every design on your own screen together, and nobody else's. It follows you to the finished app and back until you close the tab, and is never sent to the server.
 - **People can't design, and designers can't choose.** The room refuses a version that doesn't exist, and two versions of the same thing in one choice.
 - **The buttons for taking parts are drawn by Sevenquill,** on top of the sealed frame. Nothing an AI wrote can press or hide them.
 
