@@ -17,7 +17,9 @@ Describe an app, website, tool or small game. One plan is written first, then 3 
 
 ## See it in action
 
-<!-- preview video goes here: attach sevenquill-preview.mp4 in GitHub's web editor, on its own line -->
+
+https://github.com/user-attachments/assets/fdcd4e37-aaf1-4fcb-8bbe-18dcf85788df
+
 
 | Six designs of one app | Taking parts | Your mix |
 | --- | --- | --- |
