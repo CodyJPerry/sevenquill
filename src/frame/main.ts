@@ -147,9 +147,11 @@ function press(event: Event) {
   if (place) tell({ type: 'go', top: Math.max(0, place.getBoundingClientRect().top + scrollY) });
   const button = target.closest('[data-do]:not(form), button');
   const action = button?.getAttribute('data-do');
-  if (action) return void act(action, button!.getAttribute('data-with') ?? '');
-  const form = button?.closest<HTMLFormElement>('form[data-do]');
-  if (form && (button as HTMLButtonElement).type === 'submit') { event.preventDefault(); send(form); }
+  // A form can have a second button with its own action, such as "Record it" beside "Check it". Either one sends the form's fields.
+  const isSending = button instanceof HTMLButtonElement && button.type === 'submit' && !button.hasAttribute('data-with');
+  const form = isSending ? button.closest<HTMLFormElement>(action ? 'form' : 'form[data-do]') : null;
+  if (form) { event.preventDefault(); return send(form, action ?? undefined); }
+  if (action) void act(action, button!.getAttribute('data-with') ?? '');
 }
 function pressEnter(event: KeyboardEvent) {
   const field = event.target;
@@ -157,14 +159,14 @@ function pressEnter(event: KeyboardEvent) {
   if (form) { event.preventDefault(); send(form); }
 }
 /** The frame isn't allowed to submit forms, so sending one is just another action. */
-function send(form: HTMLFormElement) {
+function send(form: HTMLFormElement, action = form.getAttribute('data-do')!) {
   if (!form.reportValidity()) return;
   const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[name]')].filter(field => !(field instanceof HTMLInputElement && ['checkbox', 'radio'].includes(field.type)) || field.checked);
   const value = Object.fromEntries(fields.map(field => [field.name, field.value]));
   form.reset();
   const id = ((form.getRootNode() as ShadowRoot).host as HTMLElement).dataset.part!;
   if (typed.delete(id)) tell({ type: 'typed', part: id, fields: {} });
-  void act(form.getAttribute('data-do')!, value);
+  void act(action, value);
 }
 
 function hostFor(id: string, title: string): HTMLElement {
