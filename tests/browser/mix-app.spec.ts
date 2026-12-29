@@ -104,11 +104,11 @@ test('everything works with only a keyboard', async ({ page, baseURL }) => {
   await expect(page.getByRole('button', { name: 'In your app: Bo’s Today' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Swap Today, by Bo' })).toBeFocused();
-  await reach('Finish and share');
+  await reach('Finish');
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Name', { exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Finish and share', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Finish', exact: true })).toBeFocused();
 });
 
 test('one part lines up from everyone, and choices change only what they name', async ({ page, baseURL }) => {

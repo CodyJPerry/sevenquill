@@ -11,9 +11,9 @@
   <img src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white" alt="React 19">
 </p>
 
-Describe an app, website, tool or small game. One plan is written first, then 3 or 6 AI designers each design the same working app in their own way. Take parts from any of them, choose the colors, type and arrangement, and finish it to a link of its own.
+Describe an app, website, tool or small game. One plan is written first, then 3 or 6 AI designers each design the same working app in their own way. Take parts from any of them, choose the colors, type and arrangement, and finish it as an app with its own page.
 
-**The designers run through Claude Code on your own computer.** The web app runs on a Cloudflare Worker with Durable Objects, and anyone with a page's link can watch and use it.
+**Everything runs on your own computer.** The app and the pages you make are stored on your machine. When you run the designers, or let Claude join a page, that work goes to Claude through your own Claude Code. Links open in any browser on that computer, not on anyone else's. There's nothing to host and no Cloudflare account to set up: the server is a Cloudflare Worker with Durable Objects, running in Cloudflare's local runtime.
 
 ## See it in action
 
@@ -27,7 +27,7 @@ https://github.com/user-attachments/assets/fdcd4e37-aaf1-4fcb-8bbe-18dcf85788df
 
 | Name it | Its own page | Build it for real |
 | --- | --- | --- |
-| ![Naming the app, with credit to each designer](docs/media/name-it.jpg) | ![The finished app on its own page, with buttons to copy its link or start another version](docs/media/own-page.jpg) | ![Three ways to hand the design to an AI agent](docs/media/build-it.jpg) |
+| ![Naming the app, with credit to each designer](docs/media/name-it.jpg) | ![The finished app on its own page, with buttons to copy its link, start another version or build it for real](docs/media/own-page.jpg) | ![Three ways to hand the design to an AI agent](docs/media/build-it.jpg) |
 
 Shown with a recorded build of a budget app and made-up data. To see it yourself, start the app and press **Mix this app**, or watch it being designed with `npm run replay headroom`. Neither runs any AI.
 
@@ -48,14 +48,14 @@ Shown with a recorded build of a budget app and made-up data. To see it yourself
 - Watch the app being planned and drawn, then use every version
 - Click a designer's poster to unfold their page, then take the parts you like
 - Line up one part, such as every header or price list, to compare designers
-- Build one page together: everyone with the link works on the same one
-- On a phone, swipe between pages and tap to take a part
+- Open the same page in several browser windows, and they all stay in step
+- In a phone-sized window, swipe between pages and tap to take a part
 
 **Finish**
 
-- Give your mix a name and a link of its own
+- Give your mix a name and a page of its own
 - Start your own version from the same designers
-- Hand the design to an AI agent as a prompt, a folder of files or one long message
+- Hand the design to an AI agent as a folder of files, one long message, or a prompt with a link for agents on the same computer
 
 **Live page editor**
 
@@ -70,14 +70,14 @@ flowchart LR
     B --> C[3 or 6 AI designers]
     C --> D[Poster wall]
     D --> E[Your mix]
-    E --> F[Its own link]
+    E --> F[Its own page]
     E --> G[Design brief for an AI agent]
 ```
 
 1. **Plan.** One blueprint says what the app has to show and do.
 2. **Design.** Each designer draws the same parts in their own style.
 3. **Mix.** You pick a version of each part, plus colors, type and arrangement.
-4. **Finish and share.** The mix gets its own link and a brief another agent can build from.
+4. **Finish and hand off.** The mix gets its own page and a brief another agent can build from.
 
 The app drawn from a design runs in a sandboxed frame, so it has no way to send a prompt. The screens that run designers answer only your computer. Designers are told not to invent facts, prices or reviews, and to label made-up prices as examples. They can still get things wrong, so read a page before using it.
 
@@ -95,6 +95,8 @@ npm install
 npm run dev   # open the address it prints
 ```
 
+Your pages are saved in this folder, under `.wrangler/`, and are still there when you start the app again. A page is deleted after 30 days without a change.
+
 **Watch a recorded build, no AI needed.** With the app running, in a second terminal:
 
 ```bash
@@ -107,9 +109,9 @@ npm run replay headroom
 npm run designers
 ```
 
-Open the address it prints, describe what you want and choose 3 or 6 designers. To build on another copy of the app, add its address: `npm run designers -- https://example.com`.
+Open the address it prints, describe what you want and choose 3 or 6 designers.
 
-**Write a page together.** With the app running, `npm run sample` makes a page with every kind of change and prints its link. Open it, type a name and choose **Join**, then **Invite** to copy a link for a second browser.
+**Try the live page editor.** With the app running, `npm run sample` makes a page with every kind of change and prints its link. Open it, type a name and choose **Join**, then **Invite** to copy a link for a second browser on the same computer.
 
 **Let Claude Code join a page.** Copy the page's editing link and run:
 

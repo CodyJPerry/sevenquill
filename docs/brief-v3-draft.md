@@ -16,7 +16,7 @@ Tools like Lovable give you one builder and one answer. Sevenquill gives you a t
 4. **Every designer styles the same blueprint.** They write HTML and CSS with blanks to fill in, never code that runs.
 5. **Compare on the poster wall.** Each poster is the working app. Using it in one design moves it in all of them.
 6. **Take parts** from any designer. Choose whose colors, type and arrangement hold it together.
-7. **Finish it.** Name the app and it gets its own link, where anyone can use it or start a version of their own.
+7. **Finish it.** Name the app and it gets its own page, where you can use it, start another version, or hand its design to an AI agent.
 8. **Build it for real.** Hand the design to Claude or any other AI agent, as one brief or a folder of files.
 9. **Ask the designers for changes.** Not built yet.
 
@@ -106,7 +106,7 @@ Each step ends with something Cody can try.
 3. **Teams build from a blueprint,** live, through the local helper.
 4. **Compare and mix** on the poster wall.
 5. **Ask for a change** to one part, or to what the app does.
-6. **First visit and publishing,** using builds made earlier. The first screen is built: one app changes hands between its designers, and below it you choose an idea and watch it get sketched and designed. Visitors can't type their own idea there, because that would need a live AI. Finishing gives an app its own link, and a design brief to take to an AI agent.
+6. **First visit and publishing,** using builds made earlier. The first screen is built: one app changes hands between its designers, and below it you choose an idea and watch it get sketched and designed. You can't type your own idea there, because that would need a live AI: `npm run designers` is the place for that. Finishing gives an app its own page, and a design brief to take to an AI agent.
 7. **Release check:** accessibility, phones, speed and people who haven't seen it.
 
 ## Biggest risks

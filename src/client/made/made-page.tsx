@@ -104,7 +104,7 @@ function Build({ app, link, madeId }: { app: MadeApp; link: string; madeId: stri
         <p className="build-has">The brief holds the colors, type, arrangement, the HTML and CSS of all {app.blueprint.parts.length} parts, what each one shows and does, and the program behind it. It also says what’s missing: accounts, saved data and real content.</p>
       </div>
       <ol>
-        <li><h3>Your agent can open links</h3><p>Paste this into it. It reads the whole brief from here.</p><blockquote>{prompt}</blockquote><Copy words={prompt} className="go">Copy the prompt</Copy></li>
+        <li><h3>Your agent runs on this computer</h3><p>Paste this into it. It reads the whole brief from here while Sevenquill is running.</p><blockquote>{prompt}</blockquote><Copy words={prompt} className="go">Copy the prompt</Copy></li>
         <li><h3>Your agent works in a folder</h3><p>Download the brief and every part as files, with a preview that opens offline. Put the folder in your project and say “read DESIGN.md first”.</p><button className="go" disabled={isPacking} onClick={() => void download()}>{isPacking ? 'Packing…' : 'Download the files'}</button><p role="alert">{problem}</p></li>
         <li><h3>You’re in a chat</h3><p>Copy everything as one long message, and paste it in.</p><Copy words={whole} className="go">Copy the whole brief</Copy></li>
       </ol>
