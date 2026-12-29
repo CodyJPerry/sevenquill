@@ -188,5 +188,3 @@ Confirm this in DEV-204 and explain it to Cody.
 - Whether whole-line editing makes sense to two real people
 - Whether new visitors understand layers within a minute
 - Speed on a real phone, Safari, Firefox and screen readers
-
-`docs/release-notes.md` has the rest.

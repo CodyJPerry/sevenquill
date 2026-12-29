@@ -123,7 +123,6 @@ Then start a new `claude` session in this folder and ask it to read the page. It
 
 | Doc | What it covers |
 | --- | --- |
-| [docs/release-notes.md](docs/release-notes.md) | Who did what, checks, limits and costs |
 | [docs/blueprint-rules.md](docs/blueprint-rules.md) | Rules for the app blueprint |
 | [docs/mix-rules.md](docs/mix-rules.md) | How mixing works |
 | [docs/layer-rules.md](docs/layer-rules.md) | How layers behave on a page |
