@@ -1,64 +1,155 @@
-# Sevenquill
+<p align="center"><img src="docs/media/logo.svg" width="180" alt="Sevenquill logo"></p>
 
-A live web page editor where each person's or AI agent's changes stay on their own sheet. Pull the page apart to see whose work is whose, take anyone's off, replay how it was made, and publish only what you can see.
+<h1 align="center">Sevenquill</h1>
 
-## Run it
+<p align="center"><strong>Ask for an app, watch AI designers each build it, and keep the parts you like.</strong></p>
 
-Needs Node 22.12 or later.
+<p align="center">
+  <a href="https://github.com/CodyJPerry/sevenquill/actions/workflows/check.yml"><img src="https://github.com/CodyJPerry/sevenquill/actions/workflows/check.yml/badge.svg" alt="Check"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Node-22.12%2B-5FA04E?logo=nodedotjs&logoColor=white" alt="Node 22.12 or later">
+  <img src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white" alt="React 19">
+</p>
+
+Describe an app, website, tool or small game. One plan is written first, then 3 or 6 AI designers each design the same working app in their own way. Take parts from any of them, choose the colors, type and arrangement, and finish it to a link of its own.
+
+**The designers run through Claude Code on your own computer.** The web app runs on a Cloudflare Worker with Durable Objects, and anyone with a page's link can watch and use it.
+
+## See it in action
+
+<!-- preview video goes here: attach sevenquill-preview.mp4 in GitHub's web editor, on its own line -->
+
+| Six designs of one app | Taking parts | Your mix |
+| --- | --- | --- |
+| ![Six designers' versions of a budget app](docs/media/six-designs.jpg) | ![Parts of one design being added to your app](docs/media/take-parts.jpg) | ![The finished mix running as one app](docs/media/your-app.jpg) |
+
+Shown with a recorded build of a budget app and made-up data, replayed by `npm run replay headroom`. No AI runs during the replay.
+
+## Contents
+
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Getting started](#getting-started)
+- [Documentation](#documentation)
+- [Project layout](#project-layout)
+- [Scripts](#scripts)
+- [License](#license)
+
+## Features
+
+**Design and mix**
+
+- Watch the code being written, and use every version
+- Click a designer's poster to unfold their page, then take the parts you like
+- Line up one part, such as every header or price list, to compare designers
+- Build one page together: everyone with the link works on the same one
+- On a phone, swipe between pages and tap to take a part
+
+**Finish**
+
+- Give your mix a name and a link of its own
+- Start your own version from the same designers
+- Hand the design to an AI agent as a prompt, a folder of files or one long message
+
+**Live page editor**
+
+- Each person's or AI agent's changes stay on their own sheet
+- Pull the page apart to see whose work is whose, take anyone's off, replay how it was made, and publish only what you can see
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Your request] --> B[One shared plan]
+    B --> C[3 or 6 AI designers]
+    C --> D[Poster wall]
+    D --> E[Your mix]
+    E --> F[Its own link]
+    E --> G[Design brief for an AI agent]
+```
+
+1. **Plan.** One blueprint says what the app has to show and do.
+2. **Design.** Each designer draws the same parts in their own style.
+3. **Mix.** You pick a version of each part, plus colors, type and arrangement.
+4. **Finish.** The mix gets its own link and a brief another agent can build from.
+
+The app drawn from a design runs in a sandboxed frame, so it has no way to send a prompt. The screens that run designers answer only your computer. Designers are told not to invent facts, prices or reviews, and to label made-up prices as examples. They can still get things wrong, so read a page before using it.
+
+## Getting started
+
+### Requirements
+
+- Node 22.12 or later
+- Optional: Claude Code, signed in, for the designers and for letting Claude join a page
+
+### Quick start
 
 ```bash
 npm install
-npm run dev
+npm run dev   # open the address it prints
 ```
 
-Open the address it prints and choose **Start writing**. **Invite** copies a link to open in a second browser.
+**Watch a recorded build, no AI needed.** With the app running, in a second terminal:
 
-To try a page with every kind of change, run `npm run sample` in a second terminal while the app is running.
+```bash
+npm run replay headroom
+```
 
-## Have a team of AI designers build an app
-
-Needs Claude Code, signed in. With the app running, start this in a second terminal:
+**Run your own team of designers.** This uses your Claude plan:
 
 ```bash
 npm run designers
 ```
 
-Open the address it prints, describe an app, website, tool or small game, and choose 3 or 6 designers. One plan is written first, then everyone designs the same working app in their own way. Anyone with the link can watch the code being written and use every version.
+Open the address it prints, describe what you want and choose 3 or 6 designers. To build on another copy of the app, add its address: `npm run designers -- https://example.com`.
 
-Every designer has a poster on the wall. Click one to unfold their whole page, then click a block to put it on your page, and again to put it back. Use the arrow keys for the next designer and Escape for the wall, or line up every header, price list or story to compare them. Everyone with the link builds the same page. On a phone, swipe between pages and tap to take a block.
+**Write a page together.** Choose **Start writing**, then **Invite** to copy a link for a second browser. `npm run sample` makes a page with every kind of change.
 
-This runs Claude Code on your computer and uses your plan. The screens answer only this computer, and the app itself has no way to send a prompt. To build on another copy of the app, add its address: `npm run designers -- https://example.com`.
-
-Designers are told not to invent facts, prices or reviews, and made-up prices must be labeled as examples. They can still get things wrong, so read a page before using it.
-
-## Let Claude Code join a page
-
-Needs Claude Code. With a page open, copy its editing link and run:
+**Let Claude Code join a page.** Copy the page's editing link and run:
 
 ```bash
 npm run connect -- <editing link>
 ```
 
-Then start a new `claude` session in this folder and ask it to read the page. Its edits appear live on a sheet labeled "AI". There is no AI key here: Claude Code brings its own. To disconnect, run `claude mcp remove --scope local sevenquill`.
+Then start a new `claude` session in this folder and ask it to read the page. Its edits appear live on a sheet labeled "AI". There is no AI key here: Claude Code brings its own. To disconnect, run `claude mcp remove --scope local sevenquill`. Any program with an editing link could join as a person instead, so the label relies on the connector being honest.
 
-Any program with an editing link could join as a person instead, so the label relies on the connector being honest.
+## Documentation
 
-## Check it
-
-```bash
-npx playwright install --only-shell chromium   # once, for the browser tests
-npm run check                                  # types, unit, sync and browser tests, then a production build
-```
-
-## Where things are
-
-| Folder | What it holds |
+| Doc | What it covers |
 | --- | --- |
-| `src/shared/` | The page, the change format, limits and layer rules. No React or network code. |
-| `src/server/` | The Worker and the page room (a Cloudflare Durable Object) |
-| `src/client/` | The browser app. `sync.ts` handles the connection and knows nothing about React. |
-| `designers/` | Runs a team of designers through Claude Code on your own computer |
-| `connector/` | Lets Claude Code join a page, through the same connection code as a browser |
+| [docs/release-notes.md](docs/release-notes.md) | Who did what, checks, limits and costs |
+| [docs/blueprint-rules.md](docs/blueprint-rules.md) | Rules for the app blueprint |
+| [docs/mix-rules.md](docs/mix-rules.md) | How mixing works |
+| [docs/layer-rules.md](docs/layer-rules.md) | How layers behave on a page |
+| [docs/keep-or-rewrite.md](docs/keep-or-rewrite.md) | What came from the prototype and why |
+
+## Project layout
+
+| Path | What lives there |
+| --- | --- |
+| `src/shared/` | Page and blueprint formats, limits and rules |
+| `src/server/` | The Worker and its Durable Objects |
+| `src/client/` | The browser app |
+| `src/frame/` | The sandboxed frame each designed app runs in |
+| `designers/` | Runs a team of designers through Claude Code on your computer |
+| `connector/` | Lets Claude Code join a page |
+| `samples/` | Recorded builds for `npm run replay` |
 | `tests/` | Unit, sync and browser tests |
 
-See `docs/release-notes.md` for limits, costs and what hasn't been tested, `docs/layer-rules.md` for how layers behave, and `docs/keep-or-rewrite.md` for what came from the prototype and why.
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Runs the app locally |
+| `npm run replay` | Replays a recorded build without AI |
+| `npm run designers` | Starts a team of AI designers |
+| `npm run typecheck` | Checks types |
+| `npm test` | Unit tests |
+| `npm run test:sync` | Sync tests |
+| `npm run test:browser` | Browser tests (first run `npx playwright install --only-shell chromium`) |
+| `npm run build` | Production build |
+| `npm run check` | All of the above checks and the build |
+
+## License
+
+[MIT](LICENSE)
