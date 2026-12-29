@@ -39,7 +39,7 @@ Shown with a recorded build of a budget app and made-up data, replayed by `npm r
 
 **Design and mix**
 
-- Watch the code being written, and use every version
+- Watch the app being planned and drawn, then use every version
 - Click a designer's poster to unfold their page, then take the parts you like
 - Line up one part, such as every header or price list, to compare designers
 - Build one page together: everyone with the link works on the same one
@@ -103,7 +103,7 @@ npm run designers
 
 Open the address it prints, describe what you want and choose 3 or 6 designers. To build on another copy of the app, add its address: `npm run designers -- https://example.com`.
 
-**Write a page together.** Choose **Start writing**, then **Invite** to copy a link for a second browser. `npm run sample` makes a page with every kind of change.
+**Write a page together.** With the app running, `npm run sample` makes a page with every kind of change and prints its link. Open it, type a name and choose **Join**, then **Invite** to copy a link for a second browser.
 
 **Let Claude Code join a page.** Copy the page's editing link and run:
 
@@ -146,7 +146,7 @@ Then start a new `claude` session in this folder and ask it to read the page. It
 | `npm run typecheck` | Checks types |
 | `npm test` | Unit tests |
 | `npm run test:sync` | Sync tests |
-| `npm run test:browser` | Browser tests (first run `npx playwright install --only-shell chromium`) |
+| `npm run test:browser` | Browser tests (first run `npx playwright install --only-shell chromium firefox webkit`) |
 | `npm run build` | Production build |
 | `npm run check` | All of the above checks and the build |
 

@@ -82,7 +82,9 @@ Cody pointed out that visitors had nowhere to go after mixing, and wanted the re
 - **The design brief is for any agent.** It holds the colors, type, arrangement, every part's HTML and CSS, what each part shows and does, and the program. It also says what's missing, such as accounts and saved data. One shared function writes it, so the copy button, the download and the web address all agree.
 - **The download includes a preview** that works without the internet, still inside its sealed frame.
 
-**Not tested:** an AI agent building a real app from the brief.
+**An agent built from it.** On December 28, 2026, a separate Claude Code session with Sonnet got only the downloaded folder for a budget app mixed from three designers. In 171 seconds, and 56 cents by its own figures, it wrote a React app that installed and built the first time. With the same expenses entered, it closely matched the design at computer and phone widths. It started empty, used the real date and saved what was entered.
+
+**Not tested:** other agents, or the link and long-message routes.
 
 ## What happens to today's code
 
